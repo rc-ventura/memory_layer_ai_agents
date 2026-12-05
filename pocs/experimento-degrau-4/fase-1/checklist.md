@@ -49,9 +49,8 @@
 | ☐ | O que fazer | Entender | Mais detalhe |
 |---|---|---|---|
 | ☐ | Preencher uma [ficha](#a-ficha) por par | [como preencher](passo-1-ficha.md#15-como-preencher-a-ficha-do-par) | [catálogo de memórias](../../../analysis/registros/memorias.json) |
-| ☐ | Conferir a memória (`degrau` 3, erro daquele agente) e o teste de viabilidade (`e_min` < 100%) | [teste de viabilidade](passo-1-ficha.md#L21) | [metodologia](metodologia.md#L43) |
+| ☐ | Conferir a memória (`degrau` 3, erro daquele agente) e o teste de viabilidade (`e_min` < 100%) | [teste de viabilidade](passo-1-ficha.md#eficácia-mínima-e_min-o-teste-de-viabilidade) | [metodologia](metodologia.md#L43) |
 | ☐ | ⚠️ Fechar as decisões deste passo | | [roadmap](roadmap.md#passo-1--ficha) |
-| ☐ | ⚠️ Confirmar o `e_min` do `json` e a memória do CalculoTrabalhista | [tabela](passo-1-ficha.md#L23) | [roadmap](roadmap.md#passo-1--ficha) |
 
 **Pronto quando:** outra pessoa, lendo a ficha, sabe dizer se uma execução teve o erro.
 
@@ -76,7 +75,7 @@
 
 | ☐ | O que fazer | Entender | Mais detalhe |
 |---|---|---|---|
-| ☐ | Usar regra em código, sem modelo julgando | [erro-alvo por execução](visao-geral.md#L59) | [regras do script](../../../analysis/2026-10-trace-law-flow-third/pipeline/especificas/mineracao_U_sandbox.py#L29) |
+| ☐ | Usar regra em código, sem modelo julgando | [erro-alvo por execução](visao-geral.md#L59) | regra da mineração da unidade ([exemplo: sandbox](../../../analysis/2026-10-trace-law-flow-third/pipeline/especificas/mineracao_U_sandbox.py#L29)) |
 | ☐ | Reimplementar sobre o trace novo, com segunda implementação | | [receita](../02-fase-1-mitiga-erro.md#L831), [confiabilidade](../02-fase-1-mitiga-erro.md#L89) |
 
 **Pronto quando:** a regra lê um trace e responde sim ou não.
@@ -163,7 +162,7 @@ Copie a tabela para cada par e preencha a última coluna. **O que é** leva à e
 | Agente, modelo e versão do prompt | [como preencher](passo-1-ficha.md#agente-modelo-e-versão-do-prompt) | [critérios](../02-fase-1-mitiga-erro.md#L154), [candidatos](../02-fase-1-mitiga-erro.md#L162) | |
 | Memória (texto literal) | [como preencher](passo-1-ficha.md#memória-texto-literal) | [catálogo `memorias.json`](../../../analysis/registros/memorias.json) | |
 | Erro-alvo | [como preencher](passo-1-ficha.md#erro-alvo) | catálogo (`description`, `nomes`) | |
-| Como a regra reconhece o erro | [como preencher](passo-1-ficha.md#como-a-regra-reconhece-o-erro) | [regras do script](../../../analysis/2026-10-trace-law-flow-third/pipeline/especificas/mineracao_U_sandbox.py#L29) | |
-| Taxa histórica, julho e agosto | [o que é](passo-1-ficha.md#taxa-histórica), [como se contou](passo-1-ficha.md#L9), [fórmula](../04-relatorio-volumetria.md#L43) | [volumetria, Tabela 1](../04-relatorio-volumetria.md#L54), [script](../../../analysis/2026-10-trace-law-flow-third/pipeline/execucao/volumetria_memorias.py) | |
-| Eficácia mínima inicial para compensar | [o que é, com exemplo](passo-1-ficha.md#eficácia-mínima-inicial-para-compensar), [a régua](visao-geral.md#4-a-régua-e_min-calculada-não-medida), [custo do passo](passo-1-ficha.md#L13), [conta](metodologia.md#L36) | [volumetria, Tabela 3](../04-relatorio-volumetria.md#L100), [script](../../../analysis/2026-10-trace-law-flow-third/pipeline/execucao/volumetria_custo_passo.py) | |
+| Como a regra reconhece o erro | [como preencher](passo-1-ficha.md#como-a-regra-reconhece-o-erro) | regra da mineração da unidade ([exemplo: sandbox](../../../analysis/2026-10-trace-law-flow-third/pipeline/especificas/mineracao_U_sandbox.py#L29)) | |
+| Taxa histórica (`π`) e período | [o que é](passo-1-ficha.md#taxa-histórica), [como se contou](passo-1-ficha.md#frequência-do-erro-π), [fórmula](../04-relatorio-volumetria.md#L43) | volumetria da unidade ([exemplo: sandbox](../04-relatorio-volumetria.md#L54)), [script](../../../analysis/2026-10-trace-law-flow-third/pipeline/execucao/volumetria_memorias.py) | |
+| Eficácia mínima inicial para compensar | [o que é, com exemplo](passo-1-ficha.md#eficácia-mínima-inicial-para-compensar), [a régua](visao-geral.md#4-a-régua-e_min-calculada-não-medida), [custo do passo](passo-1-ficha.md#custo-do-erro-s), [conta](metodologia.md#L36) | [volumetria, Tabela 3](../04-relatorio-volumetria.md#L100), [script](../../../analysis/2026-10-trace-law-flow-third/pipeline/execucao/volumetria_custo_passo.py) | |
 | Onde roda e no que difere da produção | [como preencher](passo-1-ficha.md#onde-roda-e-no-que-difere-da-produção) | decisão sua | |

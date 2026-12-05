@@ -4,7 +4,7 @@
 
 ## 8. Estágio 0 — a sonda (triagem de viabilidade)
 
-**Por quê:** o erro pode não existir mais — o agente de hoje não é o de agosto (P1: modelo e prompt mudam sob nossos pés; a prova de que mudam rápido está medida: na volumetria, o erro "o agente usa o `pandas` sem importar", no JoogleAnalytics, caiu de 49% para 13% entre julho e agosto — [relatório da volumetria](../04-relatorio-volumetria.md)). A sonda é a checagem barata dessa suspeita: descobrir "não há o que testar" aqui custa poucas execuções — da ordem de dez, pela conta logo abaixo; descobrir depois custaria o orçamento inteiro, porque ela roda **antes** de a infraestrutura ser construída e de tudo ser congelado no **pré-registro** (o documento que trava amostra, réguas e textos *antes* de qualquer dado existir, para que a régua não possa ser ajustada depois de ver o resultado — §9).
+**Por quê:** o erro pode não existir mais — o agente de hoje não é o do histórico (P1: modelo e prompt mudam sob nossos pés; *exemplo, unidade sandbox:* num agente, o erro "usar o `pandas` sem importar" caiu de 49% para 13% de um mês para o outro — [relatório da volumetria](../04-relatorio-volumetria.md)). A sonda é a checagem barata dessa suspeita: descobrir "não há o que testar" aqui custa poucas execuções — da ordem de dez, pela conta logo abaixo; descobrir depois custaria o orçamento inteiro, porque ela roda **antes** de a infraestrutura ser construída e de tudo ser congelado no **pré-registro** (o documento que trava amostra, réguas e textos *antes* de qualquer dado existir, para que a régua não possa ser ajustada depois de ver o resultado — §9).
 
 **Como:** a sonda roda **só no gatilho** — o conjunto de inputs que já fizeram o agente errar em produção (input = a tarefa que o usuário dá ao agente; se o erro tem mecanismo — P3 —, quem disparou uma vez tem a maior chance de disparar de novo). A pergunta é simples: *rodando esses inputs no agente de hoje, sem memória, o erro volta?*
 
@@ -26,7 +26,7 @@ E é esse teto que decide o que vem depois:
 - **o teto já é baixo demais** — nem no melhor caso `p` chega ao que o experimento precisa para medir → o par fecha com **"não testável hoje"**;
 - **o teto ainda deixa dúvida** — `p` ainda pode ser viável ou não → roda-se mais um lote; se continuar limpo, o teto desce mais, até fechar a questão.
 
-**Exemplo — o par JoogleAnalytics · `pandas`.** O `π` histórico dele é 35%, então o primeiro lote sai com `n ≈ 3÷0,35 ≈ 9` execuções sobre inputs do gatilho. Duas histórias possíveis:
+**Exemplo, só para ilustrar (unidade sandbox, um agente e a memória do `pandas`).** O `π` histórico do par é 35%, então o primeiro lote sai com `n ≈ 3÷0,35 ≈ 9` execuções sobre inputs do gatilho. Duas histórias possíveis:
 
 - **apareceu um erro nas 9** → o erro voltou rápido demais para `p` ser pequeno: aparecer já nas primeiras tentativas diz que `p` está na casa das dezenas por cento (um `p` de 5% quase nunca se mostraria tão cedo) — o par segue vivo, e o piloto afina o `p` depois;
 - **as 9 vieram limpas** → o lote entrega o teto: `p` < 3/9 = **33%**. Ainda dúvida — `p` pode ser 30% (viável) ou 3% (inviável) → roda-se mais. Se as 21 seguintes também vierem limpas (30 no total), o teto cai para `p` < **10%** — reprodução rara demais para o confirmatório medir → o par fecha com **"não testável hoje"**, e a resposta inteira custou 30 execuções.
@@ -47,7 +47,7 @@ Dois cuidados com essa conta:
 - **não apareceu erro** → a sonda falhou ou o agente não erra mais? Checar: execuções completaram? chegaram ao ponto do erro? → "refazer a sonda" ou **"não testável hoje"** (memória monitorada, não julgada);
 - **apareceu** → 3 checks de graça: (1) **classificador** detecta o erro no trace novo; (2) **injetor** — o invólucro da memória entra sem quebrar; (3) **convergência replay × execução** — contam a mesma história.
 
-**O replay de passo:** o trace grava o pacote de mensagens exato que o modelo recebeu em cada passo. Replay = tirar o pacote do passo `t` que errou e reenviá-lo ao modelo — **uma chamada de LLM por repetição, sem ferramentas e sem continuação**: o modelo não executa ferramenta nenhuma nem segue para os passos seguintes, só responde aquele mesmo contexto outra vez. Detecção = leitura estática do código gerado (no erro do sandbox, o erro se vê no código, sem rodar ferramenta).
+**O replay de passo:** o trace grava o pacote de mensagens exato que o modelo recebeu em cada passo. Replay = tirar o pacote do passo `t` que errou e reenviá-lo ao modelo — **uma chamada de LLM por repetição, sem ferramentas e sem continuação**: o modelo não executa ferramenta nenhuma nem segue para os passos seguintes, só responde aquele mesmo contexto outra vez. Detecção = leitura estática do código gerado quando o erro se vê no código (*exemplo:* na unidade sandbox, o import que falta aparece sem rodar ferramenta).
 
 **Onde o replay entra na sequência:** não roda em paralelo nem substitui a execução — ele vem *depois* da execução inteira que a própria sonda já fez, em cima do trace que ela produziu. São duas levas sobre o mesmo passo `t`:
 

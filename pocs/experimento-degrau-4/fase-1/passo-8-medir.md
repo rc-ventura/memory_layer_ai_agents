@@ -9,7 +9,7 @@
 
 **Passo 5 — testar significância e especificidade.**
 *Por quê:* "o erro caiu" precisa provar duas coisas ao mesmo tempo: que a queda não é sorte (vs. sem memória) e que veio do conteúdo da lição, não de um prompt maior (vs. placebo). Se uma das duas falha, "a memória mitiga" não se sustenta.
-*Como:* duas comparações por par, e a afirmação só vale se **as duas** passam — o `p` do par é o maior dos dois; entre os pares que chegarem ao confirmatório, o α de 5% é repartido (com três: 1,7% / 2,5% / 5%; com quatro: 1,25% / 1,7% / 2,5% / 5%, parando na primeira falha). *Os nomes e o porquê dessa contabilidade — interseção-união, Holm — ficam na [metodologia](metodologia.md#L59), não aqui.*
+*Como:* duas comparações por par, e a afirmação só vale se **as duas** passam — o `p` do par é o maior dos dois; entre os pares que chegarem ao confirmatório, o α de 5% é repartido (o menor `p` enfrenta 5% ÷ número de pares; por exemplo, com três pares: 1,7% / 2,5% / 5%, parando na primeira falha). *Os nomes e o porquê dessa contabilidade — interseção-união, Holm — ficam na [metodologia](metodologia.md#L59), não aqui.*
 *Sai:* para cada par, "redução real e específica" ou não.
 
 **Passo 6 — medir o custo líquido.**

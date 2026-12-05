@@ -24,10 +24,10 @@
 
 ### 10. Mecânica dos scripts de volumetria
 
-**`volumetria_memorias.py`** — entradas: `resultados/mineracao/U_sandbox/erros_lidos.csv` (uma linha por erro, com `memoria_id`, `role`, mês) × `data/base_contagens.parquet` (uma linha por execução × agente × papel, com `qtd_actionsteps`, `tokens_total`, `mes_execucao`). Numerador: `exec_id` distintos com erro da memória. Denominador: `execucoes_do_papel` no mesmo papel × mês (só linhas com `qtd_actionsteps` não-nulo). Saída: `volumetria_memorias_por_mes.csv` + `resumo` com IC de Wilson e `execucoes_para_ver_1_vez_95 = ln(0,05)/ln(1−p) ≈ 3/p`. Papeis casados por nome com tolerância ao nome cortado (`ontestacaoCivel`). A coluna `mediana_tokens_papel` é a **mediana das medianas mensais** de `tokens_total` do papel, com e sem erro — não a mediana de todas as execuções juntas.
+**`volumetria_memorias.py`** — entradas: `resultados/mineracao/<unidade>/erros_lidos.csv` (o padrão do script é a primeira unidade medida, `U_sandbox`; outra entra por `--erros-lidos`) (uma linha por erro, com `memoria_id`, `role`, mês) × `data/base_contagens.parquet` (uma linha por execução × agente × papel, com `qtd_actionsteps`, `tokens_total`, `mes_execucao`). Numerador: `exec_id` distintos com erro da memória. Denominador: `execucoes_do_papel` no mesmo papel × mês (só linhas com `qtd_actionsteps` não-nulo). Saída: `volumetria_memorias_por_mes.csv` + `resumo` com IC de Wilson e `execucoes_para_ver_1_vez_95 = ln(0,05)/ln(1−p) ≈ 3/p`. Papéis casados por nome, com tolerância a nome cortado. A coluna `mediana_tokens_papel` é a **mediana das medianas mensais** de `tokens_total` do papel, com e sem erro — não a mediana de todas as execuções juntas.
 
 **`volumetria_custo_passo.py`** — três modos:
-- `--erros-lidos` + `--casos-sandbox`: join por `step_ref` entre `erros_lidos` e `perfis/U_sandbox/casos.csv` (`tok_tot`, `dur_s` do passo) → mediana/p90 de tokens e segundos por `memoria_id` × `role`, com contagens de erros sem valor;
+- `--erros-lidos` + `--casos-sandbox`: join por `step_ref` entre `erros_lidos` e `perfis/<unidade>/casos.csv` (o nome do modo vem da primeira unidade, a sandbox) (`tok_tot`, `dur_s` do passo) → mediana/p90 de tokens e segundos por `memoria_id` × `role`, com contagens de erros sem valor;
 - `--casos-unidade` + `--nome`: incidência por papel e mês (mesma fórmula do `π`) + custo do passo, para unidade com perfil `perfis/<unidade>/casos.csv` — exige unidade já minerada;
 - `--rodada` (+`--unidade`): lê `triagem_por_papel.csv` da rodada (`erros_observaveis`, `execucoes`, somas de tokens/segundos) → incidência do período inteiro + **média** (não mediana) de tokens/segundos do passo com erro. Cobertura: só unidades elegíveis a memória — tipos factual/estratégia; plataforma, `H_*` (harness), `X_*` (resíduo) e unidades com `destino_mineracao == "harness"` ficam fora por desenho (`base_pipeline.py:triagem_por_papel`, e o filtro em `mineracao_observada.py:135`).
 
@@ -42,7 +42,7 @@
 
 ### O teste de viabilidade (a triagem dos pares)
 
-É o **único filtro da triagem** (05/12/2026). A pergunta: *se a memória evitasse **todos** os erros, ela se pagaria?* A melhor eficácia possível é `e = 100%`; substituindo no break-even (`e·π·s ≥ c`), o par só é viável se **`π·s > c`**, isto é, `e_min = c/(π·s)` **abaixo de 100%**. `π` (histórico, jul–ago) e o custo do passo são medidos; o tamanho da memória e os passos perdidos são hipótese, então a conta vai em **faixa**: sai quem passa de 100% até no otimista; faixa que cruza 100% entra e o piloto decide. O descarte vale sob essas entradas, e o `π` de hoje pode ser outro. Resultado: JoogleAnalytics·`pandas` 6%, JoogleAnalytics·`json` 9% (a conferir), ContestacaoCivel·funções proibidas 33%, CalculoTrabalhista·imports 20% — entram; RoteadorCivel 360% — fora; RespostaBacen sem erro — só dano; "retorno como texto" — candidata aguardando mineração. **Custo do experimento e orçamento não filtram aqui** (dependem de `p` e `n`, ainda não medidos).
+É o **único filtro da triagem** (05/12/2026). A pergunta: *se a memória evitasse **todos** os erros, ela se pagaria?* A melhor eficácia possível é `e = 100%`; substituindo no break-even (`e·π·s ≥ c`), o par só é viável se **`π·s > c`**, isto é, `e_min = c/(π·s)` **abaixo de 100%**. `π` (histórico, no período mais recente) e o custo do passo são medidos; o tamanho da memória e os passos perdidos são hipótese, então a conta vai em **faixa**: sai quem passa de 100% até no otimista; faixa que cruza 100% entra e o piloto decide; sem erro no período, não se calcula; unidade não minerada fica como candidata. O descarte vale sob essas entradas, e o `π` de hoje pode ser outro. *Exemplo (unidade sandbox, só para ilustrar):* num agente a conta dá cerca de 6% e o par entra; em outro dá cerca de 360% e sai. **Custo do experimento e orçamento não filtram aqui** (dependem de `p` e `n`, ainda não medidos).
 
 ### Tamanho de amostra da sonda (confiança de desenho)
 
@@ -58,7 +58,7 @@
 
 ### Múltiplos testes (estrutura do veredito)
 
-- α por par repartido por Holm entre os pares que chegarem ao confirmatório (três: 1,7% / 2,5% / 5%; quatro, com o CalculoTrabalhista: 1,25% / 1,7% / 2,5% / 5%, conforme o posto dos p-valores);
+- α por par repartido por Holm entre os pares que chegarem ao confirmatório (o menor p-valor enfrenta 5% ÷ número de pares; *por exemplo*, com três pares: 1,7% / 2,5% / 5%, conforme o posto dos p-valores);
 - dentro de cada par, o veredito exige vencer **os dois** contrastes (memória > sem; memória > placebo) → interseção-união: o p-valor do par é o **maior** dos dois (Berger 1982; a opção A' depende de Berger & Hsu 1996 — pendente de leitura antes do pré-registro);
 - braço autogerada: **exploratório**, fora do Holm e do veredito;
 - placebo × sem memória: só descritivo (sanity check), fora da correção.

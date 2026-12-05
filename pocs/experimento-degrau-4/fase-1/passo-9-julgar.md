@@ -21,4 +21,4 @@
 
 ## 11. O escopo do que se conclui
 
-Cada desfecho vale para **aquele agente, aquele modelo, aquela versão do prompt e aquela família de inputs** — nada mais. Os dois alvos rodam modelos diferentes (JoogleAnalytics em `gpt-4.1`, ContestacaoCivel em `gpt-5.2`), e nada se conclui sobre outros agentes ou outros modelos. E se `ρ` sair alto no piloto, o escopo estreita mais: "mitiga" passa a valer só para os tipos de documento que disparam o erro.
+Cada desfecho vale para **aquele agente, aquele modelo, aquela versão do prompt e aquela família de inputs** — nada mais. Pares podem rodar modelos diferentes (*exemplo:* um agente em `gpt-4.1` e outro em `gpt-5.2`), e nada se conclui sobre outros agentes ou outros modelos. E se `ρ` sair alto no piloto, o escopo estreita mais: "mitiga" passa a valer só para os tipos de documento que disparam o erro.

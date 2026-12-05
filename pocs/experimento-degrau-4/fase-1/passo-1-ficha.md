@@ -2,51 +2,98 @@
 
 [Checklist](checklist.md) · [Visão geral](visao-geral.md) · [Metodologia](metodologia.md) · [Roadmap](roadmap.md)
 
-## 7. Volumetria (feita — NÃO é recalculada)
+**O que se faz neste passo:** criar uma ficha para cada **par** (um agente e uma memória, com o erro que ela descreve) e rodar o teste de viabilidade.
 
-**O que é:** antes de gastar um token com experimento, duas medidas rodaram na base 3 (o trace histórico, nov/2025–ago/2026, no ambiente de compliance) para responder "onde vale a pena olhar?". Tudo que saiu de lá foram contagens, nomes de papel e meses — nenhum identificador, nenhum texto de caso. Os resultados completos, com fórmulas e tabelas, estão no [relatório de volumetria](../04-relatorio-volumetria.md).
+**O que este documento é:** a regra que vale para qualquer unidade de erro. Os nomes de agentes, memórias e números que aparecem aqui são **exemplos**, tirados da unidade sandbox; nenhum deles decide o que entra no experimento. As decisões sobre pares concretos ficam nas fichas e no [roadmap](roadmap.md).
 
-**`volumetria_memorias.py`** ([script](../../../analysis/2026-10-trace-law-flow-third/pipeline/execucao/volumetria_memorias.py) · [testes](../../../analysis/tests/test_volumetria_memorias.py)) — a **frequência** do erro. O cálculo: pega a tabela de erros da mineração de uma unidade (cada linha é um erro ligado à **lição de conserto** que a mineração atribuiu a ele — o `memoria_id` — mais o papel e o mês), conta quantas execuções **distintas** de cada papel tiveram ao menos um erro daquela memória, e divide por **todas as execuções daquele papel no mesmo mês** — o denominador é o recorte do papel, não a base inteira (a tabela de contagens tem 71.894 linhas no total, uma por execução × agente × papel). Na rodada feita, a unidade era o sandbox: 1.100 erros. O resultado é o **`π` histórico** — e o que ele responde é: *"se eu pegar uma execução qualquer desse papel, qual a chance dela conter o erro?"* É a medida que diz onde o erro é comum o bastante para valer experimento — no exemplo da unidade sandbox: JoogleAnalytics em volume (35% e 22% em jul–ago), ContestacaoCivel raro (1,9%) — e quem viu a queda de um dos erros, o "agente usa o `pandas` sem importar", de 49% (julho) para 13% (agosto), o primeiro sinal de que o erro pode já ter sumido hoje.
+**Pronto quando:** cada par tem a ficha preenchida, o resultado do teste anotado, e outra pessoa, lendo a ficha, sabe dizer se uma execução teve o erro.
 
-**`volumetria_custo_passo.py`** ([script](../../../analysis/2026-10-trace-law-flow-third/pipeline/execucao/volumetria_custo_passo.py) · [testes](../../../analysis/tests/test_volumetria_custo_passo.py)) — o **custo** do erro. Três medidas, em ordem de confiança:
+## 7. Os conceitos: frequência do erro, custo do erro e `e_min`
 
-- **(a) o `s` — quanto custa um erro** — `s` é o número de tokens que a execução gastou **no passo em que o erro aconteceu**. É o que cada erro evitado vale: se a memória funciona, é esse gasto que ela economiza — por isso entra no `e_min` (§4): o da volumetria, no `e_min` inicial da triagem; o da régua do veredito é medido de novo no piloto (§9, passo 4), com a mesma conta sobre o trace novo. O cálculo: cada erro minerado já diz em que passo aconteceu; o script lê o custo daquele passo e resume, para cada lição em cada papel, duas estatísticas — a **mediana** (o erro típico) e o **p90** (a cauda: um erro caro pesa mais que dez baratos, e a economia pode morar ali). No exemplo da unidade sandbox: "a lição dos imports, no JoogleAnalytics, tem erros cuja mediana custa T tokens" — esse T é o `s` dela. Segundos saem junto, só como descrição (tempo não é régua; dinheiro é tokens × preço);
+As três medidas saem do trace histórico, antes de gastar um token com experimento. De dentro do ambiente da base só saem contagens, nomes de papel e meses: nenhum identificador, nenhum texto de caso. Elas servem para **escolher o que testar**. Os números que julgam a memória são medidos de novo no agente de hoje (sonda e piloto), porque modelo e prompt mudam.
 
-- **(b) a incidência de outra unidade já minerada** — para quê: é a **porta de entrada de um par novo na triagem**. Uma unidade que ganhou **perfil de investigação** (o passo da mineração que gera os casos da unidade — antes de virar lição do degrau 3) passa pelo mesmo teste de viabilidade que o sandbox: "a memória se pagaria?" (`e_min` abaixo de 100%). É a medida confiável para comparar uma segunda unidade com a primeira (hoje, o sandbox). A mecânica (que tabelas lê e como) vai na [metodologia](metodologia.md#L25);
+### Frequência do erro (`π`)
 
-- **(c) o radar — onde mais vale cavar** — para quê: apontar **outras unidades promissoras sem precisar minerar nenhuma**. A rodada já publica, para cada unidade elegível a memória (tipos factual/estratégia — plataforma, harness e resíduo ficam fora por desenho), quantas execuções de cada papel a tiveram; o script divide pelas execuções do papel e dá a incidência no período inteiro — minerada ou não. O aviso: é **triagem, não medida de erro confirmado** — a contagem vem de regra automática, e unidade não minerada pode ser majoritariamente falso positivo (exemplo: na triagem bruta do sandbox, mais da metade dos "erros" era sinal de harness). Foi esse radar que apontou a unidade "retorno que chega como texto" no ContestacaoCivel, com 10,9% de incidência: um **ponteiro de onde cavar** — ela entra na tabela como *candidata*, e só vira par depois de passar pela mineração, que é quem separa erro real de ruído.
+A pergunta: *se eu pegar uma execução qualquer deste agente, qual a chance de ela ter o erro?*
 
-*Por que "custo do passo" e não "da execução":* é por passo que a plataforma cobra — cada chamada de LLM tem seus tokens. A memória injetada uma vez fica no contexto e é **recontada como entrada em cada chamada**, então seu custo é `tamanho × passos × execuções` (o `c` do §4); e o erro materializa a perda no passo que errou (o `s`). A execução inteira é só a soma dos passos.
+```
+π = execuções do papel com ao menos um erro daquela memória ÷ todas as execuções do papel, no mesmo período
+```
 
-**O teste de viabilidade (o único filtro deste passo; decidido em 05/12/2026):** *a memória se pagaria?* `e_min = c / (π · s)`: o custo da memória por execução dividido pelo máximo que ela pode economizar. Como parte das entradas é hipótese (tamanho da memória e passos perdidos por erro), a conta é feita em faixa: **sai** o par em que até o cenário otimista passa de 100% (os 360% do RoteadorCivel, faixa 180% a 810%); **entra** o que fica abaixo; se a faixa cruzar 100%, entra e o piloto decide. `π` é o histórico de julho e agosto e `s` é a mediana medida do passo com erro; o piloto mede os dois de novo. **Orçamento e custo do experimento não são filtro deste passo:** dependem da taxa de reprodução e do número de execuções, que ainda não existem. "Entra" quer dizer que o par segue para a sonda; os passos seguintes continuam valendo.
+- Conta-se **por execução**: três erros na mesma execução contam uma vez.
+- O denominador são as execuções **daquele papel**, não a base inteira.
+- Anotam-se o período e o intervalo de confiança, e olha-se mês a mês: uma queda recente pode indicar que o erro já sumiu.
 
-| Par | `π` histórico (jul–ago) | `e_min` (faixa) | Passo 1 | Anotado, sem reprovar: tokens por execução¹ · execuções com o erro, total (jul–ago) |
-|---|---:|---:|---|---|
-| JoogleAnalytics · `pandas` | 35,0% | 6% (6 a 22%) | **entra** | 88 mil · 231 (64) |
-| JoogleAnalytics · imports (`json`) | 22,4% | 9% (9 a 30%)² | **entra** | 88 mil · 107 (41) |
-| ContestacaoCivel · funções proibidas | 1,9% | 33% (16 a 43%) | **entra** | 35 mil · 254 (251) |
-| ContestacaoCivel · retorno como texto | 10,9% (período inteiro) | a medir (unidade não minerada) | **candidata** | a medir |
-| RoteadorCivel · imports | 0,48% | 360% (180 a 810%) | **fora**: nem a memória perfeita se paga | 10 mil · 241 (167) |
-| CalculoTrabalhista · imports | 2,9% | 20% (10 a 45%) | **entra**³ | 549 mil · 41 (12) |
-| RespostaBacen | sem erro | não se calcula | só verificação de **dano** | 40 mil · 5 (0) |
+Script: [`volumetria_memorias.py`](../../../analysis/2026-10-trace-law-flow-third/pipeline/execucao/volumetria_memorias.py) ([testes](../../../analysis/tests/test_volumetria_memorias.py)).
 
-*¹ mediana das medianas mensais de `tokens_total` do papel, em todas as execuções com passos lidos, **com e sem erro** ([script](../../../analysis/2026-10-trace-law-flow-third/pipeline/execucao/volumetria_memorias.py)). Tende a subestimar o custo de rodar entradas que erraram. ² calculado em 05/12 pela regra do relatório (`c` ≈ 360 do par; `s` = 9.223 do passo, medido; base com dois passos perdidos; pessimista com um passo e o invólucro). O "~22%" que aparecia aqui não tinha fonte e coincide com o pessimista do `pandas`. A conferir.*
+*Exemplo (unidade sandbox):* no `JoogleAnalytics`, o erro "usar `pandas` sem importar" apareceu em 35% das execuções em julho e agosto (49% em julho, 13% em agosto).
 
-*³ **revê a decisão de 13/11**, que o deixava fora do confirmatório por custo (135 a 201 milhões de tokens, conta que supunha reprodução do erro de 40%, hipótese sem justificativa registrada) e escassez. Passa no teste, então entra. A sonda dele é a mais cara. A memória a confirmar na ficha é a dos imports com `degrau` 3 (o `c` ≈ 245 corresponde a ela); a do `pandas` específica do papel está em `degrau` 1 e não entra.*
+**Unidade ainda não minerada.** A contagem automática por unidade (o radar) serve para apontar onde vale cavar, mas não é medida de erro confirmado: pode ter muito falso positivo. O par fica como **candidato** até a unidade ser minerada.
 
-*`e_min` = eficácia mínima para a memória se pagar: quanto mais **baixo**, **melhor** (a memória se paga funcionando pouco); quanto mais alto, mais ela precisa funcionar; **acima de 100% é inviável** — nem a memória perfeita compensa.*
+### Custo do erro (`s`)
 
-**Por que não se recalcula:** a base termina em agosto de 2026 — os dados são de outra época e o agente pode ter mudado. O que a volumetria entrega ao desenho: a **triagem inicial dos pares** (com o `e_min` inicial, calculado com `π` e `s` históricos) e um **`s` de referência**, que vira conferência do `s` de hoje. O que ela não entrega — e ninguém deve ler dela: o `π` **de hoje**, o **`s` de hoje** (o custo do passo com erro no agente atual), o `p` (a taxa de reprodução — a chance de um input que já errou voltar a errar, medida na sonda e refinada no piloto) e o `ρ` (o quanto a resposta depende do input — quanto mais diferença entre inputs, menos cada repetição extra do mesmo input informa), que o piloto mede de novo (P1).
+A pergunta: *quando o erro acontece, quantos tokens são desperdiçados?* É o que a memória economiza a cada erro evitado.
+
+```
+s = tokens do passo em que o erro aconteceu × passos perdidos por erro
+```
+
+- Os **tokens do passo** são medidos: usa-se a **mediana** entre os erros, e o p90 vai ao lado para mostrar a cauda.
+- Os **passos perdidos** são hipótese enquanto não forem medidos.
+- A medida é por passo, e não por execução, porque cada chamada ao modelo tem o seu custo e a perda acontece no passo que errou.
+
+Script: [`volumetria_custo_passo.py`](../../../analysis/2026-10-trace-law-flow-third/pipeline/execucao/volumetria_custo_passo.py) ([testes](../../../analysis/tests/test_volumetria_custo_passo.py); mecânica na [metodologia](metodologia.md#L25)).
+
+### Custo da memória (`c`)
+
+A pergunta: *quanto a memória cobra em cada execução, errando ou não o agente?*
+
+```
+c = tamanho da memória em tokens × passos por execução
+```
+
+A memória fica no contexto e é contada de novo como entrada em cada chamada. O tamanho é **estimado** pelo texto até ser medido; os passos são a mediana do papel.
+
+### Eficácia mínima (`e_min`): o teste de viabilidade
+
+A pergunta: *a memória se pagaria?*
+
+```
+e_min = c / (π · s)
+```
+
+`e_min` é a fração dos erros que a memória precisa evitar para empatar. Ela economiza `e · π · s` por execução (`e` é a fração de erros que evita) e custa `c` sempre. Quanto **menor** o `e_min`, melhor. Acima de 100%, nem uma memória perfeita se paga.
+
+Como parte das entradas é hipótese, a conta é feita em **faixa**, do cenário otimista ao pessimista:
+
+| Situação | Resultado |
+|---|---|
+| até o cenário otimista passa de 100% | **sai** |
+| fica abaixo de 100% | **entra**: segue para a sonda |
+| a faixa cruza 100% | **entra**, e o piloto decide |
+| o erro não aparece no período (`π` = 0) | não se calcula; o agente só pode servir para verificar dano |
+| unidade ainda não minerada | **candidato**: falta minerar |
+
+É o **único filtro deste passo** (decisão de 05/12/2026). "Entra" não encerra nada: os passos seguintes ainda verificam se o erro existe hoje e recalculam o `e_min`.
+
+*Dois exemplos (unidade sandbox, só para ilustrar):*
+
+| Par de exemplo | Conta | `e_min` | Leitura |
+|---|---|---:|---|
+| `JoogleAnalytics`, memória do `pandas` | 360 / (0,35 × 8.065 × 2) | cerca de 6% | basta evitar poucos erros |
+| `RoteadorCivel`, memória dos imports | 60 / (0,0048 × 3.477 × 1) | cerca de 360% | não se paga |
+
+Os valores medidos para a unidade sandbox estão no [relatório de volumetria](../04-relatorio-volumetria.md#L100).
 
 ## 15. Como preencher a ficha do par
 
-A ficha em branco está no [checklist](checklist.md#a-ficha). Aqui fica a explicação de cada campo, com o exemplo do agente de analytics (`JoogleAnalytics`).
+A ficha em branco está no [checklist](checklist.md#a-ficha). Aqui fica a explicação de cada campo, com um par de exemplo da unidade sandbox (`JoogleAnalytics`), só para ilustrar.
 
 ### Agente, modelo e versão do prompt
 
-O agente não sai do catálogo de memórias: uma memória global não tem agente (`scope.role` vazio). Escolhe-se quando valem os [três critérios](../02-fase-1-mitiga-erro.md#L154): a memória existe e foi revisada; o erro é daquele agente; e o erro é frequente e caro o bastante para o teste enxergar efeito. Os candidatos já escolhidos estão [aqui](../02-fase-1-mitiga-erro.md#L162). O modelo e a versão do prompt são anotados no ambiente. Desde 05/12/2026, o terceiro (frequente e caro o bastante) é o teste de viabilidade do §7: `e_min` abaixo de 100%.
+O agente não sai do catálogo de memórias: uma memória global não tem agente (`scope.role` vazio). Escolhe-se o agente em que o erro aparece. O par precisa de três coisas: a memória existe e foi revisada; o erro é daquele agente; e passa no [teste de viabilidade](#eficácia-mínima-e_min-o-teste-de-viabilidade). Anotam-se o modelo e a versão do prompt, no histórico e no dia de rodar.
 
-*Exemplo:* `JoogleAnalytics`; modelo no histórico `gpt-4.1`; o modelo e o prompt de hoje se anotam antes de rodar.
+*Exemplo:* `JoogleAnalytics`; modelo no histórico `gpt-4.1`.
 
 ### Memória (texto literal)
 
@@ -58,31 +105,25 @@ No [catálogo `memorias.json`](../../../analysis/registros/memorias.json), procu
 
 O catálogo diz **qual** é o erro: campos `description` e `nomes`.
 
-*Exemplo:* usar `pandas` sem importar; usar `json` sem importar.
+*Exemplo:* usar `pandas` sem importar.
 
 ### Como a regra reconhece o erro
 
-O catálogo não diz **como** detectar; isso é uma [regra em código](../../../analysis/2026-10-trace-law-flow-third/pipeline/especificas/mineracao_U_sandbox.py#L29). Ela lê a mensagem de erro de cada passo e procura um padrão. Se algum passo da execução casa, a resposta é "sim"; senão, "não". Uma resposta por execução, sem modelo julgando. No experimento, a regra é reimplementada sobre o trace novo.
+O catálogo não diz **como** detectar; isso é uma regra em código, a mesma da mineração da unidade. Ela lê a mensagem de erro de cada passo e procura um padrão. Se algum passo da execução casa, a resposta é "sim"; senão, "não". Uma resposta por execução, sem modelo julgando. No experimento, a regra é reimplementada sobre o trace novo.
 
-*Exemplo:* algum passo tem erro que termina em ``The variable `pd` is not defined`` (ou `json`).
+*Exemplo ([regra da unidade sandbox](../../../analysis/2026-10-trace-law-flow-third/pipeline/especificas/mineracao_U_sandbox.py#L29)):* algum passo tem erro que termina em ``The variable `pd` is not defined``.
 
 ### Taxa histórica
 
-Execuções do agente com o erro ÷ todas as execuções do agente, no período ([fórmula](../04-relatorio-volumetria.md#L43)). Não se define: copia-se da [volumetria, Tabela 1](../04-relatorio-volumetria.md#L54). Serve só para escolher o alvo; a taxa de hoje é medida no piloto.
+É o [`π`](#frequência-do-erro-π) do par. Anotam-se o valor, o período e de onde veio. Serve só para escolher o alvo; a taxa de hoje é medida no piloto.
 
-*Exemplo, julho e agosto:* `pandas` 35,0%; `json` 22,4%. Só em agosto: 13% e 1,4%.
+*Exemplo:* 35,0% em julho e agosto.
 
 ### Eficácia mínima inicial para compensar
 
-A redução do erro a partir da qual a memória se paga: `e_min = c / (π · s)`.
+O [`e_min`](#eficácia-mínima-e_min-o-teste-de-viabilidade) calculado com o histórico. Anotam-se `c`, `π`, `s`, a faixa, o resultado (entra, sai ou candidato) e quais entradas são hipótese. É recalculado no piloto.
 
-- `c`: tokens que a memória custa por execução (tamanho × passos);
-- `π`: taxa do erro;
-- `s`: tokens que cada erro desperdiça.
-
-O valor inicial vem da [volumetria, Tabela 3](../04-relatorio-volumetria.md#L100) e é recalculado no piloto.
-
-*Exemplo, `pandas`:* `c` ≈ 360 (estimativa), `π` = 35%, `s` = 8.065 tokens do passo (medido) × 2 passos perdidos (hipótese). Dá cerca de 6% (17% com a taxa de agosto). Para o `json` a volumetria não publica o valor; pela mesma regra dá cerca de 9% (faixa de 9% a 30%), calculado em 05/12 e a conferir.
+*Exemplo:* `c` ≈ 360 (estimativa), `π` = 35%, `s` = 8.065 tokens do passo (medido) × 2 passos perdidos (hipótese): cerca de 6%, com faixa de 6% a 22%. Entra.
 
 ### Onde roda e no que difere da produção
 

@@ -16,7 +16,7 @@ O que falta decidir para o [checklist](checklist.md) poder ser executado. Cada i
 ### Passo 1 — Ficha
 
 - [ ] **O agente espelho é o alvo do experimento?** Se for, no que difere da produção (prompt, modelo, ferramentas, dados). Contexto: [onde roda](passo-1-ficha.md#onde-roda-e-no-que-difere-da-produção)
-- [ ] **No agente de analytics, as duas memórias entram juntas ou separadas?** O plano injeta as duas juntas; o desenho trata como pares separados. Contexto: [plano](../02-fase-1-mitiga-erro.md#L170), [passo 1](passo-1-ficha.md#L23)
+- [ ] **No agente de analytics, as duas memórias entram juntas ou separadas?** O plano injeta as duas juntas; o desenho trata como pares separados. Contexto: [plano](../02-fase-1-mitiga-erro.md#L170), [passo 1](passo-1-ficha.md#memória-texto-literal)
 - [ ] **Eficácia mínima do `json`.** O "~22%" não tinha fonte. Pela regra do relatório dá 9% (faixa 9 a 30%), calculado em 05/12: falta confirmar `c` e passos perdidos. Não muda o resultado do filtro. Contexto: [volumetria](../04-relatorio-volumetria.md#L110), [passo 1](passo-1-ficha.md#eficácia-mínima-inicial-para-compensar)
 - [ ] **Memória do CalculoTrabalhista.** Confirmar o `id` na ficha: a dos imports com `degrau` 3 (inferida do `c` ≈ 245); a do `pandas` do papel está em `degrau` 1. Contexto: [catálogo](../../../analysis/registros/memorias.json)
 - [ ] **Como testar o CalculoTrabalhista, que entrou.** Erro raro (2,9%): conjunto gatilho, com 41 execuções com o erro (12 em jul–ago); e se ele entra no confirmatório ao lado dos outros (família de Holm de 3 para 4). Contexto: [passo 2](passo-2-entradas.md)
