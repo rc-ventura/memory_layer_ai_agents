@@ -7,6 +7,9 @@ Documentos de desenho e material de referência das provas de conceito do projet
 | Doc | O que é |
 |---|---|
 | [`blueprint-m1-pocs-minimos.md`](blueprint-m1-pocs-minimos.md) | O guarda-chuva das POCs mínimas do M1 (Sub 1.6/1.7): etapas de construção e os experimentos EX-1..EX-8. |
+| [`experimento-degrau-4/fase-1/checklist.md`](experimento-degrau-4/fase-1/checklist.md) | **Para conduzir a fase 1:** o checklist leva a um arquivo por passo, e deles à metodologia. |
+| [`experimento-degrau-4/fase-1/visao-geral.md`](experimento-degrau-4/fase-1/visao-geral.md) | A pergunta, as premissas, as medidas, os braços e onde está cada seção (notas de trabalho, em fechamento). |
+| [`experimento-degrau-4/fase-1/roadmap.md`](experimento-degrau-4/fase-1/roadmap.md) | O que falta decidir e fechar antes de apagar o plano denso. |
 | [`experimento-degrau-4/01-plano-geral.md`](experimento-degrau-4/01-plano-geral.md) | O plano do experimento — genérico, vale para qualquer unidade de memória; a ficha do §16 gera um adendo por unidade. |
 | [`experimento-degrau-4/02-fase-1-mitiga-erro.md`](experimento-degrau-4/02-fase-1-mitiga-erro.md) | O que roda **antes** do plano geral: a memória mitiga o erro? Receita com os agentes reais, volumetria e critérios de sucesso. |
 | [`experimento-degrau-4/03-conceitos.md`](experimento-degrau-4/03-conceitos.md) | Os conceitos que os planos usam (replay, quantas execuções para o erro aparecer, intervalos de confiança, Holm), em linguagem simples. |

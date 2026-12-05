@@ -16,7 +16,7 @@
 3. **A memória paga com eficácia baixa no JoogleAnalytics** (6% a 22%), precisa de cerca de um terço dos erros evitados
    no ContestacaoCivel (33%, com o custo do passo com erro **medido** em 13/11) e **não paga no RoteadorCivel**
    (precisaria de 360%). **Fato** a conta com o custo medido; **hipótese** os passos perdidos por erro e o tamanho da memória.
-4. **O CalculoTrabalhista é caro demais para o confirmatório** (meio milhão de tokens por execução e só 41 execuções com o
+4. **O CalculoTrabalhista é caro demais para o confirmatório** (meio milhão de tokens por execução e só 41 execuções com o **[ver a nota de 05/12/2026, §11]**
    erro). **Fato.**
 5. **A unidade do retorno que chega como texto pode baratear a fase 1.** Medido: no ContestacaoCivel o erro aparece em
    10,9% das execuções (cerca de 6 vezes mais que o das funções proibidas), mas a unidade ainda não foi minerada nem
@@ -133,7 +133,7 @@ de tokens, nos erros lidos da mineração do sandbox). O custo de injetar `c` e 
   eficácia mínima seria de 9%. A mediana é a conta conservadora.
 - **A duração tem cauda ainda maior no ContestacaoCivel:** mediana de 31 segundos, p90 de 618 (mais de 10 minutos). Nos
   outros pares o passo com erro dura de 3 a 8 segundos de mediana, então a latência quase não pesa lá.
-- **O CalculoTrabalhista continua caro demais** para o confirmatório (o passo com erro custa 42 mil tokens e só há 41
+- **O CalculoTrabalhista continua caro demais** para o confirmatório (o passo com erro custa 42 mil tokens e só há 41 **[ver a nota de 05/12/2026, §11]**
   execuções com o erro).
 
 **A mesma tabela, para todas as memórias do sandbox** (tokens do passo com erro, mediana; só as com mais de 40 erros):
@@ -160,7 +160,7 @@ a redução, poder de 80%, limite de 5% dividido por 3 (Holm sobre três pares):
   Com a taxa de agosto, o número triplica.
 - No **ContestacaoCivel**, sortear não funciona (3 mil por braço). É preciso o **conjunto gatilho**: os inputs que erraram
   na produção (há 251 em julho–agosto). Nesse conjunto a taxa sem memória é a **taxa de reprodução**, que o piloto mede;
-  com 40%, são cerca de 120 execuções por braço (tabela 4.1 do plano da fase 1).
+  com 40%, são cerca de 120 execuções por braço (tabela 4.1 do plano da fase 1). **[ver a nota de 05/12/2026, §11]**
 
 ## 8. Tabela 5 — quanto custa rodar cada par
 
@@ -290,3 +290,7 @@ causas. E é do período inteiro: o pico foi em agosto (2.664 erros), então a t
 - **Os números da §10.2 são medidos, mas do período inteiro e por regra automática**, não por lição conferida.
 - **A média e a mediana não se comparam:** a Tabela 3 usa a mediana do passo com erro; a §10.2, a média (é o que a tabela da
   rodada guarda).
+
+## 11. Nota de 05/12/2026
+
+As medidas deste relatório não mudam. Mudam três leituras: **(a)** a triagem usa só o `e_min`, e o CalculoTrabalhista, que passa (20%), **entra** no experimento; **(b)** os custos com o conjunto gatilho (Tabela 5) supõem reprodução de 40%, hipótese sem justificativa registrada, e não excluem pares; os "cerca de 120" do §7 usam o limite de 1% da tabela antiga, e a Tabela 4 usa 1,7%; **(c)** a mediana de tokens por execução é a mediana das medianas mensais do papel, com e sem erro.

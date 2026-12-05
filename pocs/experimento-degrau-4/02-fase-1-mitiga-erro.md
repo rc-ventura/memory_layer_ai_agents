@@ -156,7 +156,7 @@ injetada*. Cada comparação tem a sua própria taxa de erro, o seu próprio tam
 1. **A memória existe e foi revisada** (degrau 3 do catálogo). Testar uma lição que ninguém conferiu misturaria duas
    perguntas: "a memória mitiga?" e "a lição está certa?".
 2. **A memória mira um erro daquele agente.** Uma memória injetada em quem não tem o erro só mede custo e dano.
-3. **O erro é frequente e caro o bastante** para o teste ser viável. Sem isso, o experimento gasta tokens sem poder de
+3. **O erro é frequente e caro o bastante** para o teste ser viável. Sem isso, o experimento gasta tokens sem poder de **[revisto em 05/12/2026, ver §16]**
    enxergar efeito.
 
 ### 2.3 Os candidatos
@@ -204,7 +204,7 @@ veredito.
 
 | Agente | Por que fora |
 |---|---|
-| **CalculoTrabalhista** | **Duas razões.** Custo: cada execução gasta cerca de meio milhão de tokens, e os três braços custariam de 135 a 200 milhões. Escassez: só 41 execuções tiveram o erro, e cada input seria repetido 2 ou 3 vezes, o que enfraquece o resultado. A memória dele **se paga** (eficácia mínima de 20%); o problema é rodar o teste. |
+| **CalculoTrabalhista** | **Duas razões.** Custo: cada execução gasta cerca de meio milhão de tokens, e os três braços custariam de 135 a 200 milhões. Escassez: só 41 execuções tiveram o erro, e cada input seria repetido 2 ou 3 vezes, o que enfraquece o resultado. A memória dele **se paga** (eficácia mínima de 20%); o problema é rodar o teste. **[revisto em 05/12/2026, ver §16]** |
 | **RoteadorCivel** | **A conta não fecha.** O passo com erro custa 3,5 mil tokens, a memória custa 60 por execução e o erro aparece em 0,5% das execuções: para pagar, a memória precisaria evitar 360% dos erros. É o caso "mitiga, mas não compensa", que pode rodar barato como exploratório (2 a 4 milhões de tokens). |
 | **RespostaBacen** | **Não há erro para reduzir** (0 de 76 execuções em jul–ago), então não dá para testar mitigação. Serve à **verificação de dano**: uma memória global injetada onde o erro é raro piora algo? |
 
@@ -462,7 +462,7 @@ placebo), `n` de 82 a 122 execuções por braço (taxa de reprodução de 40%, r
 
 1. **JoogleAnalytics (par imports + pandas) e ContestacaoCivel (funções proibidas) são os dois alvos da fase 1.** Há
    inputs suficientes, o custo cabe, e as duas contas de compensação são interessantes e diferentes.
-2. **CalculoTrabalhista sai do confirmatório.** Só 41 inputs com o erro e cada execução custa meio milhão de tokens. Fica
+2. **CalculoTrabalhista sai do confirmatório.** Só 41 inputs com o erro e cada execução custa meio milhão de tokens. Fica **[revisto em 05/12/2026, ver §16]**
    como exploratório pequeno, ou monitorado.
 3. **RoteadorCivel entra só se você quiser o caso "mitiga, mas não compensa"**: é o mais barato de rodar e a conta prevê
    que a memória não paga. Não estava na sua lista de agentes.
@@ -947,7 +947,7 @@ um bloco por vez**, com o contexto; cada bloco aprovado entra no texto do plano.
 
 | # | Decisão | O que foi decidido | Por quê (o achado) |
 |---|---|---|---|
-| 1 | **Alvos** | **JoogleAnalytics** (as memórias do `pandas` e dos imports, **por sorteio**) e **ContestacaoCivel** (funções proibidas, por **conjunto gatilho**). Ficam fora do confirmatório: CalculoTrabalhista, RoteadorCivel e RespostaBacen | JoogleAnalytics: erro em 35% e 22% das execuções, experimento barato, a memória paga com eficácia de 6%. ContestacaoCivel: erro raro (1,9%) mas de alto volume e passo caro (26 mil tokens); precisa de 33% de eficácia; o input é recuperável (resposta do Rafael). CalculoTrabalhista: meio milhão de tokens por execução e só 41 com o erro. RoteadorCivel: a memória não paga (360%). RespostaBacen: 0 de 76 |
+| 1 | **Alvos** | **JoogleAnalytics** (as memórias do `pandas` e dos imports, **por sorteio**) e **ContestacaoCivel** (funções proibidas, por **conjunto gatilho**). Ficam fora do confirmatório: CalculoTrabalhista, RoteadorCivel e RespostaBacen | JoogleAnalytics: erro em 35% e 22% das execuções, experimento barato, a memória paga com eficácia de 6%. ContestacaoCivel: erro raro (1,9%) mas de alto volume e passo caro (26 mil tokens); precisa de 33% de eficácia; o input é recuperável (resposta do Rafael). CalculoTrabalhista: meio milhão de tokens por execução e só 41 com o erro **[revisto em 05/12/2026, ver §16]**. RoteadorCivel: a memória não paga (360%). RespostaBacen: 0 de 76 |
 | 2 | **Placebo** | roda **nos dois alvos** | sem ele, "mitiga" não se separa de "mexer no prompt"; os custos da Tabela 5 do relatório já incluem esse braço |
 | 3 | **Régua de eficácia** | condição 1 (Holm, 5%) **e** redução estimada acima do `e_min` do par (§9); o `e_min` é recalculado com a taxa de hoje | liga a eficácia ao custo sem exigir a amostra da versão mais rigorosa |
 | 4 | **Qualidade da resposta final (cego pareado)** | **verificação de dano, exploratória**, amostra pequena; não é condição de sucesso | evita que uma medida difícil de padronizar decida o veredito |
@@ -1087,3 +1087,13 @@ com o que mudou e por quê.
   **ensaio e reserva** (construir o executor, o registro, a análise e o injetor, e servir quando um agente real não puder
   rodar); a trilha 2 (agentes reais) passa a ser **a fase 1**. Os experimentos de entrega, origem e conteúdo viram a
   fase 2, e só rodam para os pares em que a fase 1 mostrar que a memória mitiga.
+
+## 16. Revisão de 05/12/2026
+
+O texto acima fica como registro do que foi decidido em 13/11. O que muda:
+
+1. **O teste de viabilidade é só o `e_min`**, em faixa. Custo do experimento e orçamento deixam de excluir pares na triagem; o critério 3 do §2.2 passa a ser o `e_min` abaixo de 100%.
+2. **O CalculoTrabalhista entra no experimento** (passa com 20%). Revê o §2.5 e o bloco 1 do §14. Segue para a sonda; os passos seguintes continuam valendo.
+3. **Os 135 a 201 milhões de tokens** (§4.6) dependem de reprodução de 40%, hipótese sem justificativa registrada. Não são estimativa para decisão.
+4. **Os 549 mil tokens** são a mediana das medianas mensais do papel, com e sem erro.
+5. **Em aberto:** a análise de poder do Miller não fecha com um piloto só sem memória ([adendo do roadmap](fase-1/roadmap.md#adendo--05122026-lacuna-na-análise-de-poder)).
