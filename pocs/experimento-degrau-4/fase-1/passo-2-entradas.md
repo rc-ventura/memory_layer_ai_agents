@@ -26,6 +26,17 @@ A **entrada** (input) é a tarefa que chega ao agente, como na produção: o doc
 
 O gatilho não serve para medir `π` nem o custo normal: todas as entradas dele já erraram uma vez.
 
+**Montar as listas é só separar tarefas antigas; nada é rodado.**
+
+*Exemplo (números inventados):* um agente tem 1.000 execuções no histórico, e 20 tiveram o erro.
+
+| Lista | De onde se tira |
+|---|---|
+| gatilho | das 20 execuções com o erro |
+| sorteado | ao acaso, entre todas as 1.000 |
+
+De cada execução escolhida copia-se a tarefa que chegou ao agente. O passo a passo está em [Como montar na prática](#como-montar-na-prática-).
+
 ## Em quais entradas se compara com e sem memória
 
 Para ver se a memória reduz o erro, o agente roda as mesmas entradas sem ela e com ela. Isso só funciona se, sem a memória, o erro acontecer várias vezes.
