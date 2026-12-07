@@ -68,7 +68,7 @@
 | ☐ | Saber qual conjunto cada estágio usa | [por estágio](passo-2-entradas.md#qual-conjunto-em-cada-estágio) | |
 | ☐ | Ordenar a reserva ao acaso e congelar: as primeiras vão para o piloto | [como montar](passo-2-entradas.md#como-montar-na-prática-) | |
 
-**Pronto quando:** as listas estão fechadas, com hash, dentro do ambiente.
+**Pronto quando:** as duas reservas estão ordenadas e congeladas com hash, dentro do ambiente.
 
 ## Passo 3 — Preparar o classificador
 *Quem diz "errou" ou "não errou"?*
