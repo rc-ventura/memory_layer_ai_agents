@@ -23,7 +23,7 @@ O que falta decidir para o [checklist](checklist.md) poder ser executado. Cada i
 
 ### Passo 2 — Entradas
 
-- [ ] **Corte entre erro frequente e raro.** Hoje só há exemplos. Contexto: [passo 2](passo-2-entradas.md#onde-se-mede-a-eficácia-da-memória)
+- [ ] **Corte entre erro frequente e raro.** Hoje só há exemplos. Contexto: [passo 2](passo-2-entradas.md#em-quais-entradas-se-compara-com-e-sem-memória)
 - [ ] **Conjunto controle no erro frequente:** é o próprio sorteado ou um à parte? Contexto: [passo 2](passo-2-entradas.md#qual-conjunto-em-cada-estágio), [plano](../02-fase-1-mitiga-erro.md#L310)
 - [ ] **Como montar os conjuntos na prática:** recuperar as entradas antigas no banco de traces, detectar quase iguais e definir o que é uma "família" em cada agente. Contexto: [plano](../02-fase-1-mitiga-erro.md#L350)
 
@@ -35,6 +35,7 @@ O que falta decidir para o [checklist](checklist.md) poder ser executado. Cada i
 
 ### Passo 5 — Piloto
 
+- [ ] **De onde vem o `π` de hoje no erro raro, e com quantas execuções.** As 60 execuções sorteadas do piloto não bastam (com 2%, cerca de 1 erro). Opção a verificar: contar no trace de produção recente, da mesma versão de modelo e prompt, sem rodar nada. Contexto: [passo 2](passo-2-entradas.md#quantas-entradas)
 - [ ] **Validação do classificador:** como ponderar a amostra de 30 "erro" e 30 "sem erro" e qual o mínimo aceito. Contexto: [passo 5](passo-5-piloto.md#L58)
 - [ ] **Porta de entrada do agente de analytics:** o plano exige taxa de hoje de pelo menos 25%; falta dizer qual dos dois erros conta. Contexto: [plano](../02-fase-1-mitiga-erro.md#L795)
 
@@ -46,7 +47,7 @@ O que falta decidir para o [checklist](checklist.md) poder ser executado. Cada i
 
 ### Passo 8 — Medir
 
-- [ ] **Custo no par de erro raro:** com erro em 1,9%, a economia na amostra sorteada pode não ser detectável. Contexto: [passo 2](passo-2-entradas.md#onde-se-mede-a-eficácia-da-memória), [custo líquido](passo-8-medir.md#L15)
+- [ ] **Custo no par de erro raro:** com erro em 1,9%, a economia na amostra sorteada pode não ser detectável. Contexto: [passo 2](passo-2-entradas.md#em-quais-entradas-se-compara-com-e-sem-memória), [custo líquido](passo-8-medir.md#L15)
 
 ### Passo 9 — Julgar
 

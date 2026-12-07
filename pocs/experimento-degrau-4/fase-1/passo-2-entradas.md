@@ -2,11 +2,11 @@
 
 [Checklist](checklist.md) · [Visão geral](visao-geral.md) · [Metodologia](metodologia.md) · [Roadmap](roadmap.md)
 
-**O que se faz neste passo:** decidir e montar as entradas com que o agente vai rodar.
+**O que se faz neste passo:** montar as listas de entradas com que o agente vai rodar. **Nada é executado nem medido aqui**; as medidas acontecem nos passos 4, 5 e 7.
 
 **O que este documento é:** a regra que vale para qualquer par. Números e agentes citados são **exemplos**.
 
-**Pronto quando:** as listas estão fechadas, com hash, dentro do ambiente.
+**Pronto quando:** as duas reservas estão ordenadas e congeladas com hash, dentro do ambiente.
 
 ## O que é uma entrada
 
@@ -14,7 +14,7 @@ A **entrada** (input) é a tarefa que chega ao agente, como na produção: o doc
 
 ## Os dois conjuntos
 
-| Conjunto | Como se monta | O que se mede nele |
+| Conjunto | Como se monta | O que será medido nele |
 |---|---|---|
 | **sorteado** | amostra aleatória das entradas da produção, **sem olhar** se erraram | a taxa do erro hoje (`π`), o custo e o dano |
 | **gatilho** | entradas cuja execução original **teve** o erro | a taxa de reprodução (`p`) e, no erro raro, a [eficácia](passo-1-ficha.md#antes-o-que-é-eficácia) |
@@ -22,18 +22,18 @@ A **entrada** (input) é a tarefa que chega ao agente, como na produção: o doc
 - **`π`**: pegando uma entrada qualquer, qual a chance de o erro aparecer.
 - **`p`**: pegando uma entrada que já errou e rodando de novo, qual a chance de o erro voltar.
 
+**Sorteado não quer dizer "sem erro":** a amostra é tirada sem filtrar e vai conter alguns erros. Sem eles, o `π` daria perto de zero e o custo não representaria o dia a dia.
+
 O gatilho não serve para medir `π` nem o custo normal: todas as entradas dele já erraram uma vez.
 
-## Onde se mede a eficácia da memória
+## Em quais entradas se compara com e sem memória
 
-Para ver se a memória reduz o erro, ele precisa aparecer nas execuções sem memória.
+Para ver se a memória reduz o erro, o agente roda as mesmas entradas sem ela e com ela. Isso só funciona se, sem a memória, o erro acontecer várias vezes.
 
-| Erro | Eficácia | `π` e custo |
-|---|---|---|
-| **frequente** | no sorteado | no sorteado |
-| **raro** | no gatilho | no sorteado, rodado em paralelo |
+- **Erro frequente:** entradas sorteadas já bastam.
+- **Erro raro:** entradas sorteadas quase não erram; usam-se entradas que já deram erro (gatilho). No mesmo experimento roda também uma segunda lista, de entradas sorteadas, para medir a taxa de hoje (`π`), o custo e o dano.
 
-*Exemplo:* com o erro em ~35% das execuções, 100 entradas sorteadas mostram cerca de 35 erros. Com ~2%, mostram cerca de 2, e não há o que comparar.
+*Exemplo (números inventados), em 100 entradas sorteadas:* um erro frequente aparece em 35 sem memória e em 20 com ela, e o efeito é visível. Um erro raro aparece em 2 e em 1, diferença que pode ser sorte.
 
 ⚠️ **Não há um corte definido entre frequente e raro** ([roadmap](roadmap.md#passo-2--entradas)).
 
@@ -67,12 +67,31 @@ Como a sonda usa o gatilho, ele é montado **mesmo quando o erro é frequente**.
 
 ## Como montar na prática ⚠️
 
-Ainda em aberto, a resolver ao executar ([roadmap](roadmap.md#passo-2--entradas)):
+1. **Obter os identificadores:** para o gatilho, os das execuções com o erro; para o sorteado, os de todas as execuções do agente.
+2. **Recuperar a entrada original** de cada uma no banco de traces: a mensagem que chegou ao agente, e não o trace inteiro.
+3. **Tirar as quase iguais.**
+4. **Ordenar ao acaso** cada lista, formando uma reserva.
+5. **Congelar** a ordem com hash, antes de qualquer execução.
 
-- recuperar as entradas das execuções antigas;
-- detectar entradas quase iguais;
-- definir o que é um tipo (família) de entrada em cada agente;
-- o que fazer quando os dados que as ferramentas devolviam mudaram;
-- conferir se há entradas suficientes no gatilho.
+Faz-se uma reserva, e não uma lista de tamanho fechado, porque o tamanho do experimento final ainda não existe: as primeiras entradas vão para o piloto, e o final pega as seguintes, quantas precisar. Com a ordem congelada, ninguém escolhe entradas depois de ver resultados.
 
-Quantas entradas e quantas repetições se decide no [piloto](passo-5-piloto.md#L27).
+Antes de montar tudo, recuperar uma ou duas entradas de um agente e conferir se dá para rodá-las de novo.
+
+Ainda em aberto ([roadmap](roadmap.md#passo-2--entradas)):
+
+- conferir, agente por agente, se as entradas antigas podem ser recuperadas;
+- como detectar entradas quase iguais;
+- o que é um tipo (família) de entrada em cada agente;
+- o que fazer quando os dados que as ferramentas devolviam mudaram.
+
+## Quantas entradas
+
+| Estágio | Gatilho | Sorteadas | Situação |
+|---|---|---|---|
+| sonda | algumas, em lotes | – | número em aberto |
+| piloto, por par | **20 entradas × 5 repetições** | **20 entradas × 3 repetições** | definido no [plano, §6.2](../02-fase-1-mitiga-erro.md#L576) (160 execuções) |
+| experimento final | `N` entradas × `K` repetições | a definir | **só depois do piloto** |
+
+O `N` e o `K` saem das medidas do [piloto](passo-5-piloto.md#L27). Se a reserva não tiver `N` entradas, o par fica só monitorado.
+
+⚠️ **Erro raro:** 20 entradas sorteadas × 3 repetições (60 execuções) não medem o `π`: com 2%, espera-se cerca de 1 erro. Falta decidir de onde vem o `π` de hoje; uma saída é contar no trace de produção recente, se existir ([roadmap](roadmap.md#passo-5--piloto)).
