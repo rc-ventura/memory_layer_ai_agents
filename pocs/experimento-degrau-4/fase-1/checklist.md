@@ -62,11 +62,10 @@
 
 | ☐ | O que fazer | Entender | Mais detalhe |
 |---|---|---|---|
-| ☐ | Entender por que há dois conjuntos | [os dois conjuntos](passo-2-entradas.md#os-dois-conjuntos) | [gatilho e sorteado](visao-geral.md#L38) |
-| ☐ | ⚠️ Montar o gatilho e o sorteado | [com e sem memória](passo-2-entradas.md#em-quais-entradas-se-compara-com-e-sem-memória) | [como montar na prática](passo-2-entradas.md#como-montar-na-prática-) |
+| ☐ | Entender por que há dois conjuntos | [os dois conjuntos](passo-2-entradas.md#os-dois-conjuntos), [com e sem memória](passo-2-entradas.md#em-quais-entradas-se-compara-com-e-sem-memória) | [gatilho e sorteado](visao-geral.md#L38) |
+| ☐ | ⚠️ Montar o gatilho e o sorteado, em ordem sorteada e congelada (as primeiras vão para o piloto) | [como montar na prática](passo-2-entradas.md#como-montar-na-prática-) | [roadmap](roadmap.md#passo-2--entradas) |
 | ☐ | Cuidar da higiene (sem quase iguais, mesmas entradas em todos os braços) | [regras de higiene](passo-2-entradas.md#regras-de-higiene) | [o cuidado com o gatilho](passo-2-entradas.md#o-cuidado-com-o-gatilho-o-erro-que-veio-por-azar) |
 | ☐ | Saber qual conjunto cada estágio usa | [por estágio](passo-2-entradas.md#qual-conjunto-em-cada-estágio) | |
-| ☐ | Ordenar a reserva ao acaso e congelar: as primeiras vão para o piloto | [como montar](passo-2-entradas.md#como-montar-na-prática-) | |
 
 **Pronto quando:** as duas reservas estão ordenadas e congeladas com hash, dentro do ambiente.
 
