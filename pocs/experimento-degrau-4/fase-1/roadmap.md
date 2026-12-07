@@ -35,7 +35,8 @@ O que falta decidir para o [checklist](checklist.md) poder ser executado. Cada i
 
 ### Passo 5 — Piloto
 
-- [ ] **De onde vem o `π` de hoje no erro raro, e com quantas execuções.** As 60 execuções sorteadas do piloto não bastam (com 2%, cerca de 1 erro). Opção a verificar: contar no trace de produção recente, da mesma versão de modelo e prompt, sem rodar nada. Contexto: [passo 2](passo-2-entradas.md#quantas-entradas)
+- [ ] **Tamanho do piloto** (entradas e repetições, no gatilho e nas sorteadas), com o fundamento de cada número. Os 160 por par do plano foram desconsiderados em 07/12/2026. Contexto: [passo 5](passo-5-piloto.md#tamanho-do-piloto-a-definir)
+- [ ] **De onde vem o `π` de hoje no erro raro, e com quantas execuções.** Poucas execuções sorteadas não bastam (com 2%, 60 execuções mostram cerca de 1 erro). Opção a verificar: contar no trace de produção recente, da mesma versão de modelo e prompt, sem rodar nada. Contexto: [passo 2](passo-2-entradas.md#quantas-entradas)
 - [ ] **Validação do classificador:** como ponderar a amostra de 30 "erro" e 30 "sem erro" e qual o mínimo aceito. Contexto: [passo 5](passo-5-piloto.md#L58)
 - [ ] **Porta de entrada do agente de analytics:** o plano exige taxa de hoje de pelo menos 25%; falta dizer qual dos dois erros conta. Contexto: [plano](../02-fase-1-mitiga-erro.md#L795)
 

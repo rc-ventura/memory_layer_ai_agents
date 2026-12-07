@@ -1097,3 +1097,4 @@ O texto acima fica como registro do que foi decidido em 13/11. O que muda:
 3. **Os 135 a 201 milhões de tokens** (§4.6) dependem de reprodução de 40%, hipótese sem justificativa registrada. Não são estimativa para decisão.
 4. **Os 549 mil tokens** são a mediana das medianas mensais do papel, com e sem erro.
 5. **Em aberto:** a análise de poder do Miller não fecha com um piloto só sem memória ([adendo do roadmap](fase-1/roadmap.md#adendo--05122026-lacuna-na-análise-de-poder)).
+6. **(07/12)** O tamanho do piloto do §6.2 (160 execuções por par) é **desconsiderado**; passa a ser definido no [passo 5](fase-1/passo-5-piloto.md#tamanho-do-piloto-a-definir).

@@ -48,11 +48,12 @@
 
 | ☐ | O que fazer | Entender | Mais detalhe |
 |---|---|---|---|
+| ☐ | Entender os conceitos | [eficácia](passo-1-ficha.md#antes-o-que-é-eficácia), [frequência `π`](passo-1-ficha.md#frequência-do-erro-π), [custo do erro `s`](passo-1-ficha.md#custo-do-erro-s) | [custo da memória `c`](passo-1-ficha.md#custo-da-memória-c), [`e_min`](passo-1-ficha.md#eficácia-mínima-e_min-o-teste-de-viabilidade) |
 | ☐ | Preencher uma [ficha](#a-ficha) por par | [como preencher](passo-1-ficha.md#15-como-preencher-a-ficha-do-par) | [catálogo de memórias](../../../analysis/registros/memorias.json) |
 | ☐ | Conferir a memória (`degrau` 3, erro daquele agente) e o teste de viabilidade (`e_min` < 100%) | [teste de viabilidade](passo-1-ficha.md#eficácia-mínima-e_min-o-teste-de-viabilidade) | [metodologia](metodologia.md#L43) |
 | ☐ | ⚠️ Fechar as decisões deste passo | | [roadmap](roadmap.md#passo-1--ficha) |
 
-**Pronto quando:** outra pessoa, lendo a ficha, sabe dizer se uma execução teve o erro.
+**Pronto quando:** cada par tem a ficha preenchida, o resultado do teste anotado, e outra pessoa, lendo a ficha, sabe dizer se uma execução teve o erro.
 
 ## Passo 2 — Montar as entradas
 *Com o que o agente vai rodar?*
@@ -97,6 +98,7 @@
 
 | ☐ | O que fazer | Entender | Mais detalhe |
 |---|---|---|---|
+| ☐ | ⚠️ **Definir o tamanho do piloto** | [tamanho do piloto](passo-5-piloto.md#tamanho-do-piloto-a-definir) | [roadmap](roadmap.md#passo-5--piloto) |
 | ☐ | Medir a taxa do erro na produção (π) | [π](passo-5-piloto.md#L9) | [piloto](../02-fase-1-mitiga-erro.md#L576) |
 | ☐ | Medir a reprodução no gatilho (p) | [p](passo-5-piloto.md#L21) | |
 | ☐ | ⚠️ **Precisamos fechar:** como estimar o braço com memória para a análise de poder (Miller) | [adendo](passo-5-piloto.md#adendo--05122026) | [roadmap](roadmap.md#adendo--05122026-lacuna-na-análise-de-poder) |
@@ -159,7 +161,7 @@ Copie a tabela para cada par e preencha a última coluna. **O que é** leva à e
 
 | Campo | O que é e como calcular | De onde vem | Preencher |
 |---|---|---|---|
-| Agente, modelo e versão do prompt | [como preencher](passo-1-ficha.md#agente-modelo-e-versão-do-prompt) | [critérios](../02-fase-1-mitiga-erro.md#L154), [candidatos](../02-fase-1-mitiga-erro.md#L162) | |
+| Agente, modelo e versão do prompt | [como preencher](passo-1-ficha.md#agente-modelo-e-versão-do-prompt) | [passo 1](passo-1-ficha.md#agente-modelo-e-versão-do-prompt) | |
 | Memória (texto literal) | [como preencher](passo-1-ficha.md#memória-texto-literal) | [catálogo `memorias.json`](../../../analysis/registros/memorias.json) | |
 | Erro-alvo | [como preencher](passo-1-ficha.md#erro-alvo) | catálogo (`description`, `nomes`) | |
 | Como a regra reconhece o erro | [como preencher](passo-1-ficha.md#como-a-regra-reconhece-o-erro) | regra da mineração da unidade ([exemplo: sandbox](../../../analysis/2026-10-trace-law-flow-third/pipeline/especificas/mineracao_U_sandbox.py#L29)) | |

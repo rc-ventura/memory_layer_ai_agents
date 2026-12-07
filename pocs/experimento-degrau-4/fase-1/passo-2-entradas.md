@@ -92,12 +92,14 @@ Ainda em aberto ([roadmap](roadmap.md#passo-2--entradas)):
 
 ## Quantas entradas
 
-| Estágio | Gatilho | Sorteadas | Situação |
-|---|---|---|---|
-| sonda | algumas, em lotes | – | número em aberto |
-| piloto, por par | **20 entradas × 5 repetições** | **20 entradas × 3 repetições** | definido no [plano, §6.2](../02-fase-1-mitiga-erro.md#L576) (160 execuções) |
-| experimento final | `N` entradas × `K` repetições | a definir | **só depois do piloto** |
+**Não se define neste passo.** Aqui só se monta a reserva ordenada; quantas entradas e repetições usar se decide no [passo 5](passo-5-piloto.md#tamanho-do-piloto-a-definir):
 
-O `N` e o `K` saem das medidas do [piloto](passo-5-piloto.md#L27). Se a reserva não tiver `N` entradas, o par fica só monitorado.
+| Estágio | Quantas | Situação |
+|---|---|---|
+| sonda | algumas, em lotes | ⚠️ em aberto |
+| piloto | ainda sem número | ⚠️ a definir no passo 5 |
+| experimento final | `N` entradas × `K` repetições | só depois do piloto |
 
-⚠️ **Erro raro:** 20 entradas sorteadas × 3 repetições (60 execuções) não medem o `π`: com 2%, espera-se cerca de 1 erro. Falta decidir de onde vem o `π` de hoje; uma saída é contar no trace de produção recente, se existir ([roadmap](roadmap.md#passo-5--piloto)).
+Se a reserva não tiver entradas suficientes para o `N`, o par fica só monitorado.
+
+⚠️ **Erro raro:** poucas execuções sorteadas não medem o `π` (com o erro em 2%, 60 execuções mostram cerca de 1). Falta decidir de onde vem o `π` de hoje; uma saída é contar no trace de produção recente, se existir ([roadmap](roadmap.md#passo-5--piloto)).

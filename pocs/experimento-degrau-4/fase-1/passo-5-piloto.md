@@ -67,3 +67,9 @@ Na linha de cima, subir `K` de 3 para 5 economiza 13 inputs distintos ao custo d
 ## Adendo — 05/12/2026
 
 ⚠️ **O piloto, como está, não dá todas as entradas da análise de poder do Miller:** roda tudo sem memória, e a fórmula pede também a variação do braço com memória e como os dois braços variam juntos. Decisão em aberto no [adendo do roadmap](roadmap.md#adendo--05122026-lacuna-na-análise-de-poder).
+
+## Tamanho do piloto (a definir)
+
+⚠️ **Quantas entradas e repetições o piloto roda, no gatilho e nas sorteadas, ainda não está definido.** Define-se aqui, a partir do que cada medida precisa (`p`, `π`, `ρ`).
+
+Os números do plano (20 entradas × 5 no gatilho e 20 × 3 nas sorteadas) foram **desconsiderados em 07/12/2026**: a parte do gatilho vinha de uma simulação que supõe taxa de erro de 40%, e a parte sorteada não tinha justificativa escrita ([roadmap](roadmap.md#passo-5--piloto)).
