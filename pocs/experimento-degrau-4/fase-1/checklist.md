@@ -74,10 +74,11 @@
 
 | ☐ | O que fazer | Entender | Mais detalhe |
 |---|---|---|---|
-| ☐ | Usar regra em código, sem modelo julgando | [erro-alvo por execução](visao-geral.md#L59) | regra da mineração da unidade ([exemplo: sandbox](../../../analysis/2026-10-trace-law-flow-third/pipeline/especificas/mineracao_U_sandbox.py#L29)) |
-| ☐ | Reimplementar sobre o trace novo, com segunda implementação | | [receita](../02-fase-1-mitiga-erro.md#L831), [confiabilidade](../02-fase-1-mitiga-erro.md#L89) |
+| ☐ | Entender o classificador que já existe | [o que já existe](passo-3-classificador.md#o-que-já-existe) | [o que se conferiu](passo-3-classificador.md#o-que-se-conferiu-07122026-base-1-nesta-máquina) |
+| ☐ | ⚠️ Definir o alvo de cada par pelo catálogo, e a regra ampla | [alvo](passo-3-classificador.md#qual-é-o-alvo-de-cada-par-o-catálogo-de-memórias), [regra ampla](passo-3-classificador.md#a-regra-ampla) | [roadmap](roadmap.md#passo-3--classificador) |
+| ☐ | ⚠️ Confirmar o formato, rodar numa execução de teste e anotar o hash | [o que fazer](passo-3-classificador.md#o-que-fazer-para-cada-par) | |
 
-**Pronto quando:** a regra lê um trace e responde sim ou não.
+**Pronto quando:** uma execução de teste recebe o rótulo certo e a versão do código está anotada.
 
 ## Passo 4 — Sonda: o erro ainda existe?
 *Vale a pena continuar?*

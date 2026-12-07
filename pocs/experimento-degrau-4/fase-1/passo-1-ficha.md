@@ -123,7 +123,7 @@ O catálogo diz **qual** é o erro: campos `description` e `nomes`.
 
 ### Como a regra reconhece o erro
 
-O catálogo não diz **como** detectar; isso é uma regra em código, a mesma da mineração da unidade. Ela lê a mensagem de erro de cada passo e procura um padrão. Se algum passo da execução casa, a resposta é "sim"; senão, "não". Uma resposta por execução, sem modelo julgando. No experimento, a regra é reimplementada sobre o trace novo.
+O catálogo não diz **como** detectar; isso é uma regra em código, a mesma da mineração da unidade. Ela lê a mensagem de erro de cada passo e procura um padrão. Se algum passo da execução casa, a resposta é "sim"; senão, "não". Uma resposta por execução, sem modelo julgando. No experimento, a **mesma** regra é aplicada ao trace novo ([passo 3](passo-3-classificador.md)).
 
 *Exemplo ([regra da unidade sandbox](../../../analysis/2026-10-trace-law-flow-third/pipeline/especificas/mineracao_U_sandbox.py#L29)):* algum passo tem erro que termina em ``The variable `pd` is not defined``.
 

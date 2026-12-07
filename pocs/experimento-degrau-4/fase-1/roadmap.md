@@ -27,6 +27,14 @@ O que falta decidir para o [checklist](checklist.md) poder ser executado. Cada i
 - [ ] **Conjunto controle no erro frequente:** é o próprio sorteado ou um à parte? Contexto: [passo 2](passo-2-entradas.md#qual-conjunto-em-cada-estágio), [plano](../02-fase-1-mitiga-erro.md#L310)
 - [ ] **Como montar os conjuntos na prática:** recuperar as entradas antigas no banco de traces, detectar quase iguais e definir o que é uma "família" em cada agente. Contexto: [plano](../02-fase-1-mitiga-erro.md#L350)
 
+### Passo 3 — Classificador
+
+- [ ] Em que formato as execuções do experimento são gravadas (trace completo, extração ou outro, que exige adaptador). Depende do passo 0
+- [ ] Alvo de cada par pelo catálogo (`nomes` e escopo): **proposta a confirmar**; o código que junta catálogo e classificador não está no repositório, e deve ficar fora dos arquivos com hash da rodada
+- [ ] Quem lê as execuções no piloto, quantas e qual acerto mínimo (o plano propõe 30 "sim" e 30 "não", sem fundamento registrado)
+
+Contexto: [passo 3](passo-3-classificador.md)
+
 ### Passo 4 — Sonda
 
 - [ ] **Número fixo de execuções ou lotes até o erro aparecer.** O plano retirou o "rodar até sair o erro" porque enviesa o estimador; o desenho usa lotes. Contexto: [plano](../02-fase-1-mitiga-erro.md#L192), [passo 4](passo-4-sonda.md#L15)
@@ -64,7 +72,7 @@ O objetivo: os arquivos desta pasta cobrirem tudo e o [plano denso](../02-fase-1
 - [ ] [passo-0-ambiente](passo-0-ambiente.md) (validado? confirmar)
 - [ ] [passo-1-ficha](passo-1-ficha.md)
 - [ ] [passo-2-entradas](passo-2-entradas.md)
-- [ ] [passo-3-classificador](passo-3-classificador.md) (a escrever)
+- [ ] [passo-3-classificador](passo-3-classificador.md) (reescrito em 07/12; validar)
 - [ ] [passo-4-sonda](passo-4-sonda.md) (validado? confirmar)
 - [ ] [passo-5-piloto](passo-5-piloto.md) (validado? confirmar)
 - [ ] [passo-6-pre-registro](passo-6-pre-registro.md)

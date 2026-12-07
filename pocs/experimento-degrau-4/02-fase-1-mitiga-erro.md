@@ -1098,3 +1098,4 @@ O texto acima fica como registro do que foi decidido em 13/11. O que muda:
 4. **Os 549 mil tokens** são a mediana das medianas mensais do papel, com e sem erro.
 5. **Em aberto:** a análise de poder do Miller não fecha com um piloto só sem memória ([adendo do roadmap](fase-1/roadmap.md#adendo--05122026-lacuna-na-análise-de-poder)).
 6. **(07/12)** O tamanho do piloto do §6.2 (160 execuções por par) é **desconsiderado**; passa a ser definido no [passo 5](fase-1/passo-5-piloto.md#tamanho-do-piloto-a-definir).
+7. **(07/12)** O classificador **não é reimplementado** (§1.1 e passo 7 da receita): usa-se o da análise do trace, com o alvo de cada par definido pelo catálogo (proposta). Ver o [passo 3](fase-1/passo-3-classificador.md).
