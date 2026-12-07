@@ -23,6 +23,8 @@ O que falta decidir para o [checklist](checklist.md) poder ser executado. Cada i
 
 ### Passo 2 — Entradas
 
+- [ ] **Corte entre erro frequente e raro.** Hoje só há exemplos. Contexto: [passo 2](passo-2-entradas.md#onde-se-mede-a-eficácia-da-memória)
+- [ ] **Conjunto controle no erro frequente:** é o próprio sorteado ou um à parte? Contexto: [passo 2](passo-2-entradas.md#qual-conjunto-em-cada-estágio), [plano](../02-fase-1-mitiga-erro.md#L310)
 - [ ] **Como montar os conjuntos na prática:** recuperar as entradas antigas no banco de traces, detectar quase iguais e definir o que é uma "família" em cada agente. Contexto: [plano](../02-fase-1-mitiga-erro.md#L350)
 
 ### Passo 4 — Sonda
@@ -44,7 +46,7 @@ O que falta decidir para o [checklist](checklist.md) poder ser executado. Cada i
 
 ### Passo 8 — Medir
 
-- [ ] **Custo no par de erro raro:** com erro em 1,9%, a economia na amostra sorteada pode não ser detectável. Contexto: [passo 2](passo-2-entradas.md#L9), [custo líquido](passo-8-medir.md#L15)
+- [ ] **Custo no par de erro raro:** com erro em 1,9%, a economia na amostra sorteada pode não ser detectável. Contexto: [passo 2](passo-2-entradas.md#onde-se-mede-a-eficácia-da-memória), [custo líquido](passo-8-medir.md#L15)
 
 ### Passo 9 — Julgar
 

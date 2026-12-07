@@ -54,6 +54,20 @@ c = tamanho da memória em tokens × passos por execução
 
 A memória fica no contexto e é contada de novo como entrada em cada chamada. O tamanho é **estimado** pelo texto até ser medido; os passos são a mediana do papel.
 
+### Antes: o que é eficácia
+
+Eficácia é a fração dos erros que a memória evita:
+
+```
+eficácia = 1 − (taxa de erro com memória ÷ taxa de erro sem memória)
+```
+
+A taxa de erro é a fração das execuções em que o erro apareceu ao menos uma vez.
+
+*Exemplo (números inventados):* erro em 35% das execuções sem memória e em 20% com ela: eficácia de 43%.
+
+A eficácia **não se calcula aqui**: ela é medida no experimento ([passo 8](passo-8-medir.md)). O que se calcula no passo 1 é o `e_min`, a eficácia que a memória **precisaria** ter para se pagar.
+
 ### Eficácia mínima (`e_min`): o teste de viabilidade
 
 A pergunta: *a memória se pagaria?*

@@ -2,11 +2,77 @@
 
 [Checklist](checklist.md) · [Visão geral](visao-geral.md) · [Metodologia](metodologia.md) · [Roadmap](roadmap.md)
 
-*Com o que o agente vai rodar?* Por que há dois conjuntos: [gatilho e sorteado](visao-geral.md#L38).
+**O que se faz neste passo:** decidir e montar as entradas com que o agente vai rodar.
 
-**Passo 1 — montar os conjuntos de inputs.**
-*Por quê:* o experimento precisa decidir quais inputs vai rodar — e existem dois tipos de conjunto com funções diferentes. O **gatilho** reúne inputs recuperados das execuções que já erraram: é onde a memória tem o que fazer, e só nele dá para medir eficácia no erro raro. O **sorteado** é uma amostra aleatória dos inputs reais de produção: é a população que paga `c` em toda execução, e é dela que saem o `π` e o custo líquido de verdade.
-*Como:* a frequência do erro decide se um conjunto resolve ou se precisam dois **em paralelo**. Erro **frequente** (*exemplo:* um agente com o erro em ~35% das execuções): o sorteado sozinho já vem cheio de erros — o mesmo conjunto mede eficácia e custo. Erro **raro** (*exemplo:* ~2%): o sorteado só colheria ~2 erros a cada 100 execuções — então rodam **dois conjuntos de uma vez**: no **gatilho** se mede a eficácia (único lugar com erro suficiente); no **sorteado** se medem o `π` e o custo — a população inteira que vai pagar `c` a cada execução (no gatilho não dá para medir `π` — todo mundo ali já errou uma vez, então a taxa que sai é a de **reincidência**, o `p` de novo; e o custo mediria só inputs problemáticos, não o fluxo real).
-*Sai:* os conjuntos fechados (com hash), distintos dos usados no piloto.
+**O que este documento é:** a regra que vale para qualquer par. Números e agentes citados são **exemplos**.
 
-**Inputs por estágio (referência rápida):** estágio 0 usa só **gatilho**; estágio 1 usa **os dois** (sorteado para `π`, gatilho para `p`, repetições nos dois para `ρ`); estágio 2 depende do erro — frequente usa sorteado para as duas medidas, raro usa gatilho (eficácia) + sorteado (`π` e custo).
+**Pronto quando:** as listas estão fechadas, com hash, dentro do ambiente.
+
+## O que é uma entrada
+
+A **entrada** (input) é a tarefa que chega ao agente, como na produção: o documento a analisar, o pedido a responder. Ela tem de ser **real**, recuperada do banco de traces, porque com tarefa inventada o erro pode nem aparecer, ou aparecer com outra frequência. As entradas não saem do ambiente; de lá só saem contagens.
+
+## Os dois conjuntos
+
+| Conjunto | Como se monta | O que se mede nele |
+|---|---|---|
+| **sorteado** | amostra aleatória das entradas da produção, **sem olhar** se erraram | a taxa do erro hoje (`π`), o custo e o dano |
+| **gatilho** | entradas cuja execução original **teve** o erro | a taxa de reprodução (`p`) e, no erro raro, a [eficácia](passo-1-ficha.md#antes-o-que-é-eficácia) |
+
+- **`π`**: pegando uma entrada qualquer, qual a chance de o erro aparecer.
+- **`p`**: pegando uma entrada que já errou e rodando de novo, qual a chance de o erro voltar.
+
+O gatilho não serve para medir `π` nem o custo normal: todas as entradas dele já erraram uma vez.
+
+## Onde se mede a eficácia da memória
+
+Para ver se a memória reduz o erro, ele precisa aparecer nas execuções sem memória.
+
+| Erro | Eficácia | `π` e custo |
+|---|---|---|
+| **frequente** | no sorteado | no sorteado |
+| **raro** | no gatilho | no sorteado, rodado em paralelo |
+
+*Exemplo:* com o erro em ~35% das execuções, 100 entradas sorteadas mostram cerca de 35 erros. Com ~2%, mostram cerca de 2, e não há o que comparar.
+
+⚠️ **Não há um corte definido entre frequente e raro** ([roadmap](roadmap.md#passo-2--entradas)).
+
+## O cuidado com o gatilho: o erro que veio por azar
+
+Parte das entradas do gatilho errou por azar e não erraria de novo. Se a comparação fosse entre a execução original (que errou) e a nova (com memória), a memória levaria o crédito desse azar (regressão à média).
+
+**Regra:** roda-se de novo **sem memória** nas mesmas entradas, e a comparação é entre as duas execuções novas, **nunca entre antes e depois**.
+
+Se o erro quase não volta (`p` baixa), o gatilho não ajuda e o par pode não ser viável.
+
+## Regras de higiene
+
+1. As entradas do **piloto ficam fora do experimento final**: serviram para calibrar.
+2. **Sem entradas quase iguais**, para uma não repetir a informação da outra.
+3. As **mesmas entradas rodam em todos os braços** (comparação pareada).
+4. As listas são **congeladas por hash** antes do experimento final.
+5. A conclusão vale para o **tipo de entrada** que o conjunto representa.
+
+## Qual conjunto em cada estágio
+
+| Estágio | Conjunto |
+|---|---|
+| [sonda](passo-4-sonda.md) | só o **gatilho**, em qualquer par |
+| [piloto](passo-5-piloto.md) | os **dois**: sorteado para `π`, gatilho para `p`, repetições nos dois para `ρ` |
+| experimento final | erro frequente: o sorteado; erro raro: gatilho e sorteado |
+
+Como a sonda usa o gatilho, ele é montado **mesmo quando o erro é frequente**.
+
+⚠️ O plano prevê, nos dois casos, um **conjunto controle** (sorteado) para custo, dano e taxa de hoje. No erro frequente falta decidir se ele é o próprio sorteado ou um conjunto à parte ([roadmap](roadmap.md#passo-2--entradas)).
+
+## Como montar na prática ⚠️
+
+Ainda em aberto, a resolver ao executar ([roadmap](roadmap.md#passo-2--entradas)):
+
+- recuperar as entradas das execuções antigas;
+- detectar entradas quase iguais;
+- definir o que é um tipo (família) de entrada em cada agente;
+- o que fazer quando os dados que as ferramentas devolviam mudaram;
+- conferir se há entradas suficientes no gatilho.
+
+Quantas entradas e quantas repetições se decide no [piloto](passo-5-piloto.md#L27).

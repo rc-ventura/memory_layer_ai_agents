@@ -61,10 +61,10 @@
 
 | ☐ | O que fazer | Entender | Mais detalhe |
 |---|---|---|---|
-| ☐ | Entender por que há dois conjuntos | [gatilho e sorteado](visao-geral.md#L38) | [erro frequente ou raro](passo-2-entradas.md#L9) |
-| ☐ | ⚠️ Montar o gatilho e o sorteado | [montar os conjuntos](passo-2-entradas.md#L7) | [como se montam](../02-fase-1-mitiga-erro.md#L310) |
-| ☐ | Cuidar da higiene (sem quase iguais, mesmas entradas em todos os braços) | | [regras](../02-fase-1-mitiga-erro.md#L341) |
-| ☐ | Saber qual conjunto cada estágio usa | [referência rápida](passo-2-entradas.md#L12) | |
+| ☐ | Entender por que há dois conjuntos | [os dois conjuntos](passo-2-entradas.md#os-dois-conjuntos) | [gatilho e sorteado](visao-geral.md#L38) |
+| ☐ | ⚠️ Montar o gatilho e o sorteado | [onde se mede a eficácia](passo-2-entradas.md#onde-se-mede-a-eficácia-da-memória) | [como montar na prática](passo-2-entradas.md#como-montar-na-prática-) |
+| ☐ | Cuidar da higiene (sem quase iguais, mesmas entradas em todos os braços) | [regras de higiene](passo-2-entradas.md#regras-de-higiene) | [o cuidado com o gatilho](passo-2-entradas.md#o-cuidado-com-o-gatilho-o-erro-que-veio-por-azar) |
+| ☐ | Saber qual conjunto cada estágio usa | [por estágio](passo-2-entradas.md#qual-conjunto-em-cada-estágio) | |
 | ☐ | Calcular quantas entradas e repetições | [conta e exemplo](passo-5-piloto.md#L27) | [tabela de K e N](../02-fase-1-mitiga-erro.md#L357), [fórmula](metodologia.md#L51) |
 | ☐ | Separar as do piloto das do experimento final | [regra](passo-5-piloto.md#L7) | |
 
