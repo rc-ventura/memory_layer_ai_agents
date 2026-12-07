@@ -33,7 +33,13 @@ Para ver se a memória reduz o erro, o agente roda as mesmas entradas sem ela e 
 - **Erro frequente:** entradas sorteadas já bastam.
 - **Erro raro:** entradas sorteadas quase não erram; usam-se entradas que já deram erro (gatilho). No mesmo experimento roda também uma segunda lista, de entradas sorteadas, para medir a taxa de hoje (`π`), o custo e o dano.
 
-*Exemplo (números inventados), em 100 entradas sorteadas:* um erro frequente aparece em 35 sem memória e em 20 com ela, e o efeito é visível. Um erro raro aparece em 2 e em 1, diferença que pode ser sorte.
+**Exemplo (números inventados), cada linha com 100 entradas:**
+
+| Erro | Entradas usadas | Com erro, sem memória | Com erro, com memória | Dá para ver o efeito? |
+|---|---|---:|---:|---|
+| frequente | sorteadas | 35 | 20 | **sim:** 15 erros a menos |
+| raro | sorteadas | 2 | 1 | **não:** 1 erro a menos pode ser sorte |
+| raro | **gatilho** (já erraram) | 40 | 20 | **sim:** 20 erros a menos |
 
 ⚠️ **Não há um corte definido entre frequente e raro** ([roadmap](roadmap.md#passo-2--entradas)).
 
