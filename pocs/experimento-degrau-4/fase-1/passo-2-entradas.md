@@ -68,7 +68,8 @@ Se o erro quase não volta (`p` baixa), o gatilho não ajuda e o par pode não s
 2. **Sem entradas quase iguais**, para uma não repetir a informação da outra.
 3. As **mesmas entradas rodam em todos os braços** (comparação pareada).
 4. As listas são **congeladas por hash** antes do experimento final.
-5. A conclusão vale para o **tipo de entrada** que o conjunto representa.
+
+**Alcance do resultado:** a conclusão vale só para os tipos de tarefa presentes nas listas. *Exemplo:* se o gatilho só tem pedidos de cálculo, nada se afirma sobre pedidos de resumo ([passo 9](passo-9-julgar.md#11-o-escopo-do-que-se-conclui)).
 
 ## Qual conjunto em cada estágio
 
