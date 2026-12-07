@@ -66,8 +66,7 @@
 | ☐ | ⚠️ Montar o gatilho e o sorteado | [com e sem memória](passo-2-entradas.md#em-quais-entradas-se-compara-com-e-sem-memória) | [como montar na prática](passo-2-entradas.md#como-montar-na-prática-) |
 | ☐ | Cuidar da higiene (sem quase iguais, mesmas entradas em todos os braços) | [regras de higiene](passo-2-entradas.md#regras-de-higiene) | [o cuidado com o gatilho](passo-2-entradas.md#o-cuidado-com-o-gatilho-o-erro-que-veio-por-azar) |
 | ☐ | Saber qual conjunto cada estágio usa | [por estágio](passo-2-entradas.md#qual-conjunto-em-cada-estágio) | |
-| ☐ | Calcular quantas entradas e repetições | [conta e exemplo](passo-5-piloto.md#L27) | [tabela de K e N](../02-fase-1-mitiga-erro.md#L357), [fórmula](metodologia.md#L51) |
-| ☐ | Separar as do piloto das do experimento final | [regra](passo-5-piloto.md#L7) | |
+| ☐ | Ordenar a reserva ao acaso e congelar: as primeiras vão para o piloto | [como montar](passo-2-entradas.md#como-montar-na-prática-) | |
 
 **Pronto quando:** as listas estão fechadas, com hash, dentro do ambiente.
 
