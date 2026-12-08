@@ -6,7 +6,7 @@
 
 **O que este documento é:** a regra que vale para qualquer par. Memórias, agentes e números citados são **exemplos**, da unidade sandbox.
 
-**Pronto quando:** uma execução de teste, gravada como as do experimento, recebe o rótulo certo, e a versão do código está anotada.
+**Pronto quando:** o script que rotula roda num teste, com execuções gravadas como as do experimento (com e sem o erro), e dá o rótulo certo; o que aparecer de errado é corrigido **antes** do experimento; a versão do código está anotada.
 
 ## A pergunta: quem diz "errou" ou "não errou"?
 
@@ -53,7 +53,7 @@ Quando o par injeta mais de uma memória (`vale_junto_com`), cada uma tem o seu 
 
 **Decidido em 07/12/2026:** o alvo sai do catálogo.
 
-⚠️ A junção do catálogo com o classificador **ainda não é código do repositório**; vai no [script que rotula](#o-script-que-rotula-a-escrever).
+⚠️ **Falta escrever:** a comparação entre o erro classificado e o catálogo ainda não existe no repositório (só foi testada à parte). Ela faz parte do [script que rotula](#o-script-que-rotula-a-escrever).
 
 ## A regra ampla
 
@@ -134,7 +134,7 @@ Em uma frase: o script recebe o que o agente fez e devolve uma planilha de "erro
 | sem memória | 2 | 1 | 1 |
 | com memória | 1 | 0 | 0 |
 
-**Por que o passo 5 importa:** se uma execução não gravou os passos, ou gravou ilegível, ela é pulada sem aviso. Contando só pelo trace, a `e3` desapareceria, e o braço sem memória pareceria ter 1 execução, com 100% de erro.
+**Por que conferir se alguma execução sumiu:** se uma execução não gravou os passos, ou gravou ilegível, ela é pulada sem aviso. Contando só pelo trace, a `e3` desapareceria, e o braço sem memória pareceria ter 1 execução, com 100% de erro.
 
 **O que o script não faz:** não calcula eficácia, não diz se a diferença é sorte e não julga a memória (passos 8 e 9).
 
@@ -153,13 +153,19 @@ Base 1: 999 execuções, 5.781 passos, 498 com erro. Só contagens.
 
 A base 1 não tem o erro do `JoogleAnalytics`, então esse alvo não foi testado. Nada foi testado em execuções novas, que ainda não existem.
 
-## O que fazer, para cada par
+## O que fazer
 
-1. Confirmar em que **formato** as execuções do experimento serão gravadas.
-2. Escrever o **alvo** (memória, nomes, escopo) e a **regra ampla**.
-3. Rodar numa **execução de teste** e conferir o rótulo.
-4. Anotar a **versão do código** (hash). Os arquivos do pipeline **não são alterados**, só usados.
-5. Para unidade sem conferência independente, fazê-la antes (*a unidade sandbox já tem a [sua](../../../analysis/2026-10-trace-law-flow-third/propostas/U_sandbox/conferencia_independente.py)*).
+**Uma vez, para o experimento:**
+
+1. **Escrever o script** que rotula, com testes.
+2. Confirmar em que **formato** as execuções do experimento serão gravadas.
+
+**Para cada par:**
+
+3. Escrever o **alvo** (memória, nomes, escopo) e a **regra ampla**.
+4. Para unidade sem conferência independente, fazê-la antes (*a unidade sandbox já tem a [sua](../../../analysis/2026-10-trace-law-flow-third/propostas/U_sandbox/conferencia_independente.py)*).
+5. **Rodar o script num teste**, com execuções com e sem o erro, e **corrigir** o que aparecer.
+6. Anotar a **versão do código** (hash). Os arquivos do pipeline **não são alterados**, só usados.
 
 ## O que não é deste passo
 

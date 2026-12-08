@@ -75,10 +75,12 @@
 | ☐ | O que fazer | Entender | Mais detalhe |
 |---|---|---|---|
 | ☐ | Entender o classificador que já existe | [o que já existe](passo-3-classificador.md#o-que-já-existe) | [o que se conferiu](passo-3-classificador.md#o-que-se-conferiu-07122026-base-1-nesta-máquina) |
-| ☐ | ⚠️ Definir o alvo de cada par pelo catálogo, e a regra ampla | [alvo](passo-3-classificador.md#qual-é-o-alvo-de-cada-par-o-catálogo-de-memórias), [regra ampla](passo-3-classificador.md#a-regra-ampla) | [roadmap](roadmap.md#passo-3--classificador) |
-| ☐ | ⚠️ Confirmar o formato, rodar numa execução de teste e anotar o hash | [o que fazer](passo-3-classificador.md#o-que-fazer-para-cada-par) | |
+| ☐ | ⚠️ Escrever o script que rotula, com testes | [o script](passo-3-classificador.md#o-script-que-rotula-a-escrever), [exemplo](passo-3-classificador.md#um-exemplo-inventado) | [roadmap](roadmap.md#passo-3--classificador) |
+| ☐ | ⚠️ Confirmar o formato em que as execuções serão gravadas | [formatos](passo-3-classificador.md#o-que-já-existe) | [roadmap](roadmap.md#passo-3--classificador) |
+| ☐ | Definir o alvo de cada par pelo catálogo, e a regra ampla | [alvo](passo-3-classificador.md#qual-é-o-alvo-de-cada-par-o-catálogo-de-memórias), [regra ampla](passo-3-classificador.md#a-regra-ampla) | |
+| ☐ | Rodar o script num teste, corrigir o que aparecer e anotar o hash | [o que fazer](passo-3-classificador.md#o-que-fazer) | |
 
-**Pronto quando:** uma execução de teste recebe o rótulo certo e a versão do código está anotada.
+**Pronto quando:** o script roda num teste, com execuções com e sem o erro, dá o rótulo certo, o que apareceu foi corrigido e a versão do código está anotada.
 
 ## Passo 4 — Sonda: o erro ainda existe?
 *Vale a pena continuar?*
