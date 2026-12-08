@@ -55,9 +55,26 @@ Quando o par injeta mais de uma memória (`vale_junto_com`), cada uma tem o seu 
 
 ⚠️ **Falta escrever:** a comparação entre o erro classificado e o catálogo ainda não existe no repositório (só foi testada à parte). Ela faz parte do [script que rotula](#o-script-que-rotula-a-escrever).
 
-## A regra ampla
+## Os outros erros (regra ampla)
 
-Além do alvo, contam-se os **outros erros da mesma unidade** e **qualquer outro erro**. O motivo são as quatro formas de o rótulo enganar:
+É a **segunda contagem**: além do alvo, contam-se os **outros erros da mesma unidade** e **qualquer outro erro**.
+
+| Contagem | Pergunta |
+|---|---|
+| alvo | o erro que a memória descreve aconteceu? |
+| regra ampla | apareceu **algum outro** erro no lugar? |
+
+*Exemplo (números inventados), em 100 execuções, cada uma com no máximo um erro:*
+
+| | Sem memória | Com memória |
+|---|---:|---:|
+| erro-alvo | 40 | 10 |
+| outros erros | 5 | 33 |
+| **total com erro** | **45** | **43** |
+
+Contando só o alvo, parece ótimo: caiu de 40 para 10. Contando os outros, quase nada melhorou: o agente **trocou um erro por outro**. O alvo mede a eficácia; a regra ampla confere se a melhora é real.
+
+Ela serve principalmente contra a terceira das quatro formas de o rótulo enganar:
 
 | Falha | Efeito |
 |---|---|
