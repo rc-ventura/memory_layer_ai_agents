@@ -50,6 +50,10 @@ class TestOrigem(unittest.TestCase):
         self.assertEqual(um("z['a']", INDICE.format("z['a']"), "x = 1")[0][1], co.SEM_ATRIBUICAO[0])
         self.assertEqual(um("z['a']", INDICE.format("z['a']"), float("nan"))[0][1], "(o passo anterior não veio)")
 
+    def test_duas_origens_na_mesma_linha_sao_nomeadas(self):
+        linha = "f(a['x'], b['y'])"
+        self.assertEqual(um(linha, INDICE.format(linha), "b = listar()\na = buscar()")[0][1], "mais de uma: buscar + listar")
+
     def test_o_que_nao_entra(self):
         # método num objeto que parece lista, e método que o texto teria: não são texto tratado como dicionário
         self.assertEqual(um("a.get('x')", METODO.format("a.get(1)", "[1]", "get")), [])

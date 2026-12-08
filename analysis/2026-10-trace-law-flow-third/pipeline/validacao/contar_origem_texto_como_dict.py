@@ -155,7 +155,7 @@ def rastrear(anterior, codigo, msg, f):
         return "(não achei a expressão na linha)", "—"
     de = {o[0] for o in origens}
     if len(de) > 1:
-        return "(mais de uma origem na linha)", "—"
+        return "mais de uma: " + " + ".join(sorted(de)), "—"
     de = de.pop()
     if de == SEM_ATRIBUICAO[0] and not anterior:
         return "(o passo anterior não veio)", "—"
