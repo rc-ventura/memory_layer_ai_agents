@@ -24,9 +24,32 @@ def forma(m):
     x = re.search(r"Object ([\s\S]*?) has no attribute", m)
     if x:
         o = x[1].strip()
-        tipo = "dict" if o[:1] == "{" else "lista" if o[:1] == "[" else "None" if o == "None" else "texto ou outro"
+        tipo = "parece dict" if o[:1] == "{" else "parece lista" if o[:1] == "[" else "None" if o == "None" else "texto ou outro"
         return "sem atributo (objeto): " + tipo
     return "outra"
+
+
+def detalhe(m):
+    x = re.search(r"Object ([\s\S]*?) has no attribute (\w+)", m)
+    if x:
+        o, metodo = x[1].strip(), x[2]
+        visto = dict if o[:1] == "{" else list if o[:1] == "[" else None
+        if visto is None:
+            return None
+        nome = "dict" if visto is dict else "lista"
+        if hasattr(visto, metodo) and not hasattr(str, metodo):
+            veredito = "e TEXTO"
+        elif hasattr(str, metodo) and not hasattr(visto, metodo):
+            veredito = "e " + nome + " mesmo"
+        else:
+            veredito = "nao da para saber"
+        return "parece " + nome + " ." + metodo + " -> " + veredito
+    if "JSONDecode" in m:
+        x = re.search(r"(Expecting value|Expecting property name|Extra data|Unterminated string|Expecting ',' delimiter|Invalid control character|Invalid \\escape)[^\n]*?\(char (\d+)", m)
+        if x:
+            return "JSON: " + x[1] + (" (no 1o caractere)" if x[2] == "0" else " (no meio)")
+        return "JSON: outro motivo"
+    return None
 
 
 R = Path(sys.argv[1]) if len(sys.argv) > 1 else P / "resultados" / "observada_dbd40c0f4d3604b1"
@@ -41,3 +64,9 @@ t["forma"] = [forma(str(m)) for m in t.err_msg.fillna("")]
 print(len(t), "erros |", t.exec_id.nunique(), "execucoes | sem mensagem:", int(t.err_msg.isna().sum()))
 tab = t.groupby("forma").agg(erros=("step_ref", "size"), execucoes=("exec_id", "nunique"), papeis=("role", "nunique"))
 print(tab.sort_values("erros", ascending=False).to_string())
+d = t.assign(detalhe=[detalhe(str(m)) for m in t.err_msg.fillna("")]).dropna(subset=["detalhe"])
+if len(d):
+    tab = d.groupby("detalhe").agg(erros=("step_ref", "size"), execucoes=("exec_id", "nunique"), papeis=("role", "nunique"))
+    print()
+    print(tab.sort_values("erros", ascending=False).head(25).to_string())
+    print("linhas mostradas:", min(25, len(tab)), "de", len(tab))
