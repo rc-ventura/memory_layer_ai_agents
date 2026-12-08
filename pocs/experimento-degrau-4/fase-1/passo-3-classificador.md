@@ -8,6 +8,10 @@
 
 **Pronto quando:** o script que rotula roda num teste, com execuções gravadas como as do experimento (com e sem o erro), e dá o rótulo certo; o que aparecer de errado é corrigido **antes** do experimento; a versão do código está anotada.
 
+## Resumo
+
+O classificador é um **script novo que usa a taxonomia existente**, sem copiá-la nem alterá-la. Ele lê o trace, classifica cada erro e consulta o catálogo `memorias.json`. A execução é **"sim"** se algum passo errou, o erro é da unidade da memória, o nome do erro está nos nomes dela e o agente está no escopo. Conta também os **outros erros**, da mesma unidade e de outras, para não confundir erro evitado com erro trocado. Junta cada execução ao seu **braço** e avisa as que ficaram **sem trace**. Antes do experimento, roda num **teste** com execuções com e sem o erro, e o que aparecer é corrigido.
+
 ## A pergunta: quem diz "errou" ou "não errou"?
 
 Um programa de regras, **sem modelo julgando**: lê os passos da execução e responde sim ou não para o erro-alvo ([erro-alvo por execução](visao-geral.md#L59)). Todas as taxas do experimento saem dessa resposta.
