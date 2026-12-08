@@ -51,7 +51,9 @@ Quando o par injeta mais de uma memória (`vale_junto_com`), cada uma tem o seu 
 
 **Por que pelo catálogo:** o script de mineração decide se um erro é da memória global ou da memória do agente olhando os dados **da amostra inteira**. Numa amostra pequena, o rótulo muda (ver o teste abaixo). O catálogo é fixo.
 
-⚠️ Esta junção do catálogo com o classificador **ainda não é código do repositório**; foi só testada.
+**Decidido em 07/12/2026:** o alvo sai do catálogo.
+
+⚠️ A junção do catálogo com o classificador **ainda não é código do repositório**; vai no [script que rotula](#o-script-que-rotula-a-escrever).
 
 ## A regra ampla
 
@@ -63,6 +65,78 @@ Além do alvo, contam-se os **outros erros da mesma unidade** e **qualquer outro
 | marca o que não é o erro | conta de mais |
 | a memória muda a forma do erro | **queda falsa**: o erro migrou |
 | a execução quebra antes do ponto onde o erro aconteceria | parece que a memória funcionou |
+
+## O script que rotula (a escrever)
+
+O comando do pipeline (`executar.py analisar`) **não serve**: foi feito para minerar a extração da base 3 e recusa o trace completo. Usa-se um **script próprio do experimento**, que importa as funções existentes, sem copiá-las nem alterá-las.
+
+**O que entra**
+
+| Entrada | Conteúdo |
+|---|---|
+| trace das execuções | `cod_idef_exeo`, `cod_idef_aget`, `cod_idef_stat_exeo_aget`, `dat_hor_inio_exeo`, `anomesdia`, `txt_etap_memo` |
+| tabela das execuções, gravada na hora de rodar | id da execução, par, braço, entrada, repetição |
+| catálogo de memórias | nomes e escopo de cada memória |
+
+**O que faz**
+
+1. Lê o trace e classifica os passos com erro, com as funções que já existem.
+2. Marca em cada execução o **alvo** (pelo catálogo) e a **regra ampla**.
+3. Junta com a tabela das execuções.
+4. Confere que **toda execução da tabela tem trace**. A função que separa os passos pula em silêncio uma linha sem memória ou ilegível; por isso o total de execuções vem da tabela, não do trace, e as que faltarem são listadas.
+
+**O que sai:** uma linha por execução (par, braço, entrada, repetição, status, alvo, outro erro da unidade, outro erro) e as contagens por braço. **Eficácia e estatística não são dele**: ficam no [passo 8](passo-8-medir.md).
+
+**Onde fica**
+
+```
+pocs/experimento-degrau-4/
+  medir/        script e testes (versionados)
+  execucoes/    traces e tabelas das execuções (fora do git, no ambiente)
+```
+
+As pastas ainda não existem; a `execucoes/` entra no `.gitignore` quando for criada.
+
+**Testado (08/12/2026) com trace sintético de 3 execuções:** com as seis colunas acima, a classificação e o alvo pelo catálogo responderam como esperado. Falta conferir com um trace real do experimento.
+
+### Um exemplo (inventado)
+
+Em uma frase: o script recebe o que o agente fez e devolve uma planilha de "errou ou não", separada por braço.
+
+**O que o experimento grava ao rodar** (o trace traz os passos e os erros, mas não sabe qual braço é qual):
+
+| execução | braço | entrada | repetição |
+|---|---|---|---:|
+| e1 | sem memória | pedido 7 | 1 |
+| e2 | com memória | pedido 7 | 1 |
+| e3 | sem memória | pedido 7 | 2 |
+
+**O que o script faz**
+
+| Passo | Ação | Código |
+|---|---|---|
+| 1 | lê o trace e acha os passos com erro | já existe |
+| 2 | diz a unidade de cada erro | já existe |
+| 3 | compara com o catálogo: é o alvo? | **novo** |
+| 4 | cola o braço em cada execução | **novo** |
+| 5 | confere se alguma execução sumiu | **novo** |
+
+**O que sai**
+
+| execução | braço | alvo | outro erro da unidade | outro erro |
+|---|---|---|---|---|
+| e1 | sem memória | **sim** | não | não |
+| e2 | com memória | não | não | não |
+| e3 | sem memória | sem trace | – | – |
+
+| braço | execuções | com o alvo | sem trace |
+|---|---:|---:|---:|
+| sem memória | 2 | 1 | 1 |
+| com memória | 1 | 0 | 0 |
+
+**Por que o passo 5 importa:** se uma execução não gravou os passos, ou gravou ilegível, ela é pulada sem aviso. Contando só pelo trace, a `e3` desapareceria, e o braço sem memória pareceria ter 1 execução, com 100% de erro.
+
+**O que o script não faz:** não calcula eficácia, não diz se a diferença é sorte e não julga a memória (passos 8 e 9).
 
 ## O que se conferiu (07/12/2026, base 1, nesta máquina)
 
@@ -100,5 +174,5 @@ A base 1 não tem o erro do `JoogleAnalytics`, então esse alvo não foi testado
 ([roadmap](roadmap.md#passo-3--classificador))
 
 - o formato das execuções novas (depende do passo 0);
-- onde fica o código que junta o catálogo ao classificador;
+- escrever o script que rotula, com testes;
 - quem lê as execuções no piloto, quantas, e qual acerto mínimo.

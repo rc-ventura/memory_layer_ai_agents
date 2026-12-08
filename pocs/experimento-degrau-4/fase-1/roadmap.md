@@ -30,7 +30,7 @@ O que falta decidir para o [checklist](checklist.md) poder ser executado. Cada i
 ### Passo 3 — Classificador
 
 - [ ] Em que formato as execuções do experimento são gravadas (trace completo, extração ou outro, que exige adaptador). Depende do passo 0
-- [ ] Alvo de cada par pelo catálogo (`nomes` e escopo): **proposta a confirmar**; o código que junta catálogo e classificador não está no repositório, e deve ficar fora dos arquivos com hash da rodada
+- [ ] Escrever o script que rotula, com testes, em `pocs/experimento-degrau-4/medir/`; criar `execucoes/` fora do git
 - [ ] Quem lê as execuções no piloto, quantas e qual acerto mínimo (o plano propõe 30 "sim" e 30 "não", sem fundamento registrado)
 
 Contexto: [passo 3](passo-3-classificador.md)
@@ -116,6 +116,8 @@ Cada item termina de um de dois jeitos: o conteúdo vai para o arquivo do passo 
 
 ## Decidido
 
+- [x] **08/12/2026** — A medição usa um script próprio do experimento, em `pocs/experimento-degrau-4/medir/`, que importa o classificador da análise; não se abre pasta em `analysis/` nem se usa o comando do pipeline ([passo 3](passo-3-classificador.md#o-script-que-rotula-a-escrever)).
+- [x] **07/12/2026** — O alvo de cada par sai do catálogo de memórias (nomes e escopo), e não do rótulo que o script recalcula a partir da amostra ([passo 3](passo-3-classificador.md#qual-é-o-alvo-de-cada-par-o-catálogo-de-memórias)).
 - [x] **05/12/2026** — O teste de viabilidade do passo 1 é só o `e_min`, em faixa; custo do experimento e orçamento não filtram ali.
 - [x] **05/12/2026** — Par que passa no `e_min` fica no experimento: o CalculoTrabalhista entra (revê o bloco 1 de 13/11).
 - [x] **04/12/2026** — O desenho vira a visão geral da fase 1, e o plano denso é apagado só depois que o desenho estiver fechado. Ordem de consulta: checklist → desenho → metodologia.
