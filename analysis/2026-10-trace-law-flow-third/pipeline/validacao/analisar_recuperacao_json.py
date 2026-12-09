@@ -113,7 +113,7 @@ def medir(t, grupo):
         if not achados:
             continue
         ferramenta, codigo, pensou = achados[0][0], ev.texto(e.seguinte_code), ev.texto(e.seguinte_thought)
-        linha = {"exec_id": e.exec_id, "ferramenta": ferramenta,
+        linha = {"exec_id": e.exec_id, "step_ref": getattr(e, "step_ref", None), "ferramenta": ferramenta,
                  "estratégia": estrategia(ev.texto(e.code), codigo, ferramenta, grupo),
                  "erra no seguinte": ev.texto(e.seguinte_err) != ""}
         linha.update({f"código · {k}": v for k, v in sinais_do_codigo(codigo, ferramenta, grupo).items()})
