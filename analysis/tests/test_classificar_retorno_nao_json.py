@@ -32,7 +32,8 @@ def tabela(*linhas):
 
 class TestClassificar(unittest.TestCase):
     def test_como_comeca_o_impresso(self):
-        self.assertEqual(cr.primeira(""), cr.NAO_IMPRIMIU)
+        self.assertEqual(cr.primeira(""), cr.SEM_PRINT)
+        self.assertEqual(cr.primeira("", tem_print=True), cr.LOG_VAZIO)
         self.assertEqual(cr.primeira("```json\n{}"), cr.MARKDOWN)
         self.assertEqual(cr.primeira('{"a": 1}'), cr.JSON)
         self.assertEqual(cr.primeira("Não foi possível"), cr.LETRA)
@@ -42,6 +43,13 @@ class TestClassificar(unittest.TestCase):
         self.assertEqual(cr.impresso(obs("oi")), "oi")
         self.assertEqual(cr.impresso(None), "")
         self.assertEqual(cr.impresso("Last output from code snippet:\nx"), "")
+
+    def test_print_vazio_nao_e_o_mesmo_que_nao_olhar(self):
+        com = "print(r)\n" + LINHA
+        self.assertEqual(tabela(falha(obs(""), linha=LINHA) | {"code": com}).primeira[0], cr.LOG_VAZIO)
+        self.assertEqual(tabela(falha(obs(""))).primeira[0], cr.SEM_PRINT)
+        depois = LINHA + "\nprint(d)"        # print depois da linha que falhou não rodou
+        self.assertEqual(tabela(falha(obs(""), linha=LINHA) | {"code": depois}).primeira[0], cr.SEM_PRINT)
 
     def test_so_retorno_direto_entra(self):
         campo = "x = json.loads(peticao(n=1)['a'])"
@@ -53,6 +61,7 @@ class TestClassificar(unittest.TestCase):
         self.assertEqual((r.primeira, r["cerca em algum ponto"], r["palavra de erro"]), (cr.MARKDOWN, True, False))
         self.assertTrue(r["seguinte trata a cerca"] and r["seguinte chama a ferramenta de novo"]
                         and r["seguinte também erra"])
+        self.assertFalse(r["seguinte chama de novo e não erra"])
         self.assertFalse(r["seguinte usa outro decodificador"])
 
     def test_leitura_pelos_limites(self):
