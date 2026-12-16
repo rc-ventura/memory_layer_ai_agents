@@ -150,11 +150,11 @@ Do replay saem duas contagens: erros **sem** memória e erros **com** memória. 
 | 16 | 15 | 1 | quase igual: sem sinal |
 | 16 | 16 | 0 | igual: sem sinal |
 
-**Referência (16/12/2026):** há **sinal** se, somando os passos reenviados, o erro cair **15 pontos percentuais ou mais** com a memória (num passo só, é **3 em 20**); abaixo disso, **sem sinal**, e o par é adiado. O corte é **frouxo de propósito**: pega a maior parte dos efeitos reais, e a memória que não faz nada, mas passou por sorte (16% a 21% das vezes com um passo; 3% a 6% com 3 passos), é pega no piloto.
+**Referência (16/12/2026):** há **sinal** se, somando os passos reenviados, o erro cair **3 a cada 20 respostas ou mais** com a memória (um passo: 3 em 20; dois: 6 em 40; três: 9 em 60); abaixo disso, **sem sinal**, e o par é adiado. O corte é **frouxo de propósito**: pega a maior parte dos efeitos reais, e a memória que não faz nada, mas passou por sorte (16% a 21% das vezes com um passo; 3% a 6% com 3 passos), é pega no piloto.
 
-Qualquer queda com a memória já é um **indício a favor**: vale anotar e, se for o caso, prosseguir com cautela. Mas a regra de referência continua sendo a de **15 pontos**, porque uma queda menor ainda pode ser sorte.
+Qualquer queda com a memória já é um **indício a favor**: vale anotar e, se for o caso, prosseguir com cautela. Mas a regra de referência continua sendo a de **3 a cada 20**, porque uma queda menor ainda pode ser sorte.
 
-**Isto não é uma regra fechada: quem decide se o par passa é o pesquisador,** que anota o motivo. Os 15 pontos marcam o que, com tão poucas respostas (20 por passo), se distingue de sorte, e não o que é importante. Uma queda de 1 em 20 pode ser sorte; uma queda equivalente em 1000 execuções (50 a menos) já é confiável. Se a memória se paga, quem diz é o `e_min` ([passo 1](passo-1-ficha.md#eficácia-mínima-e_min-o-teste-de-viabilidade)), não o replay. A tabela do que cada corte deixa passar está na [metodologia](metodologia.md#a-regra-de-referência-do-sem-sinal).
+**Isto não é uma regra fechada: quem decide se o par passa é o pesquisador,** que anota o motivo. O corte de 3 a cada 20 marca o que, com tão poucas respostas (20 por passo), se distingue de sorte, e não o que é importante. Uma queda de 1 em 20 pode ser sorte; uma queda equivalente em 1000 execuções (50 a menos) já é confiável. Se a memória se paga, quem diz é o `e_min` ([passo 1](passo-1-ficha.md#eficácia-mínima-e_min-o-teste-de-viabilidade)), não o replay. A tabela do que cada corte deixa passar está na [metodologia](metodologia.md#a-regra-de-referência-do-sem-sinal).
 
 **O erro que não volta nem sem memória** (por exemplo 0 em 20 sem memória) **não é "sem sinal"**: é uma discordância entre replay e execução real, e se investiga antes de decidir (abaixo).
 
@@ -175,4 +175,5 @@ Qualquer queda com a memória já é um **indício a favor**: vale anotar e, se 
 
 ([roadmap](roadmap.md#passo-4--sonda))
 
+- escrever o script do replay e o detector do erro no código (um por unidade), com testes; depende do trace completo e do classificador do [passo 3](passo-3-classificador.md);
 - rever o `p_mín` de 10% depois que o tamanho do piloto for definido (passo 5).

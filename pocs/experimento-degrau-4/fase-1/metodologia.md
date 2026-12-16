@@ -203,7 +203,7 @@ Texto explicativo; o uso está no [passo 4](passo-4-sonda.md#quando-há-sinal-um
 | 16 | 15 | 1 | quase igual |
 | 16 | 16 | 0 | igual |
 
-**A regra de referência (16/12/2026):** há sinal se **`D ≥ 3` em 20 contra 20** (um passo); com vários passos somados, a queda de **15 pontos percentuais ou mais** (ver abaixo). Ela **não é fechada**: o pesquisador decide e anota o motivo. Qualquer queda com a memória é um indício a favor, mas o corte de referência continua em 3.
+**A regra de referência (16/12/2026):** há sinal se **`D ≥ 3` em 20 contra 20** (um passo); com vários passos somados, a queda de **3 a cada 20 respostas** (6 em 40, 9 em 60; ver abaixo). Ela **não é fechada**: o pesquisador decide e anota o motivo. Qualquer queda com a memória é um indício a favor, mas o corte de referência continua em 3.
 
 **Por que um corte, e como as tabelas foram feitas.** Com poucas respostas, a contagem varia por sorte: mesmo que a memória não faça nada, "sem" pode sair 8 e "com" 6. A tabela responde: *se a verdade sobre a memória fosse X, em que fração das vezes o replay mostraria `D` igual ou maior que o corte?* É cálculo exato com a binomial (cada resposta tem uma chance fixa de ter o erro, respostas independentes e a mesma chance dentro de cada lado). As taxas verdadeiras são **hipóteses para ilustrar**; não se conhecem de antemão.
 
@@ -239,7 +239,7 @@ Como ler: as duas primeiras linhas (a memória não faz nada) mostram o **sinal 
 
 **Por que `D ≥ 3` em 20.** "Sem sinal" **adia** o par: errar para esse lado perde uma memória boa. Errar para o outro lado só gasta o piloto, que vem de qualquer forma e pega a memória que não faz nada. Por isso se aceitou um corte frouxo, com o custo de aprovar à toa 16% a 21% das memórias inúteis. O custo do outro lado é que um efeito pequeno (de 80% para 60%) ainda passa só 70% das vezes: o replay serve para pegar o que funciona bem, não o que funciona pouco.
 
-**O corte depende do número de repetições.** A mesma diferença de 5 pontos percentuais é sorte em 20 respostas (1 em 20) e é confiável em 1000 (50 em 1000). O corte marca o que, com tão poucas respostas, se distingue de sorte, e não o que é importante. São duas perguntas diferentes: *a diferença é real?* (estatística, depende do número de respostas) e *é grande o bastante para a memória se pagar?* (`e_min`, [passo 1](passo-1-ficha.md#eficácia-mínima-e_min-o-teste-de-viabilidade), e a eficácia medida, passo 9).
+**O corte depende do número de repetições.** A mesma diferença (1 resposta a cada 20) é sorte em 20 respostas e é confiável em 1000 (50 a menos em 1000). O corte marca o que, com tão poucas respostas, se distingue de sorte, e não o que é importante. São duas perguntas diferentes: *a diferença é real?* (estatística, depende do número de respostas) e *é grande o bastante para a memória se pagar?* (`e_min`, [passo 1](passo-1-ficha.md#eficácia-mínima-e_min-o-teste-de-viabilidade), e a eficácia medida, passo 9).
 
 **Repetir se o resultado ficar duvidoso.** Só é válido se a regra de repetir estiver escrita antes de rodar e as duas rodadas forem somadas, com um corte mais exigente para o total. Repetir depois de ver o resultado e passar com o mesmo corte dobra o sinal à toa (de 8% para 18%, no caso de 10 respostas). Por isso se fixou 20 desde o início, em vez de repetir.
 
@@ -247,14 +247,14 @@ Como ler: as duas primeiras linhas (a memória não faz nada) mostram o **sinal 
 
 Texto explicativo; o uso está no [passo 4](passo-4-sonda.md#quantos-passos-se-reenviam). Decidido em 16/12/2026: **até 3 passos por par, somados, com corte em proporção**.
 
-**A dúvida.** O corte de 3 em 20 foi pensado para **um** passo. Um passo mede um só contexto; vários passos medem mais, mas pedem uma regra para juntar o resultado. Se a soma de 3 passos (60 respostas de cada lado) usasse o corte de 3, ele ficaria frouxo demais, porque uma diferença de 3 em 60 é sorte. O corte tem de valer **em proporção**: 3 em 20 equivale a **15 pontos percentuais**.
+**A dúvida.** O corte de 3 em 20 foi pensado para **um** passo. Um passo mede um só contexto; vários passos medem mais, mas pedem uma regra para juntar o resultado. Se a soma de 3 passos (60 respostas de cada lado) usasse o corte de 3, ele ficaria frouxo demais, porque uma diferença de 3 em 60 é sorte. O corte tem de valer **em proporção**: **3 a cada 20 respostas** (6 em 40, 9 em 60).
 
 **As opções comparadas:**
 
 | Opção | O que faz |
 |---|---|
 | **A** | reenvia 1 passo (20 contra 20, `D ≥ 3`) |
-| **B** | reenvia até `k` passos, soma as respostas e aplica a queda de 15 pontos: `D ≥ 9` em 60 contra 60 (3 passos); `D ≥ 15` em 100 contra 100 (5 passos) |
+| **B** | reenvia até `k` passos, soma as respostas e aplica a queda de 3 a cada 20 respostas: `D ≥ 9` em 60 contra 60 (3 passos); `D ≥ 15` em 100 contra 100 (5 passos) |
 | **C** | reenvia até `k` passos, aplica `D ≥ 3` em cada um, e o par tem sinal se pelo menos metade dos passos tiver (2 de 3; 3 de 5) |
 
 **Chance de o par ter "sinal"** (cálculo exato com a binomial; respostas independentes, mesma chance de erro dentro de cada lado e **a mesma memória agindo igual em todos os passos**; as taxas verdadeiras são hipóteses para ilustrar):

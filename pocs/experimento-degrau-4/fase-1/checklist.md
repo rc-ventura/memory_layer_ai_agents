@@ -87,12 +87,15 @@
 
 | ☐ | O que fazer | Entender | Mais detalhe |
 |---|---|---|---|
-| ☐ | Fixar o número de execuções antes de rodar (`p_mín` provisório de 10%: 30) | [quantas execuções](passo-4-sonda.md#quantas-execuções), [por que fixo](passo-4-sonda.md#por-que-número-fixo-não-distorce-a-estimativa), [o teto](passo-4-sonda.md#o-teto-o-que-zero-erros-ainda-diz), [a regra](passo-4-sonda.md#a-regra-qualquer-erro-segue), [de onde vem o 30](passo-4-sonda.md#de-onde-vem-o-30-a-menor-frequência-que-vale-medir) | [fórmula](metodologia.md#tamanho-de-amostra-da-sonda-confiança-de-desenho) |
-| ☐ | Anotar a regra do replay antes de rodar (até 3 passos, 20 reenvios por versão em cada; referência: queda de 15 pontos percentuais; o pesquisador decide) | [a regra](passo-4-sonda.md#quando-há-sinal-uma-regra-de-referência) | [mecânica do replay](metodologia.md#mecânica-do-replay-de-passo), [porta zero](../02-fase-1-mitiga-erro.md#L556) |
-| ☐ | ⚠️ Ter o formato da injeção fechado antes do replay com memória | [replay](passo-4-sonda.md#o-replay-de-passo) | [passo 0](passo-0-ambiente.md) |
+| ☐ | Fixar o número de execuções antes de rodar (`p_mín` provisório de 10%: 30) | [quantas execuções](passo-4-sonda.md#quantas-execuções), [por que fixo](passo-4-sonda.md#por-que-número-fixo-não-distorce-a-estimativa), [o teto](passo-4-sonda.md#o-teto-o-que-zero-erros-ainda-diz), [de onde vem o 30](passo-4-sonda.md#de-onde-vem-o-30-a-menor-frequência-que-vale-medir) | [fórmula](metodologia.md#tamanho-de-amostra-da-sonda-confiança-de-desenho) |
 | ☐ | Se o gatilho tem menos de 30 entradas distintas: procurar mais; senão repetir por igual e anotar quantas eram | [poucas entradas](passo-4-sonda.md#quando-o-gatilho-tem-poucas-entradas-distintas) | [entradas repetidas](metodologia.md#entradas-repetidas-na-sonda) |
 | ☐ | Rodar no gatilho, sem memória | [a sonda](passo-4-sonda.md#o-que-a-sonda-faz) | |
-| ☐ | Registrar o desfecho | [o que sai](passo-4-sonda.md#o-que-sai) | |
+| ☐ | Registrar o resultado da sonda: erro visto, segue; zero erros, não testável hoje (com ressalva se poucas entradas). Antes de fechar um zero, conferir que a sonda não falhou | [a regra](passo-4-sonda.md#a-regra-qualquer-erro-segue), [o que sai](passo-4-sonda.md#o-que-sai) | [entradas repetidas](metodologia.md#entradas-repetidas-na-sonda) |
+| ☐ | ⚠️ Escrever o script do replay e o detector do erro no código, com testes | [o replay](passo-4-sonda.md#o-replay-de-passo) | [mecânica do replay](metodologia.md#mecânica-do-replay-de-passo) |
+| ☐ | ⚠️ Ter o formato da injeção fechado antes do replay com memória | [injeção](passo-4-sonda.md#o-replay-de-passo) | [passo 0](passo-0-ambiente.md) |
+| ☐ | Anotar a regra do replay antes de rodar (até 3 passos, 20 reenvios por versão em cada; referência: queda de 3 em cada 20 respostas; o pesquisador decide) | [a regra](passo-4-sonda.md#quando-há-sinal-uma-regra-de-referência), [quantos passos](passo-4-sonda.md#quantos-passos-se-reenviam) | [a regra e as tabelas](metodologia.md#a-regra-de-referência-do-sem-sinal), [quantos passos](metodologia.md#quantos-passos-se-reenviam-no-replay), [porta zero](../02-fase-1-mitiga-erro.md#L556) |
+| ☐ | Rodar o replay (até 3 passos, 20 sem e 20 com memória) e gravar o resultado de cada passo e o somado | [o replay](passo-4-sonda.md#o-replay-de-passo) | [mecânica do replay](metodologia.md#mecânica-do-replay-de-passo) |
+| ☐ | Registrar o desfecho do par (segue, adiado ou não testável hoje) e as conferências | [o que sai](passo-4-sonda.md#o-que-sai) | |
 
 **Pronto quando:** cada par está como "segue", "adiado" ou "não testável hoje", com o número de execuções fixado antes de rodar e o resultado anotado.
 

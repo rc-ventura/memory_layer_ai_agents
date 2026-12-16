@@ -37,6 +37,7 @@ Contexto: [passo 3](passo-3-classificador.md)
 
 ### Passo 4 — Sonda
 
+- [ ] **Escrever o script do replay e o detector do erro no código** (um por unidade), com testes; usa o trace completo e o classificador do passo 3. Contexto: [metodologia](metodologia.md#mecânica-do-replay-de-passo)
 
 ### Passo 5 — Piloto
 
@@ -115,7 +116,7 @@ Cada item termina de um de dois jeitos: o conteúdo vai para o arquivo do passo 
 ## Decidido
 
 - [x] **16/12/2026** — Gatilho com menos entradas distintas que as 30 execuções da sonda: procurar mais entradas antes; senão repetir por igual e anotar quantas eram distintas. Erro visto vale como está; zero erros com menos de 15 distintas (referência) vira "não testável hoje, com ressalva", e o pesquisador decide. A dependência entre repetições é hipótese, medida no piloto ([passo 4](passo-4-sonda.md#quando-o-gatilho-tem-poucas-entradas-distintas)).
-- [x] **16/12/2026** — Replay: **até 3 passos por par** (um por execução, o primeiro com erro; mais de 3 pela ordem congelada), 20 reenvios por versão em cada, respostas somadas e **sinal = queda de 15 pontos percentuais ou mais** (3 em 20 num passo só); o resultado de cada passo também é gravado. Alternativa guardada: contar passo a passo e parar cedo ([passo 4](passo-4-sonda.md#quantos-passos-se-reenviam), [metodologia](metodologia.md#quantos-passos-se-reenviam-no-replay)).
+- [x] **16/12/2026** — Replay: **até 3 passos por par** (um por execução, o primeiro com erro; mais de 3 pela ordem congelada), 20 reenvios por versão em cada, respostas somadas e **sinal = queda de 3 a cada 20 respostas ou mais** (3 em 20 num passo, 6 em 40, 9 em 60); o resultado de cada passo também é gravado. Alternativa guardada: contar passo a passo e parar cedo ([passo 4](passo-4-sonda.md#quantos-passos-se-reenviam), [metodologia](metodologia.md#quantos-passos-se-reenviam-no-replay)).
 - [x] **16/12/2026** — Replay: **20 reenvios por versão** (sem e com memória). "Sem sinal", **regra de referência, não fechada:** o erro cai menos de 3 em 20 com a memória. O corte é frouxo de propósito (o piloto pega a memória inútil); o pesquisador decide e anota o motivo; o erro que não volta nem sem memória é discordância, não "sem sinal" ([passo 4](passo-4-sonda.md#quando-há-sinal-uma-regra-de-referência)).
 - [x] **16/12/2026** — A sonda não confere o injetor (ela roda sem memória); a conferência fica para o piloto. O replay com memória usa o formato de injeção **definitivo** do passo 0 e só roda depois de ele estar fechado ([passo 4](passo-4-sonda.md#o-replay-de-passo)).
 - [x] **16/12/2026** — Resultado da sonda: nenhum erro em 30 → "não testável hoje"; um ou mais → segue, e com poucos (1 ou 2) anota "taxa incerta, confirmar no piloto". A taxa suficiente é decidida no piloto ([passo 4](passo-4-sonda.md#a-regra-qualquer-erro-segue)).
