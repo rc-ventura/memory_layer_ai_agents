@@ -28,6 +28,14 @@ do paper traz a página.
 | [`miller-2411.00640.md`](miller-2411.00640.md) | **Miller** — *Adding Error Bars to Evals*, Anthropic (arXiv, 2024) | 🔎, **falta o ✅** | A estatística do plano: decomposição da variância (quantas repetições por tarefa, e por que muitas tarefas), pareamento por tarefa, erro-padrão agrupado e a fórmula de tamanho de amostra (§9 e §12 do plano). |
 | [`holm-1979.md`](holm-1979.md) | **Holm** — *A simple sequentially rejective multiple test procedure* (Scandinavian J. of Statistics, 1979) | 📝 do artigo (texto não obtido); fonte secundária lida inteira (Abdi, 2010); **falta o ✅** | A correção para vários pares (§9 e §12 do plano da fase 1): o procedimento, o que a fonte confirma e a opção do placebo que a verificação derrubou. |
 
+## Triagens por busca (🔍, não lidas)
+
+Abaixo de 📝: título, autores e achado vêm do **resultado de uma busca**, sem abrir o PDF. **Não são fichamentos** (a regra desta pasta continua: fichamento só depois de leitura pelo método acima). Servem para saber **o que ler**, não para citar.
+
+| Arquivo | Pergunta | Para que serve no plano |
+|---|---|---|
+| [`posicao-e-formato-da-memoria.md`](posicao-e-formato-da-memoria.md) | onde a memória injetada deve ficar no prompt e como deve ser apresentada | base para o **formato da injeção** (passo 0 da fase 1): conclui que **não há estudo direto** e lista os indiretos, com links para ler na íntegra |
+
 ## Correções que estes fichamentos produziram no plano
 
 1. **Miller (12/11/2026).** O plano citava o Miller para "o erro-padrão agrupado: tamanho efetivo dividido por
