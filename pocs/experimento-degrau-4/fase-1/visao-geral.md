@@ -99,7 +99,7 @@ E o porquê de cada um:
 
 **Com memória — o tratamento.** A lição revisada, injetada no invólucro que a plataforma reservar para isso (§6). É o braço que responde a pergunta — sua taxa de erro contra as outras duas dá a eficácia; seus tokens contra os outros dois dão o custo líquido.
 
-**Autogerada — o ensaio da fase 2.** Um braço extra em que o próprio agente escreve a memória a partir do erro. Não entra no veredito (fora da correção de múltiplos testes — o Holm, §12/[metodologia](metodologia.md#L59) — e fora do pré-registro como hipótese): roda junto porque é barato e já mede se memória autogerada tem chance — munição para a fase seguinte.
+**Autogerada — o ensaio da fase 2.** Um braço extra em que o próprio agente escreve a memória a partir do erro. Não entra no veredito (fora da correção de múltiplos testes — o Holm, §12/[metodologia](metodologia.md#L109) — e fora do pré-registro como hipótese): roda junto porque é barato e já mede se memória autogerada tem chance — munição para a fase seguinte.
 
 Duas comparações por par (memória > sem; memória > placebo) — como o veredito usa as duas é assunto do estágio 2, passo 5. Placebo × sem é só descritivo (sanity check).
 

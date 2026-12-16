@@ -87,12 +87,14 @@
 
 | ☐ | O que fazer | Entender | Mais detalhe |
 |---|---|---|---|
-| ☐ | ⚠️ Fixar quantas execuções | [a conta](passo-4-sonda.md#L11), [lotes](passo-4-sonda.md#L15) | [cálculo](metodologia.md#L47) |
-| ☐ | ⚠️ Escrever a regra do replay antes de rodar | [replay](passo-4-sonda.md#L50) | [porta zero](../02-fase-1-mitiga-erro.md#L556) |
-| ☐ | Rodar no gatilho, sem memória | [sonda](passo-4-sonda.md#8-estágio-0--a-sonda-triagem-de-viabilidade) | |
-| ☐ | Registrar o desfecho | [desfechos](passo-4-sonda.md#L46) | |
+| ☐ | Fixar o número de execuções antes de rodar (`p_mín` provisório de 10%: 30) | [quantas execuções](passo-4-sonda.md#quantas-execuções), [por que fixo](passo-4-sonda.md#por-que-número-fixo-não-distorce-a-estimativa), [o teto](passo-4-sonda.md#o-teto-o-que-zero-erros-ainda-diz), [a regra](passo-4-sonda.md#a-regra-qualquer-erro-segue), [de onde vem o 30](passo-4-sonda.md#de-onde-vem-o-30-a-menor-frequência-que-vale-medir) | [fórmula](metodologia.md#tamanho-de-amostra-da-sonda-confiança-de-desenho) |
+| ☐ | Anotar a regra do replay antes de rodar (até 3 passos, 20 reenvios por versão em cada; referência: queda de 15 pontos percentuais; o pesquisador decide) | [a regra](passo-4-sonda.md#quando-há-sinal-uma-regra-de-referência) | [mecânica do replay](metodologia.md#mecânica-do-replay-de-passo), [porta zero](../02-fase-1-mitiga-erro.md#L556) |
+| ☐ | ⚠️ Ter o formato da injeção fechado antes do replay com memória | [replay](passo-4-sonda.md#o-replay-de-passo) | [passo 0](passo-0-ambiente.md) |
+| ☐ | Se o gatilho tem menos de 30 entradas distintas: procurar mais; senão repetir por igual e anotar quantas eram | [poucas entradas](passo-4-sonda.md#quando-o-gatilho-tem-poucas-entradas-distintas) | [entradas repetidas](metodologia.md#entradas-repetidas-na-sonda) |
+| ☐ | Rodar no gatilho, sem memória | [a sonda](passo-4-sonda.md#o-que-a-sonda-faz) | |
+| ☐ | Registrar o desfecho | [o que sai](passo-4-sonda.md#o-que-sai) | |
 
-**Pronto quando:** cada par está como "segue", "adiado" ou "não testável hoje".
+**Pronto quando:** cada par está como "segue", "adiado" ou "não testável hoje", com o número de execuções fixado antes de rodar e o resultado anotado.
 
 ## Passo 5 — Piloto: medir o agente de hoje (sem memória)
 *Quais são os números reais?*
@@ -103,7 +105,7 @@
 | ☐ | Medir a taxa do erro na produção (π) | [π](passo-5-piloto.md#L9) | [piloto](../02-fase-1-mitiga-erro.md#L576) |
 | ☐ | Medir a reprodução no gatilho (p) | [p](passo-5-piloto.md#L21) | |
 | ☐ | ⚠️ **Precisamos fechar:** como estimar o braço com memória para a análise de poder (Miller) | [adendo](passo-5-piloto.md#adendo--05122026) | [roadmap](roadmap.md#adendo--05122026-lacuna-na-análise-de-poder) |
-| ☐ | Medir ρ e decidir K e N | [ρ, K e N](passo-5-piloto.md#L27) | [fórmula](metodologia.md#L51) |
+| ☐ | Medir ρ e decidir K e N | [ρ, K e N](passo-5-piloto.md#L27) | [fórmula](metodologia.md#L101) |
 | ☐ | Medir o custo da execução e do passo que erra | [custo](passo-5-piloto.md#L54) | [script](../../../analysis/2026-10-trace-law-flow-third/pipeline/execucao/volumetria_custo_passo.py) |
 | ☐ | ⚠️ Conferir o classificador contra leitores | [validação](passo-5-piloto.md#L58) | [confiabilidade](../02-fase-1-mitiga-erro.md#L89) |
 | ☐ | Escrever o texto neutro (placebo) | [placebos](passo-5-piloto.md#L63) | |
@@ -116,7 +118,7 @@
 | ☐ | O que fazer | Entender | Mais detalhe |
 |---|---|---|---|
 | ☐ | ⚠️ Fechar orçamento, limite de piora e levas | [em aberto](roadmap.md#14-em-aberto-não-muda-o-desenho) | [roadmap](roadmap.md) |
-| ☐ | Ler Berger e Hsu (1996) | [em aberto](roadmap.md#em-aberto-no-texto-original) | [testes múltiplos](metodologia.md#L59) |
+| ☐ | Ler Berger e Hsu (1996) | [em aberto](roadmap.md#em-aberto-no-texto-original) | [testes múltiplos](metodologia.md#L109) |
 | ☐ | Congelar tudo por hash | [o que entra](passo-6-pre-registro.md#L5) | [plano §6.3](../02-fase-1-mitiga-erro.md#L614) |
 
 **Pronto quando:** o documento está aprovado, com hash, antes de qualquer dado do experimento final.
@@ -138,8 +140,8 @@
 | ☐ | O que fazer | Entender | Mais detalhe |
 |---|---|---|---|
 | ☐ | Medir a eficácia | [eficácia](passo-8-medir.md#L5) | [análise](../02-fase-1-mitiga-erro.md#L847) |
-| ☐ | Comparar com os dois controles | [significância](passo-8-medir.md#L10) | [testes múltiplos](metodologia.md#L59) |
-| ☐ | ⚠️ Medir o custo líquido | [custo líquido](passo-8-medir.md#L15) | [medido e previsto](metodologia.md#L66) |
+| ☐ | Comparar com os dois controles | [significância](passo-8-medir.md#L10) | [testes múltiplos](metodologia.md#L109) |
+| ☐ | ⚠️ Medir o custo líquido | [custo líquido](passo-8-medir.md#L15) | [medido e previsto](metodologia.md#L116) |
 | ☐ | Conferir as guardas | [guardas](passo-8-medir.md#L20) | |
 
 **Pronto quando:** há uma tabela por par, com intervalos.

@@ -4,13 +4,13 @@ O que falta decidir para o [checklist](checklist.md) poder ser executado. Cada i
 
 **Como usar:** ao decidir, marque a caixa, escreva a decisão e a data na própria linha e mova o item para [Decidido](#decidido). Depois atualize o documento do contexto e tire o ⚠️ do passo.
 
-**Atualizado:** 05/12/2026
+**Atualizado:** 16/12/2026
 
 ## Em aberto
 
 ### Passo 0 — Ambiente
 
-- [ ] **Formato da injeção da memória.** O plano define a região `<memory>`; o desenho deixa como pergunta aberta. Contexto: [plano](../02-fase-1-mitiga-erro.md#L637), [passo 0](passo-0-ambiente.md#L11)
+- [ ] **Formato da injeção da memória** (trava o replay com memória da sonda, passo 4). O plano define a região `<memory>`; o desenho deixa como pergunta aberta. Contexto: [plano](../02-fase-1-mitiga-erro.md#L637), [passo 0](passo-0-ambiente.md#L11)
 - [ ] **De onde se lê o trace:** captura local ou banco de desenvolvimento. Contexto: [passo 0](passo-0-ambiente.md#L12)
 
 ### Passo 1 — Ficha
@@ -37,12 +37,10 @@ Contexto: [passo 3](passo-3-classificador.md)
 
 ### Passo 4 — Sonda
 
-- [ ] **Número fixo de execuções ou lotes até o erro aparecer.** O plano retirou o "rodar até sair o erro" porque enviesa o estimador; o desenho usa lotes. Contexto: [plano](../02-fase-1-mitiga-erro.md#L192), [passo 4](passo-4-sonda.md#L15)
-- [ ] **O que conta como "sem sinal" no replay,** escrito antes de rodar; o pré-registro só vem depois do piloto. Contexto: [plano](../02-fase-1-mitiga-erro.md#L565), [passo 4](passo-4-sonda.md#L50)
-- [ ] **Tirar da sonda a checagem do injetor:** a sonda roda sem memória e antes de o injetor existir. Contexto: [passo 4](passo-4-sonda.md#L48), [plano](../02-fase-1-mitiga-erro.md#L558)
 
 ### Passo 5 — Piloto
 
+- [ ] **Rever o `p_mín` da sonda (10%, provisório)** junto com o tamanho do piloto: o que se aceita rodar no experimento final sustenta o valor. Contexto: [passo 4](passo-4-sonda.md#de-onde-vem-o-30-a-menor-frequência-que-vale-medir)
 - [ ] **Tamanho do piloto** (entradas e repetições, no gatilho e nas sorteadas), com o fundamento de cada número. Os 160 por par do plano foram desconsiderados em 07/12/2026. Contexto: [passo 5](passo-5-piloto.md#tamanho-do-piloto-a-definir)
 - [ ] **De onde vem o `π` de hoje no erro raro, e com quantas execuções.** Poucas execuções sorteadas não bastam (com 2%, 60 execuções mostram cerca de 1 erro). Opção a verificar: contar no trace de produção recente, da mesma versão de modelo e prompt, sem rodar nada. Contexto: [passo 2](passo-2-entradas.md#quantas-entradas)
 - [ ] **Validação do classificador:** como ponderar a amostra de 30 "erro" e 30 "sem erro" e qual o mínimo aceito. Contexto: [passo 5](passo-5-piloto.md#L58)
@@ -73,7 +71,7 @@ O objetivo: os arquivos desta pasta cobrirem tudo e o [plano denso](../02-fase-1
 - [ ] [passo-1-ficha](passo-1-ficha.md)
 - [ ] [passo-2-entradas](passo-2-entradas.md)
 - [ ] [passo-3-classificador](passo-3-classificador.md) (reescrito em 07/12; validar)
-- [ ] [passo-4-sonda](passo-4-sonda.md) (validado? confirmar)
+- [x] [passo-4-sonda](passo-4-sonda.md) (reescrito e validado em 16/12/2026)
 - [ ] [passo-5-piloto](passo-5-piloto.md) (validado? confirmar)
 - [ ] [passo-6-pre-registro](passo-6-pre-registro.md)
 - [ ] [passo-7-rodar](passo-7-rodar.md)
@@ -107,7 +105,7 @@ Cada item termina de um de dois jeitos: o conteúdo vai para o arquivo do passo 
 - [ ] Intervalo de Wilson e os dois "95%": [lista](metodologia.md#L11)
 - [ ] Poder e tamanho por braço: [lista](metodologia.md#L14)
 - [ ] Bootstrap e kappa: [lista](metodologia.md#L16)
-- [ ] Mecânica do replay, taxa por oportunidade e lotes da sonda: [lista](metodologia.md#L18)
+- [ ] Catálogo de discordâncias do replay e taxa por oportunidade: [lista](metodologia.md#L18). Mecânica do replay e número fixo da sonda já escritos ([replay](metodologia.md#mecânica-do-replay-de-passo))
 
 ### Apagar o plano (só depois dos itens acima)
 
@@ -116,6 +114,13 @@ Cada item termina de um de dois jeitos: o conteúdo vai para o arquivo do passo 
 
 ## Decidido
 
+- [x] **16/12/2026** — Gatilho com menos entradas distintas que as 30 execuções da sonda: procurar mais entradas antes; senão repetir por igual e anotar quantas eram distintas. Erro visto vale como está; zero erros com menos de 15 distintas (referência) vira "não testável hoje, com ressalva", e o pesquisador decide. A dependência entre repetições é hipótese, medida no piloto ([passo 4](passo-4-sonda.md#quando-o-gatilho-tem-poucas-entradas-distintas)).
+- [x] **16/12/2026** — Replay: **até 3 passos por par** (um por execução, o primeiro com erro; mais de 3 pela ordem congelada), 20 reenvios por versão em cada, respostas somadas e **sinal = queda de 15 pontos percentuais ou mais** (3 em 20 num passo só); o resultado de cada passo também é gravado. Alternativa guardada: contar passo a passo e parar cedo ([passo 4](passo-4-sonda.md#quantos-passos-se-reenviam), [metodologia](metodologia.md#quantos-passos-se-reenviam-no-replay)).
+- [x] **16/12/2026** — Replay: **20 reenvios por versão** (sem e com memória). "Sem sinal", **regra de referência, não fechada:** o erro cai menos de 3 em 20 com a memória. O corte é frouxo de propósito (o piloto pega a memória inútil); o pesquisador decide e anota o motivo; o erro que não volta nem sem memória é discordância, não "sem sinal" ([passo 4](passo-4-sonda.md#quando-há-sinal-uma-regra-de-referência)).
+- [x] **16/12/2026** — A sonda não confere o injetor (ela roda sem memória); a conferência fica para o piloto. O replay com memória usa o formato de injeção **definitivo** do passo 0 e só roda depois de ele estar fechado ([passo 4](passo-4-sonda.md#o-replay-de-passo)).
+- [x] **16/12/2026** — Resultado da sonda: nenhum erro em 30 → "não testável hoje"; um ou mais → segue, e com poucos (1 ou 2) anota "taxa incerta, confirmar no piloto". A taxa suficiente é decidida no piloto ([passo 4](passo-4-sonda.md#a-regra-qualquer-erro-segue)).
+- [x] **16/12/2026** — A menor taxa de reprodução que vale medir (`p_mín`) é **10%, provisório**: a sonda roda 30 execuções por par (`n = 3 ÷ p_mín`). Revisto quando o tamanho do piloto for definido ([passo 4](passo-4-sonda.md#de-onde-vem-o-30-a-menor-frequência-que-vale-medir)).
+- [x] **16/12/2026** — A sonda roda um **número fixo** de execuções, escolhido antes de rodar, e não lotes até o erro aparecer: parar no primeiro erro infla a estimativa do `p` (simulação: 26% para um `p` de 10%). O número vem do `p_mín` ([passo 4](passo-4-sonda.md#quantas-execuções)).
 - [x] **08/12/2026** — A medição usa um script próprio do experimento, em `pocs/experimento-degrau-4/medir/`, que importa o classificador da análise; não se abre pasta em `analysis/` nem se usa o comando do pipeline ([passo 3](passo-3-classificador.md#o-script-que-rotula-a-escrever)).
 - [x] **07/12/2026** — O alvo de cada par sai do catálogo de memórias (nomes e escopo), e não do rótulo que o script recalcula a partir da amostra ([passo 3](passo-3-classificador.md#qual-é-o-alvo-de-cada-par-o-catálogo-de-memórias)).
 - [x] **05/12/2026** — O teste de viabilidade do passo 1 é só o `e_min`, em faixa; custo do experimento e orçamento não filtram ali.

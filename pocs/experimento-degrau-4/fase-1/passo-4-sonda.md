@@ -1,61 +1,178 @@
-# Fase 1 — passo 4: sonda
+# Fase 1 — passo 4: a sonda
 
 [Checklist](checklist.md) · [Visão geral](visao-geral.md) · [Metodologia](metodologia.md) · [Roadmap](roadmap.md)
 
-## 8. Estágio 0 — a sonda (triagem de viabilidade)
+**O que se faz neste passo:** rodar o agente de hoje, **sem memória**, nas entradas do gatilho, para ver se o erro ainda existe e com que frequência volta. É a triagem barata antes de montar o resto.
 
-**Por quê:** o erro pode não existir mais — o agente de hoje não é o do histórico (P1: modelo e prompt mudam sob nossos pés; *exemplo, unidade sandbox:* num agente, o erro "usar o `pandas` sem importar" caiu de 49% para 13% de um mês para o outro — [relatório da volumetria](../04-relatorio-volumetria.md)). A sonda é a checagem barata dessa suspeita: descobrir "não há o que testar" aqui custa poucas execuções — da ordem de dez, pela conta logo abaixo; descobrir depois custaria o orçamento inteiro, porque ela roda **antes** de a infraestrutura ser construída e de tudo ser congelado no **pré-registro** (o documento que trava amostra, réguas e textos *antes* de qualquer dado existir, para que a régua não possa ser ajustada depois de ver o resultado — §9).
+**O que este documento é:** a regra que vale para qualquer par. Números e agentes citados como exemplo são **inventados**.
 
-**Como:** a sonda roda **só no gatilho** — o conjunto de inputs que já fizeram o agente errar em produção (input = a tarefa que o usuário dá ao agente; se o erro tem mecanismo — P3 —, quem disparou uma vez tem a maior chance de disparar de novo). A pergunta é simples: *rodando esses inputs no agente de hoje, sem memória, o erro volta?*
+**Pronto quando:** cada par está como **"segue"**, **"adiado"** ou **"não testável hoje"**, com o número de execuções fixado antes de rodar e o resultado anotado.
 
-Quantas execuções bastam para responder? Depende da **taxa de reprodução `p`** — a chance de um input que já errou errar de novo. O que a volumetria mediu foi o `π` (a taxa na população inteira); o `p` ainda não temos — é o que a sonda estima.
+## Por que
 
-A conta é a do dado: se cada execução tem chance `p` de mostrar o erro, a chance de `n` execuções seguidas virem **sem o erro** é `(1−p)ⁿ`. Para que "não ver o erro nenhuma vez" seja evidência forte de que ele sumiu, essa chance tem que ser pequena — fixamos 5% (ou seja, 95% de certeza de ver o erro ao menos uma vez, se ele ainda existe): é a convenção de confiança do desenho inteiro, a mesma dos intervalos de Wilson que aparecem adiante. Resolvendo `1−(1−p)ⁿ ≥ 95%`, sai **`n ≈ 3÷p`**: `p` de 50% → ~5 execuções; de 30% → ~9; de 10% → ~30. É daí que vem o "da ordem de dez" do parágrafo acima — uma ordem de grandeza esperada, não um número fechado. (A álgebra — binomial elementar, a "regra do 3" — e a ligação com a saída do `volumetria_memorias.py` ficam na [metodologia](metodologia.md#L47).)
+O agente de hoje pode não ser o do histórico: modelo e prompt mudam. *Exemplo (unidade sandbox):* num agente, o erro "usar `pandas` sem importar" caiu de 49% para 13% de um mês para o outro. Descobrir aqui que não há o que testar custa poucas execuções; descobrir depois custaria o experimento inteiro.
 
-Tem um círculo aparente aí: o `n` depende do `p`, que é exatamente o que não temos. A saída é **rodar em lotes**.
+## O que a sonda faz
 
-O primeiro lote sai com um palpite conservador: o `π` histórico no lugar do `p`. Por que conservador? No gatilho, a chance de errar de novo tende a ser **maior** que a taxa da população (esses inputs foram escolhidos justamente por já terem errado) — então o `n` calculado com `π` sai **grande demais**: gasta um pouco mais, mas nunca peca por rodar de menos.
+Pega entradas que **já fizeram o agente errar** ([gatilho](passo-2-entradas.md#os-dois-conjuntos)) e roda de novo, **sem memória**. Conta em quantas execuções o erro voltou. Isso mede a **taxa de reprodução** (`p`): a chance de uma entrada que já errou errar de novo.
 
-Daí em diante, cada lote tem só dois resultados possíveis:
+É **um braço só** (gatilho, sem memória), e as execuções valem **por par**: com 4 pares, são 4 sondas. Não há braço com memória na sonda.
 
-- **apareceu o erro** → pronto: a contagem já é a primeira estimativa de `p`, e a sonda cumpriu o papel;
-- **não apareceu nada** → o lote não foi perdido: zero erros em `n` tentativas prova, com 95% de confiança, que `p` é **menor que `3/n`**. Não é uma medida de `p` — é um teto, que aperta a cada lote limpo (rodou 10 → `p` < 30%; rodou mais 20 → `p` < 10%).
+Duas perguntas: **quantas vezes rodar** e **o que concluir**.
 
-E é esse teto que decide o que vem depois:
+## Quantas execuções
 
-- **o teto já é baixo demais** — nem no melhor caso `p` chega ao que o experimento precisa para medir → o par fecha com **"não testável hoje"**;
-- **o teto ainda deixa dúvida** — `p` ainda pode ser viável ou não → roda-se mais um lote; se continuar limpo, o teto desce mais, até fechar a questão.
+**Número fixo, escolhido antes de rodar.** Não se roda "até o erro aparecer".
 
-**Exemplo, só para ilustrar (unidade sandbox, um agente e a memória do `pandas`).** O `π` histórico do par é 35%, então o primeiro lote sai com `n ≈ 3÷0,35 ≈ 9` execuções sobre inputs do gatilho. Duas histórias possíveis:
+### Por que número fixo não distorce a estimativa
 
-- **apareceu um erro nas 9** → o erro voltou rápido demais para `p` ser pequeno: aparecer já nas primeiras tentativas diz que `p` está na casa das dezenas por cento (um `p` de 5% quase nunca se mostraria tão cedo) — o par segue vivo, e o piloto afina o `p` depois;
-- **as 9 vieram limpas** → o lote entrega o teto: `p` < 3/9 = **33%**. Ainda dúvida — `p` pode ser 30% (viável) ou 3% (inviável) → roda-se mais. Se as 21 seguintes também vierem limpas (30 no total), o teto cai para `p` < **10%** — reprodução rara demais para o confirmatório medir → o par fecha com **"não testável hoje"**, e a resposta inteira custou 30 execuções.
+Imagine que, na verdade, o erro volta em **1 de cada 10 execuções** (10%), e que ninguém sabe disso.
 
-(Como os lotes se encadeiam na prática e a justificativa formal de `p > π`: [metodologia](metodologia.md#L47).)
+**Regra A: rodar até o erro aparecer e parar.**
 
-Dois cuidados com essa conta:
+| Em qual execução o erro apareceu | A conta | Estimativa |
+|---|---|---:|
+| na 1ª | 1 erro em 1 | 100% |
+| na 3ª | 1 erro em 3 | 33% |
+| na 10ª | 1 erro em 10 | 10% |
 
-- **é `p`, não `π`:** o `π` é a taxa na população **inteira** (conta todos os inputs, inclusive os que nunca erram); no gatilho a chance é muito maior, justamente porque os inputs foram escolhidos por já terem errado. Os números 7/12/159 do documento base usavam o `π` histórico porque assumiam sorteio da população — não servem para este desenho;
-- **por que 95%, e por que isso não é um intervalo de confiança:** o 95% é a convenção do desenho inteiro (a mesma dos intervalos de Wilson que vêm depois) — alto o bastante para "não apareceu nenhuma vez" ser evidência forte de que o erro sumiu ou ficou raro, baixo o bastante para a sonda continuar barata. E ele não é a margem de incerteza de uma medida: é uma **meta de planejamento**, calculada antes de rodar — depois que a sonda roda, ou o erro apareceu ou não apareceu, e não há número estimado para ter intervalo. Os dois conceitos ficam separados na [metodologia](metodologia.md#L12), a escrever.
+Para-se sempre no momento em que acabou de aparecer um erro. A conta, por isso, tem sempre pelo menos 1 erro, e a estimativa sai alta.
 
-*Sai (o que a sonda entrega ao desenho):*
-- **a resposta binária** — o erro existe no agente de hoje, sim ou não (e, se não, o par fecha aqui com "não testável hoje");
-- **o `p` medido em ordem de grandeza** — a primeira medida da taxa de reprodução, que o piloto refina e que dimensiona o resto do desenho (§9);
-- **três checagens de graça** — as mesmas execuções já mostram se o classificador reconhece o erro no trace novo, se o invólucro da memória entra sem quebrar e se replay × execução contam a mesma história (os desfechos abaixo).
+**Regra B: rodar sempre o mesmo número (30) e contar.**
 
-**Desfechos:**
-- **não apareceu erro** → a sonda falhou ou o agente não erra mais? Checar: execuções completaram? chegaram ao ponto do erro? → "refazer a sonda" ou **"não testável hoje"** (memória monitorada, não julgada);
-- **apareceu** → 3 checks de graça: (1) **classificador** detecta o erro no trace novo; (2) **injetor** — o invólucro da memória entra sem quebrar; (3) **convergência replay × execução** — contam a mesma história.
+Esperam-se uns 3 erros. Às vezes vêm 1, às vezes 5, variando para os dois lados; em média dá 3 em 30, ou 10%. Como o número foi decidido **antes** e não depende do que apareceu, a estimativa não puxa para nenhum lado.
 
-**O replay de passo:** o trace grava o pacote de mensagens exato que o modelo recebeu em cada passo. Replay = tirar o pacote do passo `t` que errou e reenviá-lo ao modelo — **uma chamada de LLM por repetição, sem ferramentas e sem continuação**: o modelo não executa ferramenta nenhuma nem segue para os passos seguintes, só responde aquele mesmo contexto outra vez. Detecção = leitura estática do código gerado quando o erro se vê no código (*exemplo:* na unidade sandbox, o import que falta aparece sem rodar ferramenta).
+*Simulação (16/12/2026, 60 mil experimentos de até 30 execuções), com taxa verdadeira de 10%:* número fixo → média das estimativas **10%**; parar no primeiro erro → **26%**. Com taxa de 30%, a segunda regra dá 52%.
 
-**Onde o replay entra na sequência:** não roda em paralelo nem substitui a execução — ele vem *depois* da execução inteira que a própria sonda já fez, em cima do trace que ela produziu. São duas levas sobre o mesmo passo `t`:
+### O teto: o que zero erros ainda diz
 
-- **~10 reenvios sem memória** → o erro volta no contexto congelado? É a checagem de **convergência** com a execução real: se nem no replay o erro volta, ou o pacote congelado perdeu algo essencial, ou o erro não é reproduzível — e aí o instrumento inteiro está em dúvida;
-- **~10 reenvios com memória** → a memória muda a resposta naquele passo? Se o erro volta em 8 de 10 sem e em 2 de 10 com, a memória faz diferença onde deveria; se volta na mesma proporção nas duas levas, ela não mudou nada ali.
+Rodou-se 30 vezes e **não apareceu nenhum erro**. O que se pode afirmar?
 
-E por que ~10? **Escolha de ordem de grandeza, não número calculado**: uma repetição só não prova nada (o modelo é estocástico — P2); dez já separam "o erro volta quase sempre" de "quase nunca volta", que é tudo o que a triagem precisa responder — e custam apenas dez chamadas de LLM cada. Contagem fina de taxa é trabalho do piloto e do confirmatório, não da triagem.
+- Se o erro voltasse 10% das vezes, a chance de 30 execuções saírem todas limpas seria de uns 4%. É raro.
+- Então é muito provável que o erro volte **menos** que 10% das vezes.
 
-**O que essa comparação entrega — o "sinal direcional":** a diferença entre as duas levas é o que o desenho chama de *sinal direcional*: aponta a direção — "vale gastar na medida real" — sem ser veredito, porque o replay só mede aquele passo, naquele contexto congelado. Ficam de fora tudo o que só a execução inteira mede: as ferramentas respondendo de verdade, a cascata de passos depois do erro, os tokens e o tempo. A regra do desenho: **sem sinal no replay → o par é adiado antes de gastar o confirmatório; com sinal → segue para a execução inteira com memória** — nunca "mitiga" pelo replay.
+O **teto** é essa frase: "volta menos que 1 vez em 10". Ele **não diz** quanto o erro volta de verdade, só que é abaixo desse valor: pode ser 3%, ou pode ter sumido. Quanto mais execuções limpas, mais baixo o teto:
 
-**Se replay e execução discordarem** — um diz que o erro volta e o outro diz que não: investigar antes de gastar. Os suspeitos usuais: o erro depende de algo que o pacote congelado não tem (estado de ferramenta, contexto dos passos anteriores, que na execução nova muda); o erro acontece em outro passo na execução real, não no `t` replayado; ou o agente erra o passo mas se recupera na cascata — erro no passo, acerto na execução. (A mecânica completa e o catálogo de discordâncias: [metodologia](metodologia.md#L18), a escrever.)
+| Execuções sem nenhum erro | Teto da taxa |
+|---:|---:|
+| 10 | menor que 30% |
+| 30 | menor que 10% |
+| 60 | menor que 5% |
+
+A conta está na [metodologia](metodologia.md#tamanho-de-amostra-da-sonda-confiança-de-desenho): é `n ≈ 3 ÷ p`, e o teto é a mesma conta ao contrário (`p < 3 ÷ n`). O 95% é uma **meta de planejamento**, escolhida antes de rodar, e não a margem de incerteza de uma medida.
+
+### De onde vem o 30: a menor frequência que vale medir
+
+Primeiro se escolhe a **menor taxa de reprodução que o experimento ainda consegue medir** (`p_mín`). Abaixo dela, o erro aparece tão pouco que não há com o que comparar "com" e "sem" memória. O número de execuções é então `n = 3 ÷ p_mín`, e com ele o teto de uma sonda limpa cai exatamente no `p_mín`: o erro, se existe, volta menos do que se consegue medir, e o par fecha como **"não testável hoje"**.
+
+A sonda é barata para qualquer valor. O que muda é o experimento final: quanto menor o `p_mín`, mais execuções ele precisa. *Ordem de grandeza (fórmula padrão para comparar duas taxas, para uma memória que corta o erro pela metade; ignora pareamento, repetições e `ρ`, que o [passo 5](passo-5-piloto.md#tamanho-do-piloto-a-definir) ainda define):*
+
+| `p_mín` | Sonda (execuções) | Experimento final, por braço (aprox.) |
+|---:|---:|---:|
+| 30% | 9 | ~120 |
+| 20% | 15 | ~200 |
+| 10% | 30 | ~430 |
+| 5% | 60 | ~900 |
+
+**Decidido em 16/12/2026:** `p_mín` = **10%** como valor **provisório**, ou seja, **30 execuções** por par. Ele é revisto quando o tamanho do piloto for definido no [passo 5](passo-5-piloto.md#tamanho-do-piloto-a-definir), porque o que se aceita rodar no experimento final é o que o sustenta.
+
+### A regra: qualquer erro, segue
+
+| Resultado nas 30 | Desfecho |
+|---|---|
+| **nenhum erro** | **não testável hoje**: a taxa está abaixo do `p_mín` |
+| **um ou mais erros** | **segue**: o erro existe e um `p_mín` ou mais ainda é possível |
+
+Com poucos erros (1 ou 2), a estimativa é larga: o par segue anotado como **"taxa incerta, confirmar no piloto"**. A decisão de a taxa ser suficiente fica com o piloto, que roda mais e mede melhor.
+
+*Por que não exigir 3 erros (a estimativa chegar a 10%):* com 30 execuções, essa regra descartaria por azar 4 de cada 10 pares com taxa de exatamente 10%, e 15 de cada 100 com taxa de 15%. Já a regra adotada deixa passar pares fracos (79% dos de 5% seguem), e é o piloto que os mede.
+
+**Decidido em 16/12/2026.**
+
+### Um exemplo (inventado)
+
+Um par, com 30 execuções do gatilho, sem memória:
+
+| O que apareceu nas 30 | Estimativa da taxa | Leitura |
+|---|---|---|
+| **0 erros** | menor que 10% (o teto) | volta pouco demais para medir: **"não testável hoje"** |
+| **9 erros** | 30% (9 ÷ 30) | o erro existe e volta bastante: **segue**; o piloto afina a taxa |
+| **2 erros** | 7% (2 ÷ 30), podendo ser de cerca de 2% a 21% | o erro existe, mas a estimativa é larga: **segue**, anotado como "taxa incerta, confirmar no piloto" |
+
+### Quando o gatilho tem poucas entradas distintas
+
+Decidido em 16/12/2026. O gatilho pode ter menos entradas distintas que as 30 execuções (por exemplo 10, rodadas 3 vezes cada).
+
+1. **Antes de rodar, procurar mais entradas** (por exemplo, um período maior do histórico), até chegar perto de 30 distintas ([passo 2](passo-2-entradas.md)).
+2. Se não houver, **repetir por igual** as entradas disponíveis e **anotar quantas eram distintas**.
+3. **Apareceu erro:** vale como está. O erro existe, qualquer que seja o número de entradas.
+4. **Zero erros com poucas entradas** (referência: menos de **15 distintas**): o par fica **"não testável hoje, com ressalva"**. O teto de "menos de 10%" é otimista, porque as mesmas entradas repetidas podem não representar o resto do gatilho. O **pesquisador decide**: aceitar, procurar mais entradas ou rodar mais.
+
+Por que: se o erro se concentra em certas entradas, as 10 que se tem podem ser justamente as que não o repetem, e rodá-las de novo não ajuda. Isso é uma **hipótese**, não um fato: se todas as entradas se comportarem parecido, repetir é tão bom quanto rodar entradas diferentes. Quem mede é o piloto. As tabelas estão na [metodologia](metodologia.md#entradas-repetidas-na-sonda).
+
+## O replay de passo
+
+O trace grava as mensagens exatas que o modelo recebeu em cada passo. O **replay** é um script que reenvia ao **modelo**, direto, as mensagens do passo `t` que errou: **uma chamada por repetição, sem ferramentas e sem rodar o agente**. Depois lê o código da resposta, sem executá-lo, para ver se o erro voltou. A mecânica passo a passo, o que o smolagents oferece e por que 20 repetições estão na [metodologia](metodologia.md#mecânica-do-replay-de-passo).
+
+Ele vem **depois** da execução inteira da sonda, em cima do trace que ela produziu, e tem duas levas sobre o mesmo passo:
+
+| Leva | Pergunta |
+|---|---|
+| 20 reenvios **sem** memória | o erro volta nesse contexto congelado? É a conferência com a execução real |
+| 20 reenvios **com** memória | a memória muda a resposta ali? (volta em 16 de 20 sem e em 4 de 20 com: faz diferença) |
+
+O **20** por leva (decidido em 16/12/2026) é escolha, não conta de poder: uma repetição só não prova nada (o modelo varia), 20 contra 20 custam 40 chamadas por passo e enxergam mais efeitos que 10 contra 10 ([metodologia](metodologia.md#mecânica-do-replay-de-passo)).
+
+**O que o replay entrega:** um **sinal direcional**, não um veredito. Ele só mede aquele passo, naquele contexto congelado; ficam de fora as ferramentas respondendo, a cascata depois do erro, os tokens e o tempo. **Sem sinal, o par é adiado; com sinal, segue** para a execução inteira. O replay **nunca** diz que a memória mitiga.
+
+**Onde o texto da memória entra no pacote** é o formato da injeção, **definido no [passo 0](passo-0-ambiente.md)**. O replay **com memória só roda depois de esse formato estar fechado** (decidido em 16/12/2026), para o sinal valer para o formato do experimento. A execução inteira da sonda e o replay **sem** memória não esperam por isso. A sonda **não confere o injetor**: ela roda sem memória; essa conferência fica para o piloto.
+
+### Quantos passos se reenviam
+
+**Até 3 passos por par** (decidido em 16/12/2026), com 20 reenvios sem memória e 20 com memória em cada um (120 chamadas por par, no máximo).
+
+- **Um passo por execução**: o primeiro com erro, para os passos não serem redundantes.
+- Se a sonda deu mais de 3, escolhem-se **pela ordem já congelada** das reservas ([passo 2](passo-2-entradas.md#como-montar-na-prática-)), e não à mão, para ninguém escolher os passos que favorecem a memória.
+- Se deu menos de 3, usam-se todos; com 1 ou 2, o resultado é anotado como **frágil**.
+- Somam-se as respostas dos passos e **grava-se também o resultado de cada passo**, para o pesquisador ver se o efeito aparece em todos ou só em um.
+
+A comparação das opções (um passo, somar, contar passo a passo) está na [metodologia](metodologia.md#quantos-passos-se-reenviam-no-replay).
+
+### Quando há sinal: uma regra de referência
+
+Do replay saem duas contagens: erros **sem** memória e erros **com** memória. A diferença é `sem − com`. *Exemplo com um passo, 20 respostas de cada lado:*
+
+| Sem memória | Com memória | Diferença | Leitura |
+|---:|---:|---:|---|
+| 16 | 4 | 12 | caiu muito |
+| 16 | 10 | 6 | caiu um pouco |
+| 16 | 13 | 3 | no limite: **sinal** |
+| 16 | 15 | 1 | quase igual: sem sinal |
+| 16 | 16 | 0 | igual: sem sinal |
+
+**Referência (16/12/2026):** há **sinal** se, somando os passos reenviados, o erro cair **15 pontos percentuais ou mais** com a memória (num passo só, é **3 em 20**); abaixo disso, **sem sinal**, e o par é adiado. O corte é **frouxo de propósito**: pega a maior parte dos efeitos reais, e a memória que não faz nada, mas passou por sorte (16% a 21% das vezes com um passo; 3% a 6% com 3 passos), é pega no piloto.
+
+Qualquer queda com a memória já é um **indício a favor**: vale anotar e, se for o caso, prosseguir com cautela. Mas a regra de referência continua sendo a de **15 pontos**, porque uma queda menor ainda pode ser sorte.
+
+**Isto não é uma regra fechada: quem decide se o par passa é o pesquisador,** que anota o motivo. Os 15 pontos marcam o que, com tão poucas respostas (20 por passo), se distingue de sorte, e não o que é importante. Uma queda de 1 em 20 pode ser sorte; uma queda equivalente em 1000 execuções (50 a menos) já é confiável. Se a memória se paga, quem diz é o `e_min` ([passo 1](passo-1-ficha.md#eficácia-mínima-e_min-o-teste-de-viabilidade)), não o replay. A tabela do que cada corte deixa passar está na [metodologia](metodologia.md#a-regra-de-referência-do-sem-sinal).
+
+**O erro que não volta nem sem memória** (por exemplo 0 em 20 sem memória) **não é "sem sinal"**: é uma discordância entre replay e execução real, e se investiga antes de decidir (abaixo).
+
+**Se replay e execução discordarem** (um diz que o erro volta, o outro que não), investiga-se antes de gastar. Suspeitos usuais: o erro depende de algo que o contexto congelado não tem (estado de ferramenta, passos anteriores); o erro acontece em **outro passo** na execução real; ou o agente erra o passo mas se recupera depois.
+
+## O que sai
+
+| Saída | Conteúdo |
+|---|---|
+| resposta | o erro existe no agente de hoje: sim ou não |
+| taxa de reprodução | a primeira estimativa (ou o teto, se zero erros) |
+| conferências | o [classificador](passo-3-classificador.md) reconhece o erro no trace novo; replay e execução contam a mesma história |
+| desfecho do par | **segue**, **adiado** ou **não testável hoje** |
+
+**Quando não aparece erro,** antes de fechar confere-se que a sonda não falhou: as execuções terminaram? chegaram ao ponto onde o erro aconteceria? Se não, **refaz-se a sonda**; se sim, **não testável hoje** (a memória fica monitorada, não julgada).
+
+## Em aberto ⚠️
+
+([roadmap](roadmap.md#passo-4--sonda))
+
+- rever o `p_mín` de 10% depois que o tamanho do piloto for definido (passo 5).

@@ -108,7 +108,7 @@ Ainda em aberto ([roadmap](roadmap.md#passo-2--entradas)):
 
 | Estágio | Quantas | Situação |
 |---|---|---|
-| sonda | algumas, em lotes | ⚠️ em aberto |
+| sonda | número fixo, `n = 3 ÷ p_mín` ([passo 4](passo-4-sonda.md#quantas-execuções)) | ⚠️ falta definir o `p_mín` |
 | piloto | ainda sem número | ⚠️ a definir no passo 5 |
 | experimento final | `N` entradas × `K` repetições | só depois do piloto |
 
