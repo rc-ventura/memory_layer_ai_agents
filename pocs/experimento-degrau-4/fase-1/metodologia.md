@@ -227,11 +227,11 @@ Texto explicativo; o uso está no [passo 4](passo-4-sonda.md#quando-há-sinal-um
 
 | Sem memória | Com memória | `D` | Leitura |
 |---:|---:|---:|---|
-| 16 | 4 | 12 | caiu muito |
-| 16 | 10 | 6 | caiu um pouco |
-| 16 | 13 | 3 | no limite |
-| 16 | 15 | 1 | quase igual |
-| 16 | 16 | 0 | igual |
+| 16 | 4 | 12 | caiu muito: **sinal** |
+| 16 | 10 | 6 | caiu um pouco: **sinal** |
+| 16 | 13 | 3 | no limite: **sinal** (a menor diferença que ainda passa) |
+| 16 | 15 | 1 | quase igual: sem sinal |
+| 16 | 16 | 0 | igual: sem sinal |
 
 **A regra de referência (16/12/2026):** há sinal se **`D ≥ 3` em 20 contra 20** (um passo); com vários passos somados, a queda de **3 a cada 20 respostas** (6 em 40, 9 em 60; ver abaixo). Ela **não é fechada**: o pesquisador decide e anota o motivo. Qualquer queda com a memória é um indício a favor, mas o corte de referência continua em 3.
 

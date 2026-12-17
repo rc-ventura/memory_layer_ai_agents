@@ -180,9 +180,9 @@ Do replay saem duas contagens: erros **sem** memória e erros **com** memória. 
 
 | Sem memória | Com memória | Diferença | Leitura |
 |---:|---:|---:|---|
-| 16 | 4 | 12 | caiu muito |
-| 16 | 10 | 6 | caiu um pouco |
-| 16 | 13 | 3 | no limite: **sinal** |
+| 16 | 4 | 12 | caiu muito: **sinal** |
+| 16 | 10 | 6 | caiu um pouco: **sinal** |
+| 16 | 13 | 3 | no limite: **sinal** (a menor diferença que ainda passa) |
 | 16 | 15 | 1 | quase igual: sem sinal |
 | 16 | 16 | 0 | igual: sem sinal |
 
