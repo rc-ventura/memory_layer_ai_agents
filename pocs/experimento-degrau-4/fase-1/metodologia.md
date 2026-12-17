@@ -235,9 +235,124 @@ Texto explicativo; o uso está no [passo 4](passo-4-sonda.md#quando-há-sinal-um
 
 **A regra de referência (16/12/2026):** há sinal se **`D ≥ 3` em 20 contra 20** (um passo); com vários passos somados, a queda de **3 a cada 20 respostas** (6 em 40, 9 em 60; ver abaixo). Ela **não é fechada**: o pesquisador decide e anota o motivo. Qualquer queda com a memória é um indício a favor, mas o corte de referência continua em 3.
 
-**Por que um corte, e como as tabelas foram feitas.** Com poucas respostas, a contagem varia por sorte: mesmo que a memória não faça nada, "sem" pode sair 8 e "com" 6. A tabela responde: *se a verdade sobre a memória fosse X, em que fração das vezes o replay mostraria `D` igual ou maior que o corte?* É cálculo exato com a binomial (cada resposta tem uma chance fixa de ter o erro, respostas independentes e a mesma chance dentro de cada lado). As taxas verdadeiras são **hipóteses para ilustrar**; não se conhecem de antemão.
+**Por que um corte.** Com poucas respostas, a contagem varia por sorte: mesmo que a memória não faça nada, "sem" pode sair 8 e "com" 6. Por isso se exige uma diferença mínima. A pergunta que se faz a um corte é: *se a verdade sobre a memória fosse X, em que fração das vezes o replay mostraria `D` igual ou maior que o corte?*
 
-Como ler: as duas primeiras linhas (a memória não faz nada) mostram o **sinal à toa**, que se quer baixo. As demais mostram quanto de um par bom **se mantém**, que se quer alto.
+**A conta, em um mundo pequeno.** Para ver o que a conta faz, usa-se um mundo em que ela cabe à mão: **2 respostas de cada lado**, cada uma com 50% de chance de ter o erro (como uma moeda), memória que **não faz nada**, e corte de **2** (no lugar de 3).
+
+*Passo 1: o que pode sair em um lado.* São 4 resultados, igualmente prováveis (E é erro, L é limpa):
+
+| Resultado | L L | E L | L E | E E |
+|---|---:|---:|---:|---:|
+| Erros | 0 | 1 | 1 | 2 |
+
+*Passo 2: as 16 combinações.* Com 4 resultados no "sem" e 4 no "com", há 4 × 4 = 16 combinações igualmente prováveis, que são as rodadas possíveis do replay. Em cada quadradinho está a diferença (erros do "sem" menos erros do "com"):
+
+| | **Com: L L** (0) | **Com: E L** (1) | **Com: L E** (1) | **Com: E E** (2) |
+|---|---:|---:|---:|---:|
+| **Sem: L L** (0) | 0 | −1 | −1 | −2 |
+| **Sem: E L** (1) | 1 | 0 | 0 | −1 |
+| **Sem: L E** (1) | 1 | 0 | 0 | −1 |
+| **Sem: E E** (2) | **2** | 1 | 1 | 0 |
+
+*Passo 3: contar.* Só **um** quadradinho tem diferença de 2 ou mais (sem = E E, com = L L). Então a chance de sinal à toa é **1 em 16, ou 6,25%**.
+
+*Agrupando por número de erros* (E L e L E têm 1 erro cada), as chances de cada lado são 25% (0 erros), 50% (1 erro) e 25% (2 erros), e a chance de um quadradinho é a da linha vezes a da coluna: 25% × 25% = 6,25%. É só a forma curta de dizer "1 de 4 vezes 1 de 4".
+
+*A mesma grade com a memória funcionando.* O "sem" continua a 50% por resposta e o "com" cai para **25%** por resposta (hipótese, ver abaixo). As 4 combinações do "com" deixam de ser igualmente prováveis:
+
+| Combinação do "com" | Conta | Chance | Erros |
+|---|---|---:|---:|
+| L L | 75% × 75% | 56,25% | 0 |
+| E L | 25% × 75% | 18,75% | 1 |
+| L E | 75% × 25% | 18,75% | 1 |
+| E E | 25% × 25% | 6,25% | 2 |
+
+Agrupando: 0 erros 56,25%, 1 erro 37,5%, 2 erros 6,25%. O quadradinho do sinal (sem = 2, com = 0) vale agora 25% × 56,25% = **14%**, contra 6,25% quando a memória não fazia nada.
+
+**Com 20 respostas, é a mesma conta, maior.** Supõe-se que cada resposta tem uma chance fixa `p` de ter o erro e que as respostas são independentes (hipótese; vale melhor num passo congelado).
+
+1. **Uma ordem específica.** Em 3 respostas com `p = 0,8`, "erro, erro, limpa" tem chance 0,8 × 0,8 × 0,2 = 0,128.
+2. **Quantas ordens dão o mesmo número de erros.** Dois erros em 3 respostas podem sair de 3 ordens (EEL, ELE, LEE), todas com 0,128. A chance de exatamente 2 erros é 3 × 0,128 = 0,384. Em fórmula: chance de `k` erros em `n` = `C(n,k) · p^k · (1−p)^(n−k)`, onde `C(n,k)` conta as ordens possíveis.
+3. **O mesmo com 20 respostas.** A chance de exatamente 16 erros, com `p = 0,8`, é `C(20,16) · 0,8^16 · 0,2^4` = 4845 × 0,0281 × 0,0016 ≈ 0,218.
+4. **Os dois lados são independentes.** Cada lado pode ter de 0 a 20 erros, e cada par (`x` erros sem, `y` erros com) é um quadradinho de uma grade de 21 × 21. Soma-se a chance do quadradinho (a de `x` vezes a de `y`) apenas onde `x − y ≥` corte.
+
+**O exemplo da soma, com "sem" a 50% e "com" a 25%, `D ≥ 3`.** Para cada `x`, o "com" precisa ter no máximo `x − 3` erros. A linha é: chance de `x` no "sem" vezes chance de "com ≤ x − 3":
+
+| `x` (erros sem) | Chance de `x` | "Com" precisa ter no máximo | Chance disso | Produto |
+|---:|---:|---:|---:|---:|
+| 6 | 0,037 | 3 | 0,225 | 0,008 |
+| 7 | 0,074 | 4 | 0,415 | 0,031 |
+| 8 | 0,120 | 5 | 0,617 | 0,074 |
+| 9 | 0,160 | 6 | 0,786 | 0,126 |
+| 10 | 0,176 | 7 | 0,898 | **0,158** |
+| 11 | 0,160 | 8 | 0,959 | 0,154 |
+| 12 | 0,120 | 9 | 0,986 | 0,119 |
+| 13 | 0,074 | 10 | 0,996 | 0,074 |
+| 14 | 0,037 | 11 | 0,999 | 0,037 |
+| 15 | 0,015 | 12 | 1,000 | 0,015 |
+| 16 | 0,005 | 13 | 1,000 | 0,005 |
+
+Os `x` de 3 a 5 e de 17 a 20 somam menos de 0,003. **O total é 0,802, ou 80%**: é a chance de o replay dar sinal quando o erro cai de 50% para 25%.
+
+**Os dois "25%" que aparecem.** No mundo pequeno, "25%" é a chance de o "com" ter 25% de erro **por resposta**: uma **hipótese** escolhida para simular uma memória que corta o erro pela metade. Na tabela abaixo (queda mínima para 80%), o 25% **não foi escolhido**: foi o resultado de uma busca, fixando o "sem" em 50% e baixando o "com" até a chance de sinal chegar a 80%. Também há um "25%" que é só a chance de 2 erros em 2 respostas (50% × 50%).
+
+**Por que não dá 100%.** Mesmo com a memória funcionando de verdade (50% para 25%), a diferença esperada é de 5 erros (10 sem, 5 com), mas cada contagem oscila e a diferença oscila em torno de 5 com um desvio de uns ±3 (raiz de 5 + 3,75). Em uns 20% das rodadas a sorte faz a diferença sair menor que 3 e o replay **perde** um efeito real. É o mesmo mecanismo do sinal à toa, no sentido contrário: a sorte cria uma diferença que não existe, ou apaga uma que existe. Só com efeitos bem maiores (queda de 40 pontos: 98%) ou com mais respostas a chance chega perto de 100%.
+
+*Código (reprodução de todas as tabelas desta seção):*
+
+```python
+from math import comb
+
+def chance_de_sinal(p_sem, p_com, n=20, corte=3):
+    P = lambda k, p: comb(n, k) * p**k * (1 - p)**(n - k)
+    return sum(P(x, p_sem) * sum(P(y, p_com) for y in range(0, x - corte + 1))
+               for x in range(corte, n + 1))
+
+chance_de_sinal(0.5, 0.25)           # 0.802  (verdadeiro positivo: efeito de 25 pontos)
+chance_de_sinal(0.5, 0.5)            # 0.215  (falso positivo, pior caso)
+max(chance_de_sinal(p, p) for p in [i / 100 for i in range(1, 100)])   # 0.215
+```
+
+### O que a conta garante e o que não
+
+**Os dois erros do replay, com os nomes técnicos.** "Positivo" quer dizer "o replay deu sinal"; "falso" ou "verdadeiro" diz se a memória de fato funciona. Os nomes são do **replay**, e não do classificador do [passo 3](passo-3-classificador.md) (que tem a sua própria sensibilidade e precisão).
+
+| Em palavras | Nome técnico | Definição |
+|---|---|---|
+| **sinal à toa** | **falso positivo** (erro tipo I) | o replay dá sinal, mas a memória **não faz nada** |
+| **o que o replay enxerga com confiança** | **verdadeiro positivo** (sensibilidade, poder) | o replay dá sinal, e a memória **funciona** |
+
+A taxa de falso positivo se calcula com a memória que não faz nada. A de verdadeiro positivo **muda com o tamanho do efeito** (para uma queda de 10 pontos é 44%, para 25 pontos 80%, para 40 pontos 98%, com 20 respostas, `D ≥ 3`, `sem` a 50%); por isso a segunda tabela abaixo dá a **menor queda para a qual a taxa de verdadeiro positivo chega a 80%**. O 80% é a convenção usual de poder estatístico, e não uma lei.
+
+**Garante, sem hipótese sobre a taxa real: o pior caso do sinal à toa (falso positivo).** Se a memória não faz nada, a chance de o replay mostrar sinal é a mais alta quando a taxa de erro está perto de 50% (é onde as respostas mais oscilam) e menor nos extremos. Então vale, para **qualquer** taxa real (e respostas independentes), esta chance **máxima**:
+
+| Corte | Pior caso do sinal à toa (falso positivo; taxa de 50%) |
+|---|---:|
+| 10 respostas, `D ≥ 3` | 13% |
+| 20 respostas, `D ≥ 3` | **21,5%** |
+| 20 respostas, `D ≥ 4` | 13,4% |
+| 20 respostas, `D ≥ 5` | 7,7% |
+| 40 respostas (2 passos somados), `D ≥ 6` | 10,9% |
+| 60 respostas (3 passos somados), `D ≥ 9` | 6,0% |
+
+Com taxas de 10% ou 90% o `D ≥ 3` em 20 passa só 9%; com 20% ou 80%, 16%; com 30% ou 70%, 19%.
+
+**Não garante: quanto o replay pega de um efeito real (verdadeiro positivo).** Isso depende da taxa sem memória e do tamanho do efeito, que se desconhecem. O que se pode dizer é a **menor queda que o corte enxerga em 80% das vezes**, e ela varia pouco com a taxa sem memória (de 30%, 50% e 80%):
+
+| Corte | Queda mínima para 80% de verdadeiro positivo (enxergada em 80% das vezes) |
+|---|---|
+| 10 respostas, `D ≥ 3` | uns 41 a 42 pontos percentuais |
+| 20 respostas, `D ≥ 3` | uns 23 a 25 pontos |
+| 20 respostas, `D ≥ 4` | uns 27 a 30 pontos |
+| 20 respostas, `D ≥ 5` | uns 35 pontos |
+| 40 respostas, `D ≥ 6` | uns 21 a 23 pontos |
+| 60 respostas, `D ≥ 9` | uns 21 a 22 pontos |
+
+Ou seja, o replay com 20 respostas e `D ≥ 3` tem **80% de verdadeiro positivo** para quedas de uns 25 pontos percentuais; uma queda menor passa só às vezes (a taxa de verdadeiro positivo é menor). Os números de 40 e 60 supõem a mesma taxa nos passos somados, o que é uma hipótese a mais.
+
+### As tabelas com taxas inventadas (ilustração)
+
+As duas tabelas abaixo usam taxas **escolhidas por mim para ilustrar** (80% e 50% sem memória; quedas para 60%, 40%, 20% e 5%). Elas **não são evidência** de que o corte "detecta bem": mostram só o que o corte produz **nesses mundos**. Como ler: as duas primeiras linhas (a memória não faz nada) mostram o sinal à toa; as demais, quanto de um efeito inventado se mantém.
 
 **Com 10 respostas de cada lado** (a ideia inicial):
 
@@ -261,13 +376,13 @@ Como ler: as duas primeiras linhas (a memória não faz nada) mostram o **sinal 
 | reduz de 80% para 20% | 100% | 100% | 100% |
 | reduz de 80% para 5% | 100% | 100% | 100% |
 
-**O que as tabelas mostram:**
+**O que as tabelas mostram (e o que não):**
 
-- Quanto mais exigente o corte (`D ≥ 5`), menos memórias inúteis passam e mais pares bons se perdem.
-- Com 20 respostas, o mesmo corte pega bem mais efeitos reais que com 10 (de 80% para 60%, `D ≥ 3`: 70% contra 40%), mas também aprova mais memórias inúteis (16% a 21% contra 8% a 13%).
-- `D ≥ 4` com 20 respostas tem o mesmo risco de sinal à toa da regra de 10 com `D ≥ 3` (8% e 13%) e pega mais efeitos reais (57% contra 40% no efeito pequeno).
+- Quanto mais exigente o corte (`D ≥ 5`), menos memórias inúteis passam e mais pares bons se perdem. Isso vale em qualquer taxa.
+- Com 20 respostas, o mesmo corte pega mais efeitos reais que com 10, mas aprova mais memórias inúteis. O número exato depende das taxas inventadas.
+- `D ≥ 4` com 20 respostas tem um pior caso de sinal à toa (13,4%) praticamente igual ao da regra de 10 com `D ≥ 3` (13,2%), e enxerga quedas menores (27 a 30 pontos contra 41 a 42).
 
-**Por que `D ≥ 3` em 20.** "Sem sinal" **adia** o par: errar para esse lado perde uma memória boa. Errar para o outro lado só gasta o piloto, que vem de qualquer forma e pega a memória que não faz nada. Por isso se aceitou um corte frouxo, com o custo de aprovar à toa 16% a 21% das memórias inúteis. O custo do outro lado é que um efeito pequeno (de 80% para 60%) ainda passa só 70% das vezes: o replay serve para pegar o que funciona bem, não o que funciona pouco.
+**Por que `D ≥ 3` em 20.** O 3 é uma **escolha de quanto risco aceitar**, e não sai de um dado. "Sem sinal" **adia** o par: errar para esse lado perde uma memória boa. Errar para o outro lado só gasta o piloto, que vem de qualquer forma e pega a memória que não faz nada. Por isso se aceitou um corte frouxo: **até uns 21% de sinal à toa** (o pior caso), em troca de enxergar quedas de uns 25 pontos. O custo do outro lado é que uma queda menor (por exemplo, de 80% para 70%) passa só às vezes: o replay serve para pegar o que funciona bem, e não o que funciona pouco. Quem preferir menos sinal à toa pode subir para `D ≥ 4` (pior caso 13%), ao custo de só enxergar quedas de uns 30 pontos.
 
 **O corte depende do número de repetições.** A mesma diferença (1 resposta a cada 20) é sorte em 20 respostas e é confiável em 1000 (50 a menos em 1000). O corte marca o que, com tão poucas respostas, se distingue de sorte, e não o que é importante. São duas perguntas diferentes: *a diferença é real?* (estatística, depende do número de respostas) e *é grande o bastante para a memória se pagar?* (`e_min`, [passo 1](passo-1-ficha.md#eficácia-mínima-e_min-o-teste-de-viabilidade), e a eficácia medida, passo 9).
 
@@ -310,7 +425,7 @@ Na C se pode reenviar passo a passo e **parar** assim que 3 passos tiverem sinal
 
 **O que se vê.**
 
-- **A** aprova uma memória inútil em 16% a 21% das vezes e mede um contexto só. Serve se a sonda só tiver 1 ou 2 passos com erro.
+- **A** aprova uma memória inútil em até uns 21% das vezes (o pior caso) e mede um contexto só. Serve se a sonda só tiver 1 ou 2 passos com erro.
 - **B** tem o menor sinal à toa (1% a 6%) e funciona com qualquer número de passos, porque o corte é em proporção. Com 3 passos perde pouco no efeito pequeno (76% contra 81% com 5).
 - **C** pega um pouco mais de efeito pequeno (79% e 84%), mas aprova mais memória inútil (3% a 12%) e **quebra com poucos passos**: com 2 passos, "pelo menos metade" vira "pelo menos 1" e o sinal à toa sobe para uns 30%. A C tem a vantagem de mostrar a **consistência** entre os passos e de poder parar cedo.
 

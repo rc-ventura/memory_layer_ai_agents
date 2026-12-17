@@ -155,7 +155,11 @@ Ele vem **depois** da execução inteira da sonda, em cima do trace que ela prod
 
 O **20** por leva (decidido em 16/12/2026) é escolha, não conta de poder: uma repetição só não prova nada (o modelo varia), 20 contra 20 custam 40 chamadas por passo e enxergam mais efeitos que 10 contra 10 ([metodologia](metodologia.md#mecânica-do-replay-de-passo)).
 
-**O que o replay entrega:** um **sinal direcional**, não um veredito. Ele só mede aquele passo, naquele contexto congelado; ficam de fora as ferramentas respondendo, a cascata depois do erro, os tokens e o tempo. **Sem sinal, o par é adiado; com sinal, segue** para a execução inteira. O replay **nunca** diz que a memória mitiga.
+**O que o replay entrega:** um **sinal direcional**, não um veredito. Ele só mede aquele passo, naquele contexto congelado; ficam de fora as ferramentas respondendo, a cascata depois do erro, os tokens e o tempo. O replay **nunca** diz que a memória mitiga.
+
+**O que é o sinal.** Conta-se em quantas das respostas o erro apareceu, **sem** e **com** memória. Há **sinal** quando, com a memória, o erro **cai em 3 a cada 20 respostas ou mais** (*exemplo:* 16 erros em 20 sem memória e 13 ou menos com ela). Menos que isso é **sem sinal**. A regra completa, com a tabela, está [mais abaixo](#quando-há-sinal-uma-regra-de-referência); o corte é de referência, e quem decide é o pesquisador.
+
+**O que muda para o par:** **com sinal, segue** para a execução inteira; **sem sinal, é adiado**.
 
 **Onde o texto da memória entra no pacote** é o formato da injeção, **definido no [passo 0](passo-0-ambiente.md)**. O replay **com memória só roda depois de esse formato estar fechado** (decidido em 16/12/2026), para o sinal valer para o formato do experimento. A execução inteira da sonda e o replay **sem** memória não esperam por isso. A sonda **não confere o injetor**: ela roda sem memória; essa conferência fica para o piloto.
 
@@ -182,7 +186,7 @@ Do replay saem duas contagens: erros **sem** memória e erros **com** memória. 
 | 16 | 15 | 1 | quase igual: sem sinal |
 | 16 | 16 | 0 | igual: sem sinal |
 
-**Referência (16/12/2026):** há **sinal** se, somando os passos reenviados, o erro cair **3 a cada 20 respostas ou mais** com a memória (um passo: 3 em 20; dois: 6 em 40; três: 9 em 60); abaixo disso, **sem sinal**, e o par é adiado. O corte é **frouxo de propósito**: pega a maior parte dos efeitos reais, e a memória que não faz nada, mas passou por sorte (16% a 21% das vezes com um passo; 3% a 6% com 3 passos), é pega no piloto.
+**Referência (16/12/2026):** há **sinal** se, somando os passos reenviados, o erro cair **3 a cada 20 respostas ou mais** com a memória (um passo: 3 em 20; dois: 6 em 40; três: 9 em 60); abaixo disso, **sem sinal**, e o par é adiado. O 3 é uma **escolha de quanto risco aceitar**, e não sai de um dado. O corte é **frouxo de propósito**: aceita **até uns 21% de sinal à toa** (falso positivo) com um passo (o pior caso, para qualquer taxa de erro; uns 6% com três passos somados), porque sinal à toa só custa o piloto, que pega a memória que não faz nada. Em troca, o replay tem **80% de verdadeiro positivo** (a memória funciona e o replay dá sinal) para quedas de uns **25 pontos percentuais** com um passo (de 50% para 25%, por exemplo), e uns 22 com três; uma queda menor passa só às vezes. As contas e as tabelas estão na [metodologia](metodologia.md#a-regra-de-referência-do-sem-sinal). Ele serve para pegar o que funciona bem, não o que funciona pouco. Quem quiser menos sinal à toa pode subir para 4 em 20 (pior caso de uns 13%), ao custo de só enxergar quedas de uns 30 pontos.
 
 Qualquer queda com a memória já é um **indício a favor**: vale anotar e, se for o caso, prosseguir com cautela. Mas a regra de referência continua sendo a de **3 a cada 20**, porque uma queda menor ainda pode ser sorte.
 
