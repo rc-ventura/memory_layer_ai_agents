@@ -65,6 +65,36 @@ Texto explicativo; o uso está no [passo 4](passo-4-sonda.md#quantas-execuções
 
 **De onde vem o `n`.** Do **`p_mín`**, a menor taxa que o experimento final ainda consegue medir: `n = 3 ÷ p_mín`. Escolheu-se **10% (provisório, 16/12/2026)**, o que dá 30 execuções. A sonda custa pouco para qualquer valor; o que muda é o experimento final. Ordem de grandeza por braço, para uma memória que corta o erro pela metade (poder de 80%, 5% de erro tipo I, comparação de duas taxas independentes, sem pareamento, repetições nem `ρ`): `p_mín` de 30% → ~120; 20% → ~200; 10% → ~430; 5% → ~900. O `p_mín` é revisto quando o [tamanho do piloto](passo-5-piloto.md#tamanho-do-piloto-a-definir) for definido.
 
+#### Por que "qualquer erro, segue"
+
+Texto explicativo; o uso está no [passo 4](passo-4-sonda.md#a-regra-qualquer-erro-segue). Decidido em 16/12/2026.
+
+A sonda roda 30 execuções e, a partir do número de erros, decide se o par segue. Duas regras foram comparadas:
+
+- **Adotada:** segue com **1 erro ou mais**.
+- **Alternativa:** segue com **3 erros ou mais** (3 em 30 é 10%, o `p_mín`).
+
+**O que cada uma faz.** Para cada taxa real do erro, em quantos pares de 100 a sonda de 30 deixa seguir (conta exata, distribuição binomial; para 3 erros ou mais, `1 − P(0, 1 ou 2 erros)`):
+
+| Taxa real do erro | Segue com 1 erro ou mais (adotada) | Segue com 3 erros ou mais (alternativa) |
+|---:|---:|---:|
+| 3% | 60 de 100 | 6 de 100 |
+| 5% | 79 de 100 | 19 de 100 |
+| 10% | 96 de 100 | 59 de 100 |
+| 15% | 99 de 100 | 85 de 100 |
+| 30% | 100 de 100 | 100 de 100 |
+
+**O custo de cada erro da sonda.** A sonda pode errar para os dois lados:
+
+| Erro da sonda | O que acontece | Quem corrige |
+|---|---|---|
+| **Barrar um par bom** (taxa de 10% ou mais) | o par é perdido e fica "não testável hoje" | ninguém: a sonda é a última palavra sobre ele |
+| **Deixar passar um par fraco** (taxa abaixo de 10%) | gasta-se o piloto naquele par | o próprio piloto, que mede a taxa direito |
+
+**Leitura.** Na linha de 10% (um par que deveria seguir), a regra de 3 erros barra **41 de 100** por azar, contra **4 de 100** da regra adotada; na de 15%, barra 15 de 100. Em troca, a regra adotada deixa passar pares fracos: **79 de 100** dos de 5% seguem. Como o erro de barrar um par bom é irrecuperável e o outro só custa o piloto, escolheu-se a regra frouxa.
+
+*Reprodução:* `sum(comb(30,k)*p**k*(1-p)**(30-k) for k in range(1,31))` e o mesmo de `k=3` a `30`, para cada `p`.
+
 #### Entradas repetidas na sonda
 
 Texto explicativo; o uso está no [passo 4](passo-4-sonda.md#quando-o-gatilho-tem-poucas-entradas-distintas). Decidido em 16/12/2026.

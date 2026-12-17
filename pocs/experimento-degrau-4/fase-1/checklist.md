@@ -124,7 +124,7 @@
 | ☐ | O que fazer | Entender | Mais detalhe |
 |---|---|---|---|
 | ☐ | ⚠️ Fechar orçamento, limite de piora e levas | [em aberto](roadmap.md#14-em-aberto-não-muda-o-desenho) | [roadmap](roadmap.md) |
-| ☐ | Ler Berger e Hsu (1996) | [em aberto](roadmap.md#em-aberto-no-texto-original) | [testes múltiplos](metodologia.md#L109) |
+| ☐ | Ler Berger e Hsu (1996) | [em aberto](roadmap.md#em-aberto-no-texto-original) | [testes múltiplos](metodologia.md#L139) |
 | ☐ | Congelar tudo por hash | [o que entra](passo-6-pre-registro.md#L5) | [plano §6.3](../02-fase-1-mitiga-erro.md#L614) |
 
 **Pronto quando:** o documento está aprovado, com hash, antes de qualquer dado do experimento final.
@@ -146,8 +146,8 @@
 | ☐ | O que fazer | Entender | Mais detalhe |
 |---|---|---|---|
 | ☐ | Medir a eficácia | [eficácia](passo-8-medir.md#L5) | [análise](../02-fase-1-mitiga-erro.md#L847) |
-| ☐ | Comparar com os dois controles | [significância](passo-8-medir.md#L10) | [testes múltiplos](metodologia.md#L109) |
-| ☐ | ⚠️ Medir o custo líquido | [custo líquido](passo-8-medir.md#L15) | [medido e previsto](metodologia.md#L116) |
+| ☐ | Comparar com os dois controles | [significância](passo-8-medir.md#L10) | [testes múltiplos](metodologia.md#L139) |
+| ☐ | ⚠️ Medir o custo líquido | [custo líquido](passo-8-medir.md#L15) | [medido e previsto](metodologia.md#L146) |
 | ☐ | Conferir as guardas | [guardas](passo-8-medir.md#L20) | |
 
 **Pronto quando:** há uma tabela por par, com intervalos.

@@ -50,12 +50,23 @@ Esperam-se uns 3 erros. Às vezes vêm 1, às vezes 5, variando para os dois lad
 
 ### O teto: o que zero erros ainda diz
 
-Rodou-se 30 vezes e **não apareceu nenhum erro**. O que se pode afirmar?
+Rodou-se 30 vezes e **nenhuma execução teve o erro**. Ele sumiu, ou só não apareceu por azar?
 
-- Se o erro voltasse 10% das vezes, a chance de 30 execuções saírem todas limpas seria de uns 4%. É raro.
-- Então é muito provável que o erro volte **menos** que 10% das vezes.
+**1. E se o erro ainda voltasse 10% das vezes?** Cada execução teria 90% de chance de sair limpa. Para as 30 saírem **todas limpas**, esses 90% teriam de acontecer 30 vezes seguidas: 0,9 × 0,9 × ... (30 vezes), que dá **uns 4%**. É raro: 1 chance em 25.
 
-O **teto** é essa frase: "volta menos que 1 vez em 10". Ele **não diz** quanto o erro volta de verdade, só que é abaixo desse valor: pode ser 3%, ou pode ter sumido. Quanto mais execuções limpas, mais baixo o teto:
+**2. O que concluir.** Viu-se algo que só aconteceria 4% das vezes **se** o erro voltasse 10%. Há duas explicações: o erro volta 10% e houve muito azar (4% de chance), ou o erro volta **menos** que 10% e ver 30 limpas é normal. A segunda é bem mais provável. Por isso se diz: "é muito provável que o erro volte **menos** que 10% das vezes".
+
+**3. O teto** é essa frase: o valor acima do qual a explicação do azar fica implausível. Ele **não é a taxa do erro**, só um limite de cima:
+
+| Taxa real do erro | Combina com 30 execuções limpas? |
+|---:|---|
+| 10% | só com muito azar (uns 4%) |
+| 3% | sim, é o esperado |
+| 0% (o erro sumiu) | sim |
+
+A sonda não distingue entre os dois últimos. Diz só que a taxa está **abaixo de 10%**.
+
+**4. Quanto mais execuções limpas, mais baixo o teto**, porque o azar fica mais difícil. Em cada linha, a chance de a sonda sair toda limpa, se a taxa fosse exatamente o teto, é de uns 3% a 5%:
 
 | Execuções sem nenhum erro | Teto da taxa |
 |---:|---:|
@@ -63,13 +74,17 @@ O **teto** é essa frase: "volta menos que 1 vez em 10". Ele **não diz** quanto
 | 30 | menor que 10% |
 | 60 | menor que 5% |
 
+Com 10 execuções, "menor que 30%" informa pouco. Com 60, já é "menor que 5%".
+
 A conta está na [metodologia](metodologia.md#tamanho-de-amostra-da-sonda-confiança-de-desenho): é `n ≈ 3 ÷ p`, e o teto é a mesma conta ao contrário (`p < 3 ÷ n`). O 95% é uma **meta de planejamento**, escolhida antes de rodar, e não a margem de incerteza de uma medida.
 
 ### De onde vem o 30: a menor frequência que vale medir
 
-Primeiro se escolhe a **menor taxa de reprodução que o experimento ainda consegue medir** (`p_mín`). Abaixo dela, o erro aparece tão pouco que não há com o que comparar "com" e "sem" memória. O número de execuções é então `n = 3 ÷ p_mín`, e com ele o teto de uma sonda limpa cai exatamente no `p_mín`: o erro, se existe, volta menos do que se consegue medir, e o par fecha como **"não testável hoje"**.
+O 30 sai de quatro passos.
 
-A sonda é barata para qualquer valor. O que muda é o experimento final: quanto menor o `p_mín`, mais execuções ele precisa. *Ordem de grandeza (fórmula padrão para comparar duas taxas, para uma memória que corta o erro pela metade; ignora pareamento, repetições e `ρ`, que o [passo 5](passo-5-piloto.md#tamanho-do-piloto-a-definir) ainda define):*
+**1. Existe uma taxa abaixo da qual não vale montar o experimento.** No experimento final se compara **com** e **sem** memória. Se o erro volta pouquíssimo, os dois lados quase não têm erro para contar, e o acaso engole a diferença. *Exemplo inventado:* o erro volta 1% das vezes; em 100 execuções saem 1 erro sem memória e 0 com memória, e não há como saber se foi a memória ou sorte. Essa taxa mínima é o **`p_mín`**: a menor taxa de reprodução que o experimento ainda consegue medir.
+
+**2. O `p_mín` é uma escolha, e ela tem custo.** Quanto menor o `p_mín` aceito, mais execuções o experimento final pede. *Ordem de grandeza (fórmula padrão para comparar duas taxas, para uma memória que corta o erro pela metade; ignora pareamento, repetições e `ρ`, que o [passo 5](passo-5-piloto.md#tamanho-do-piloto-a-definir) ainda define):*
 
 | `p_mín` | Sonda (execuções) | Experimento final, por braço (aprox.) |
 |---:|---:|---:|
@@ -78,18 +93,31 @@ A sonda é barata para qualquer valor. O que muda é o experimento final: quanto
 | 10% | 30 | ~430 |
 | 5% | 60 | ~900 |
 
+**3. Do `p_mín` ao número de execuções da sonda.** Quer-se que a sonda responda: "o erro volta **menos** que o `p_mín`, ou não?". Pela conta do teto (acima), uma sonda com `n` execuções limpas diz que o erro está abaixo de `3 ÷ n`. Para esse limite coincidir com o `p_mín`: `3 ÷ n = p_mín`, logo **`n = 3 ÷ p_mín`**. Com `p_mín` = 10%, `n` = 30. A sonda é barata para qualquer valor; o que muda é o experimento final.
+
+**4. O que acontece no fim.** Se a sonda de 30 vem **limpa**, o erro, se existe, volta menos que o `p_mín`, ou seja, menos do que o experimento consegue medir. O par fecha como **"não testável hoje"**. Se aparece algum erro, ele existe e o par segue (regra abaixo).
+
 **Decidido em 16/12/2026:** `p_mín` = **10%** como valor **provisório**, ou seja, **30 execuções** por par. Ele é revisto quando o tamanho do piloto for definido no [passo 5](passo-5-piloto.md#tamanho-do-piloto-a-definir), porque o que se aceita rodar no experimento final é o que o sustenta.
 
 ### A regra: qualquer erro, segue
+
+**Em uma frase:** se a sonda de 30 vê **um erro ou mais**, o par segue; se vê **nenhum**, é "não testável hoje".
 
 | Resultado nas 30 | Desfecho |
 |---|---|
 | **nenhum erro** | **não testável hoje**: a taxa está abaixo do `p_mín` |
 | **um ou mais erros** | **segue**: o erro existe e um `p_mín` ou mais ainda é possível |
 
-Com poucos erros (1 ou 2), a estimativa é larga: o par segue anotado como **"taxa incerta, confirmar no piloto"**. A decisão de a taxa ser suficiente fica com o piloto, que roda mais e mede melhor.
+**Por que a regra é frouxa.** A sonda pode errar de dois jeitos, e eles não custam o mesmo:
 
-*Por que não exigir 3 erros (a estimativa chegar a 10%):* com 30 execuções, essa regra descartaria por azar 4 de cada 10 pares com taxa de exatamente 10%, e 15 de cada 100 com taxa de 15%. Já a regra adotada deixa passar pares fracos (79% dos de 5% seguem), e é o piloto que os mede.
+- **Barrar um par bom:** o par é perdido e ninguém o reexamina.
+- **Deixar passar um par fraco:** gasta-se o piloto, que vem de qualquer forma e é quem mede a taxa direito.
+
+Como o primeiro erro é o pior, a regra aceita que alguns pares fracos passem para não perder pares bons.
+
+**Com 1 ou 2 erros,** a taxa estimada (3% ou 7%) é imprecisa. O par segue anotado como **"taxa incerta, confirmar no piloto"**, para ninguém tratar o número como medida firme. Se a taxa basta, quem decide é o piloto.
+
+**A alternativa descartada** era exigir 3 erros em 30 (que seria 10%, o `p_mín`). Ela barraria por azar muitos pares bons: 4 de cada 10 dos pares com taxa de exatamente 10%. A tabela, com a conta dos dois tipos de erro, está na [metodologia](metodologia.md#por-que-qualquer-erro-segue).
 
 **Decidido em 16/12/2026.**
 
