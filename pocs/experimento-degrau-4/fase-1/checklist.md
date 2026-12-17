@@ -64,6 +64,7 @@
 |---|---|---|---|
 | ☐ | Entender por que há dois conjuntos | [os dois conjuntos](passo-2-entradas.md#os-dois-conjuntos), [com e sem memória](passo-2-entradas.md#em-quais-entradas-se-compara-com-e-sem-memória) | [gatilho e sorteado](visao-geral.md#L38) |
 | ☐ | ⚠️ Montar o gatilho e o sorteado, em ordem sorteada e congelada (as primeiras vão para o piloto) | [como montar na prática](passo-2-entradas.md#como-montar-na-prática-) | [roadmap](roadmap.md#passo-2--entradas) |
+| ☐ | Conferir o estoque: o gatilho tem entradas distintas para o piloto e o final? (a sonda não entra na conta) | [quantas entradas](passo-2-entradas.md#quantas-entradas) | [passo 4](passo-4-sonda.md#o-que-a-sonda-faz) |
 | ☐ | Cuidar da higiene (sem quase iguais, mesmas entradas em todos os braços) | [regras de higiene](passo-2-entradas.md#regras-de-higiene) | [o cuidado com o gatilho](passo-2-entradas.md#o-cuidado-com-o-gatilho-o-erro-que-veio-por-azar) |
 | ☐ | Saber qual conjunto cada estágio usa | [por estágio](passo-2-entradas.md#qual-conjunto-em-cada-estágio) | |
 
@@ -89,7 +90,7 @@
 |---|---|---|---|
 | ☐ | Fixar o número de execuções antes de rodar (`p_mín` provisório de 10%: 30) | [quantas execuções](passo-4-sonda.md#quantas-execuções), [por que fixo](passo-4-sonda.md#por-que-número-fixo-não-distorce-a-estimativa), [o teto](passo-4-sonda.md#o-teto-o-que-zero-erros-ainda-diz), [de onde vem o 30](passo-4-sonda.md#de-onde-vem-o-30-a-menor-frequência-que-vale-medir) | [fórmula](metodologia.md#tamanho-de-amostra-da-sonda-confiança-de-desenho) |
 | ☐ | Se o gatilho tem menos de 30 entradas distintas: procurar mais; senão repetir por igual e anotar quantas eram | [poucas entradas](passo-4-sonda.md#quando-o-gatilho-tem-poucas-entradas-distintas) | [entradas repetidas](metodologia.md#entradas-repetidas-na-sonda) |
-| ☐ | Rodar no gatilho, sem memória | [a sonda](passo-4-sonda.md#o-que-a-sonda-faz) | |
+| ☐ | Rodar no gatilho, sem memória, nas primeiras entradas da reserva congelada (as execuções não entram no piloto) | [a sonda](passo-4-sonda.md#o-que-a-sonda-faz) | [passo 2](passo-2-entradas.md#qual-conjunto-em-cada-estágio) |
 | ☐ | Registrar o resultado da sonda: erro visto, segue; zero erros, não testável hoje (com ressalva se poucas entradas). Antes de fechar um zero, conferir que a sonda não falhou | [a regra](passo-4-sonda.md#a-regra-qualquer-erro-segue), [o que sai](passo-4-sonda.md#o-que-sai) | [entradas repetidas](metodologia.md#entradas-repetidas-na-sonda) |
 | ☐ | ⚠️ Escrever o script do replay e o detector do erro no código, com testes | [o replay](passo-4-sonda.md#o-replay-de-passo) | [mecânica do replay](metodologia.md#mecânica-do-replay-de-passo) |
 | ☐ | ⚠️ Ter o formato da injeção fechado antes do replay com memória | [injeção](passo-4-sonda.md#o-replay-de-passo) | [passo 0](passo-0-ambiente.md) |
@@ -104,16 +105,18 @@
 
 | ☐ | O que fazer | Entender | Mais detalhe |
 |---|---|---|---|
-| ☐ | ⚠️ **Definir o tamanho do piloto** | [tamanho do piloto](passo-5-piloto.md#tamanho-do-piloto-a-definir) | [roadmap](roadmap.md#passo-5--piloto) |
-| ☐ | Medir a taxa do erro na produção (π) | [π](passo-5-piloto.md#L9) | [piloto](../02-fase-1-mitiga-erro.md#L576) |
-| ☐ | Medir a reprodução no gatilho (p) | [p](passo-5-piloto.md#L21) | |
-| ☐ | ⚠️ **Precisamos fechar:** como estimar o braço com memória para a análise de poder (Miller) | [adendo](passo-5-piloto.md#adendo--05122026) | [roadmap](roadmap.md#adendo--05122026-lacuna-na-análise-de-poder) |
-| ☐ | Medir ρ e decidir K e N | [ρ, K e N](passo-5-piloto.md#L27) | [fórmula](metodologia.md#L101) |
-| ☐ | Medir o custo da execução e do passo que erra | [custo](passo-5-piloto.md#L54) | [script](../../../analysis/2026-10-trace-law-flow-third/pipeline/execucao/volumetria_custo_passo.py) |
-| ☐ | ⚠️ Conferir o classificador contra leitores | [validação](passo-5-piloto.md#L58) | [confiabilidade](../02-fase-1-mitiga-erro.md#L89) |
-| ☐ | Escrever o texto neutro (placebo) | [placebos](passo-5-piloto.md#L63) | |
+| ☐ | ⚠️ Decidir quantas entradas e repetições o piloto roda, e rever o `p_mín` da sonda | [tamanho do piloto](passo-5-piloto.md#tamanho-do-piloto-a-definir) | [roadmap](roadmap.md#passo-5--piloto) |
+| ☐ | Medir com que frequência o erro acontece hoje (entradas sorteadas, sem memória) | [o passo 5](passo-5-piloto.md) | [relatório da volumetria](../04-relatorio-volumetria.md) |
+| ☐ | Medir quanto o erro volta nas entradas do gatilho (sem usar as execuções da sonda) | [o passo 5](passo-5-piloto.md) | [sonda](passo-4-sonda.md) |
+| ☐ | Medir o quanto o resultado depende da entrada e escolher entradas × repetições | [o passo 5](passo-5-piloto.md) | [fórmula](metodologia.md#3-ρ-entre-e-dentro-de-inputs) |
+| ☐ | Medir o custo da execução e do passo em que o erro acontece | [o passo 5](passo-5-piloto.md) | [script](../../../analysis/2026-10-trace-law-flow-third/pipeline/execucao/volumetria_custo_passo.py) |
+| ☐ | ⚠️ Conferir o classificador contra dois leitores | [o passo 5](passo-5-piloto.md) | [classificador](passo-3-classificador.md) |
+| ☐ | ⚠️ Conferir que o injetor entrega a memória no formato do passo 0 | [conferir o injetor](passo-5-piloto.md#conferir-o-injetor-) | [passo 0](passo-0-ambiente.md) |
+| ☐ | Escrever o texto neutro (placebo) de cada memória | [o passo 5](passo-5-piloto.md) | |
 
-**Pronto quando:** há números de hoje para cada par.
+**Pronto quando:** para cada par há a frequência do erro hoje, a reprodução no gatilho, as entradas e repetições escolhidas, o custo, o classificador conferido e o placebo escrito.
+
+⚠️ Em aberto, sem ser tarefa: a análise de poder (Miller) pede também o braço com memória, que o piloto não mede ([roadmap](roadmap.md#adendo--05122026-lacuna-na-análise-de-poder)).
 
 ## Passo 6 — Pré-registro: travar as regras
 *O que não pode mais mudar?*

@@ -20,7 +20,7 @@
 
 | # | Premissa | Consequência no desenho |
 |---|---|---|
-| P1 | **O agente de hoje ≠ o agente do histórico** (modelo/prompt podem ter trocado; *exemplo:* um erro já caiu 49%→13% em um mês) | números históricos só escolhem *onde olhar*; a régua usa números **de hoje** (sonda + piloto) |
+| P1 | **O agente de hoje ≠ o agente do histórico** (modelo/prompt podem ter trocado; *exemplo:* um erro já caiu 49%→13% em um mês) | números históricos só escolhem *onde olhar*; a régua usa números **de hoje**, medidos no piloto (a sonda só dá a ordem de grandeza do `p`) |
 | P2 | **O agente é estocástico** — o mesmo input erra hoje e acerta amanhã | unidade de inferência = **input**; repetições `K` do mesmo input; pareamento por input |
 | P3 | **O erro tem mecanismo** — dispara quando certas condições se encontram | o erro **concentra** em inputs, não é loteria uniforme → existe o gatilho (inputs que já erraram) |
 | P4 | **Quem define o erro também o mede** (mesma regra) | a medida pode errar ou ser deslocada → guardas: migração na unidade, leitores cegos, regra congelada |
@@ -31,7 +31,7 @@ E o porquê de cada uma:
 
 *Antes de tudo, uma palavra:* **input** = a tarefa que o usuário dá ao agente (o documento a analisar, a petição a responder, o caso a rotear). Cada vez que o agente roda um input, gera uma **execução** — o trace completo daquela rodada.
 
-**P1 — o agente de hoje não é o do histórico.** Modelo e prompt mudam sob nossos pés (*exemplo, unidade sandbox:* num agente, um erro caiu de 49% para 13% em um único mês). Consequência: os dois números históricos que a volumetria mediu — `π` (a taxa de erro: em quantas execuções ele aparece) e `s` (o custo em tokens do passo que errou) — servem só para *escolher onde olhar* (triagem). Todos os números que entram na régua do veredito — `π`, `p`, `ρ` e o próprio `s` — são re-medidos no agente de hoje (sonda + piloto).
+**P1 — o agente de hoje não é o do histórico.** Modelo e prompt mudam sob nossos pés (*exemplo, unidade sandbox:* num agente, um erro caiu de 49% para 13% em um único mês). Consequência: os dois números históricos que a volumetria mediu — `π` (a taxa de erro: em quantas execuções ele aparece) e `s` (o custo em tokens do passo que errou) — servem só para *escolher onde olhar* (triagem). Todos os números que entram na régua do veredito — `π`, `p`, `ρ` e o próprio `s` — são re-medidos no agente de hoje, no piloto (a sonda só confirma que o erro existe e dá a ordem de grandeza do `p`).
 
 **P2 — o agente é estocástico.** O mesmo input, rodado hoje e amanhã, dá resultados diferentes — o erro não é determinístico. Consequência: o experimento não roda nem "um input só muitas vezes" nem "inputs diferentes uma vez só" — roda **`N` inputs distintos, cada um `K` vezes** (cada repetição = uma execução nova, com seu próprio trace). E a comparação entre braços é feita **dentro de cada input** (pareada) — assim a "dificuldade" do input sai da conta e só sobra o efeito da memória. `N` e `K` são decididos no piloto (§9, passo 3).
 

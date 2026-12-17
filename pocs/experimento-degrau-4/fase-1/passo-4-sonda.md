@@ -18,6 +18,10 @@ Pega entradas que **já fizeram o agente errar** ([gatilho](passo-2-entradas.md#
 
 É **um braço só** (gatilho, sem memória), e as execuções valem **por par**: com 4 pares, são 4 sondas. Não há braço com memória na sonda.
 
+**A sonda não é piloto** (decidido em 17/12/2026): ela só responde se o erro existe e com que ordem de grandeza volta. As execuções dela **não entram na medida do piloto**, e as entradas dela **podem voltar no experimento final**. O piloto mede por conta própria ([passo 5](passo-5-piloto.md)).
+
+**Quais entradas:** as **primeiras do gatilho na reserva congelada**, na ordem dela ([passo 2](passo-2-entradas.md#qual-conjunto-em-cada-estágio)), nunca à escolha de quem roda. Isso vale também para a leva de até 30 execuções com poucas entradas distintas.
+
 Duas perguntas: **quantas vezes rodar** e **o que concluir**.
 
 ## Quantas execuções

@@ -64,7 +64,7 @@ Se o erro quase não volta (`p` baixa), o gatilho não ajuda e o par pode não s
 
 ## Regras de higiene
 
-1. As entradas do **piloto ficam fora do experimento final**: serviram para calibrar.
+1. As entradas do **piloto ficam fora do experimento final**: serviram para calibrar. **A sonda não conta como piloto:** ela só diz se o erro existe, e as entradas dela podem voltar no final ([passo 4](passo-4-sonda.md#o-que-a-sonda-faz), decidido em 17/12/2026).
 2. **Sem entradas quase iguais**, para uma não repetir a informação da outra.
 3. As **mesmas entradas rodam em todos os braços** (comparação pareada).
 4. As listas são **congeladas por hash** antes do experimento final.
@@ -80,6 +80,8 @@ Se o erro quase não volta (`p` baixa), o gatilho não ajuda e o par pode não s
 | experimento final | erro frequente: o sorteado; erro raro: gatilho e sorteado |
 
 Como a sonda usa o gatilho, ele é montado **mesmo quando o erro é frequente**.
+
+**A sonda também pega as entradas da reserva congelada** (decidido em 17/12/2026): as **primeiras** do gatilho, na ordem congelada, e nunca à escolha de quem roda. O piloto começa pelas mesmas primeiras, com execuções novas, e o final começa **depois da última entrada do piloto**. As entradas da sonda além das do piloto ficam, por isso, no estoque do final.
 
 ⚠️ O plano prevê, nos dois casos, um **conjunto controle** (sorteado) para custo, dano e taxa de hoje. No erro frequente falta decidir se ele é o próprio sorteado ou um conjunto à parte ([roadmap](roadmap.md#passo-2--entradas)).
 
@@ -108,10 +110,10 @@ Ainda em aberto ([roadmap](roadmap.md#passo-2--entradas)):
 
 | Estágio | Quantas | Situação |
 |---|---|---|
-| sonda | número fixo, `n = 3 ÷ p_mín` ([passo 4](passo-4-sonda.md#quantas-execuções)) | ⚠️ falta definir o `p_mín` |
+| sonda | 30 execuções, número fixo `n = 3 ÷ p_mín`, com `p_mín` de 10% provisório ([passo 4](passo-4-sonda.md#quantas-execuções)) | definido |
 | piloto | ainda sem número | ⚠️ a definir no passo 5 |
 | experimento final | `N` entradas × `K` repetições | só depois do piloto |
 
-Se a reserva não tiver entradas suficientes para o `N`, o par fica só monitorado.
+**Antes de rodar, conta-se o estoque:** as entradas distintas do gatilho têm de cobrir o piloto e o final (a sonda não entra na conta). Se não cobrirem, procuram-se mais entradas (por exemplo, um período maior do histórico); se não houver, o par fica só monitorado.
 
 ⚠️ **Erro raro:** poucas execuções sorteadas não medem o `π` (com o erro em 2%, 60 execuções mostram cerca de 1). Falta decidir de onde vem o `π` de hoje; uma saída é contar no trace de produção recente, se existir ([roadmap](roadmap.md#passo-5--piloto)).
