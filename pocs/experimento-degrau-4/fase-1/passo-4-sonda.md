@@ -105,8 +105,8 @@ O 30 sai de quatro passos.
 
 | Resultado nas 30 | Desfecho |
 |---|---|
-| **nenhum erro** | **não testável hoje**: a taxa está abaixo do `p_mín` |
-| **um ou mais erros** | **segue**: o erro existe e um `p_mín` ou mais ainda é possível |
+| **nenhum erro** | **não testável hoje**: a taxa está abaixo do `p_mín` (com menos de 15 entradas distintas, [com ressalva](#quando-o-gatilho-tem-poucas-entradas-distintas)) |
+| **um ou mais erros** | **segue**: o erro existe, e uma taxa de `p_mín` ou mais **ainda não está excluída** |
 
 **Por que a regra é frouxa.** A sonda pode errar de dois jeitos, e eles não custam o mesmo:
 
@@ -115,7 +115,7 @@ O 30 sai de quatro passos.
 
 Como o primeiro erro é o pior, a regra aceita que alguns pares fracos passem para não perder pares bons.
 
-**Com 1 ou 2 erros,** a taxa estimada (3% ou 7%) é imprecisa. O par segue anotado como **"taxa incerta, confirmar no piloto"**, para ninguém tratar o número como medida firme. Se a taxa basta, quem decide é o piloto.
+**Com 1 ou 2 erros,** a taxa estimada (3% ou 7%) é imprecisa, e pode estar **abaixo** do `p_mín`: o par segue porque, com tão poucas execuções, uma taxa de 10% ou mais ainda cabe (1 erro em 30 é compatível com taxas de uns 1% a 17%). O par segue anotado como **"taxa incerta, confirmar no piloto"**, para ninguém tratar o número como medida firme. Se a taxa basta, quem decide é o piloto.
 
 **A alternativa descartada** era exigir 3 erros em 30 (que seria 10%, o `p_mín`). Ela barraria por azar muitos pares bons: 4 de cada 10 dos pares com taxa de exatamente 10%. A tabela, com a conta dos dois tipos de erro, está na [metodologia](metodologia.md#por-que-qualquer-erro-segue).
 
