@@ -2,7 +2,7 @@
 
 # Fase 1 — a memória, de fato, mitiga o erro? (agentes reais)
 
-> **Revisão de 21/12/2026 — o desenho mudou; a fonte é a [pasta da fase 1](fase-1/checklist.md).** Sem porta zero (a sonda) e sem replay de passo; o piloto roda os três braços e conta no resultado (piloto interno); um agente só, o JoogleAnalytics, só com entradas sorteadas; as duas memórias juntas, com o erro do `pandas` como principal; a estatística segue o Miller (2024), com o tamanho pela Eq. 9. Onde este texto disser outra coisa, vale a pasta da fase 1 (lista no §16, itens 10 a 16).
+> **Revisão de 21/12/2026 — o desenho mudou; a fonte é a [pasta da fase 1](fase-1/checklist.md).** Sem porta zero (a sonda) e sem replay de passo; o piloto roda os três braços e conta no resultado (piloto interno); um agente só, o JoogleAnalytics, só com entradas sorteadas; as duas memórias juntas, com o erro do `pandas` como principal; a estatística segue o Miller (2024), com o tamanho pela Eq. 9. Onde este texto disser outra coisa, vale a pasta da fase 1 (lista no §16, itens 10 a 17).
 
 > Os termos do projeto (degrau da validação, unidade, memória de reforço) estão no [glossário](../../analysis/glossario.md).
 > Este documento usa nomes, não códigos. Os conceitos (replay, Holm, intervalos, quantas execuções para o erro aparecer)
@@ -1110,3 +1110,4 @@ O texto acima fica como registro do que foi decidido em 13/11. O que muda:
 14. **(21/12)** **As duas memórias do JoogleAnalytics juntas, o erro do `pandas` como principal** e o do `json` só informativo: as comparações 1 e 2 do §2.3 viram uma só. Com um agente, o limite de 5% não se divide (Holm volta com os pares raros).
 15. **(21/12)** **O pré-registro em dois momentos**: as regras antes do piloto ([passo 4](fase-1/passo-4-pre-registro.md)), o tamanho depois ([passo 6](fase-1/passo-6-tamanho.md)). Revê o §6.3.
 16. **(21/12)** O item 5 acima (a lacuna na análise de poder) está **resolvido** pelo piloto com três braços.
+17. **(21/12)** **O efeito a enxergar é uma queda de 1/4** da taxa sem memória (reserva de 1/3 se não couber no orçamento), no lugar da redução de 50% que o plano supunha (§4, §6.2); **desenho fixo**: inconclusivo vira um experimento novo, e não mais entradas neste. Ver a [metodologia](fase-1/metodologia.md#o-tamanho-do-experimento-pela-eq-9) e o [passo 9](fase-1/passo-9-julgar.md).

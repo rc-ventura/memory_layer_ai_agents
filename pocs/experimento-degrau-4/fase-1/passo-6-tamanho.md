@@ -11,16 +11,18 @@
 ```
 π de hoje + s de hoje + c (tamanho da memória)            → e_min recalculado
 ruído medido (Var das diferenças por entrada) + δ + K = 5  → total de entradas (Eq. 9; nunca menos que 20)
+                                                            δ = π/4; se não couber no orçamento, δ = π/3 (a reserva)
 braços × total × K × custo por execução (média)           → orçamento final
 + classificador congelado (as execuções do piloto são rotuladas de novo com ele)
 ```
 
 A conta está na [metodologia](metodologia.md#o-tamanho-do-experimento-pela-eq-9): `total = (z_{α/2} + z_β)² · Var(d̂) / δ²`, para as duas comparações (memória × sem memória, memória × placebo), e vale a maior.
 
-**Três saídas possíveis:**
+**As saídas possíveis:**
 
 | A conta dá | O que acontece |
 |---|---|
 | até 20 entradas | o piloto já basta: não há passo 7, vai-se direto ao [passo 8](passo-8-medir.md) |
 | mais que 20, dentro do orçamento | o [passo 7](passo-7-rodar.md) roda as entradas que faltam |
-| mais do que o orçamento aceita | o pesquisador decide, anotando o motivo ([roadmap](roadmap.md#passo-6--congelar-o-tamanho)) |
+| para 1/4, mais do que o orçamento aceita | refaz-se a conta com a **reserva de 1/3** (decidida antes do piloto, no [passo 4](passo-4-pre-registro.md)) |
+| nem a reserva cabe | o pesquisador decide, anotando o motivo: aceitar o custo ou "não testável hoje, por custo" ([roadmap](roadmap.md#passo-6--congelar-o-tamanho)) |

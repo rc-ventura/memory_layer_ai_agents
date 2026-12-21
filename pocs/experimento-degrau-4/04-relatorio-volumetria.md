@@ -143,7 +143,7 @@ completo, com os p90 e os segundos, fica na máquina 2 (`custo_do_erro_por_memor
 
 ## 7. Tabela 4 — quantas execuções o experimento precisa
 
-> **Desde 21/12/2026 a fase 1 não usa esta tabela para dimensionar o experimento.** O tamanho sai da Eq. 9 do Miller (pareada por entrada), com o ruído medido no piloto, que roda os três braços; e o experimento de agora é um agente só, o JoogleAnalytics, só com entradas sorteadas, com o limite de 5% sem divisão (no melhor caso, ~95 execuções por braço). Ver a [metodologia da fase 1](fase-1/metodologia.md#o-tamanho-do-experimento-pela-eq-9) e [`contas/miller_eq9.py`](contas/miller_eq9.py). A tabela abaixo fica como registro: fórmula de duas proporções, limite dividido por 3 pares.
+> **Desde 21/12/2026 a fase 1 não usa esta tabela para dimensionar o experimento.** O tamanho sai da Eq. 9 do Miller (pareada por entrada), com o ruído medido no piloto, que roda os três braços; e o experimento de agora é um agente só, o JoogleAnalytics, só com entradas sorteadas, com o limite de 5% sem divisão e o efeito a enxergar de uma queda de 1/4 (com a taxa de 35%, ~373 execuções por braço). Ver a [metodologia da fase 1](fase-1/metodologia.md#o-tamanho-do-experimento-pela-eq-9) e [`contas/miller_eq9.py`](contas/miller_eq9.py). A tabela abaixo fica como registro: fórmula de duas proporções, limite dividido por 3 pares.
 
 Se os inputs forem **sorteados** da produção, a taxa sem memória é a própria incidência. Execuções por braço para detectar
 a redução, poder de 80%, limite de 5% dividido por 3 (Holm sobre três pares):

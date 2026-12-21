@@ -20,7 +20,7 @@
 A fórmula é do Miller; os números saem dela com hipóteses nossas. O Miller **não** dá o tamanho de um piloto.
 
 - **5 repetições (`K`).** O Miller pede que os dados que estimam as variâncias tenham `K` "muito maior que 1" (apêndice C, p. 13–14), sem dar número; com `K` = 1 não dá para separar a oscilação dentro da entrada da diferença entre entradas (ele divide por `K − 1`). O 5 é escolha nossa, dentro desse pedido.
-- **100 execuções por braço.** É o tamanho do experimento final **no melhor caso**, pela Eq. 9: no JoogleAnalytics, com o erro em 35% e a memória cortando metade (hipóteses), o final precisa de ~19 entradas × 5 = ~95 execuções por braço ([metodologia](metodologia.md#o-tamanho-do-experimento-pela-eq-9)). Como o piloto conta no final, ele não deve passar do menor final possível.
+- **100 execuções por braço.** Foi escolhido como o tamanho do experimento inteiro no melhor caso, quando o efeito a enxergar era "cortar pela metade" (com o erro em 35%, ~19 entradas × 5 = ~95 por braço). Como o piloto conta no final, ele não deve passar do menor final possível. Com a queda de 1/4 decidida depois, no mesmo dia, o final fica maior (~373 por braço com 35%; [metodologia](metodologia.md#o-tamanho-do-experimento-pela-eq-9)), e o piloto continua abaixo de qualquer final: é a primeira parte dele.
 - **20 entradas.** É a divisão: 100 ÷ 5.
 
 ### O tamanho do experimento sai no fim do piloto
@@ -31,12 +31,12 @@ A fórmula é do Miller; os números saem dela com hipóteses nossas. O Miller *
 | **2. fim do piloto** | com o ruído medido, a Eq. 9 dá **quantas entradas o experimento precisa no total**; o número é congelado no [passo 6](passo-6-tamanho.md) |
 | **3. o resto** | rodam-se as entradas que faltam, com as mesmas 5 repetições nos 3 braços; a análise final usa todas, as do piloto e as novas |
 
-*Exemplos:* a conta dá 19 entradas → o piloto (20) já basta e o experimento termina; dá 65 → faltam 45.
+*Exemplos (queda de 1/4, ruído suposto):* com o erro em 35%, a conta dá ~75 entradas → faltam 55; com 13%, dá ~257 → faltam 237, e se isso não couber no orçamento entra a reserva de 1/3 (~144 entradas).
 
 **As regras do piloto interno (decididas em 21/12/2026), para o tamanho não virar escolha a dedo:**
 
 1. **O piloto não decide se o par segue olhando se a memória funcionou.** Só pode barrar o par por não haver erro no braço sem memória (abaixo). Seguir só com os pares que "mostraram queda" no piloto quase dobra o sinal à toa (simulação: de 5% para 9%; [`contas/reuso_piloto.py`](../contas/reuso_piloto.py));
-2. **o recálculo usa só o ruído** medido no piloto; o efeito continua sendo a hipótese de "cortar pela metade", nunca o efeito visto no piloto;
+2. **o recálculo usa só o ruído e a taxa sem memória** medidos no piloto; o efeito continua sendo a queda de 1/4 escolhida antes (ou 1/3, pela reserva, se não couber no orçamento), nunca o efeito visto no piloto;
 3. **o total nunca fica abaixo** das 20 entradas do piloto.
 
 ⚠️ **Falta decidir como garantir a regra 1 na prática** (proposta: o script do piloto imprime só o ruído e a taxa sem memória, e não a diferença entre os braços; [roadmap](roadmap.md#passo-4--pré-registro-antes-do-piloto)).
@@ -44,7 +44,7 @@ A fórmula é do Miller; os números saem dela com hipóteses nossas. O Miller *
 ### O que o piloto mede
 
 **1 — a taxa de erro de hoje (`π`), no braço sem memória.**
-*Por quê:* é dela que depende o `e_min`, a eficácia mínima para a memória se pagar (`e_min = c ÷ (π·s)`, §4), e é ela que dá o efeito da Eq. 9 (metade de `π`). Como `π` está no denominador do `e_min`, **se o erro hoje é metade do histórico, o `e_min` dobra**.
+*Por quê:* é dela que depende o `e_min`, a eficácia mínima para a memória se pagar (`e_min = c ÷ (π·s)`, §4), e é ela que dá o efeito da Eq. 9 (1/4 de `π`). Como `π` está no denominador do `e_min`, **se o erro hoje é metade do histórico, o `e_min` dobra**.
 *Como:* nas 20 entradas × 5 repetições do braço sem memória. Cada entrada vira a média das suas 5 execuções, e o erro-padrão se calcula **sobre as 20 entradas**, não sobre as 100 execuções empilhadas (Miller, p. 5; [metodologia](metodologia.md#a-estatística-pelo-miller)). Reporta-se a média com o erro-padrão entre parênteses e o `n` ao lado.
 *Se não houver nenhum erro:* o par fica **"não testável hoje"** (a função da sonda retirada; [roadmap](roadmap.md#a-sonda-retirada-em-21122026)). Se houver erros mas a conta do total não couber no orçamento, quem decide é o pesquisador ([passo 6](passo-6-tamanho.md)).
 

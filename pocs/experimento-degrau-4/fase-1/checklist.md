@@ -66,7 +66,7 @@
 |---|---|---|---|
 | ☐ | Entender por que o sorteado é o padrão e quando o gatilho entra | [os dois conjuntos](passo-2-entradas.md#os-dois-conjuntos) | [conta](../contas/miller_eq9.py) |
 | ☐ | ⚠️ Montar a reserva de entradas sorteadas, em ordem sorteada e congelada (as 20 primeiras vão para o piloto) | [como montar na prática](passo-2-entradas.md#como-montar-na-prática-) | [roadmap](roadmap.md#passo-2--entradas) |
-| ☐ | Conferir o estoque: a reserva cobre o total provável (até ~65 entradas se a taxa de hoje for 13%)? | [quantas entradas](passo-2-entradas.md#quantas-entradas) | |
+| ☐ | Conferir o estoque: a reserva cobre o total provável (~75 entradas com a taxa de 35%, ~257 com 13%)? | [quantas entradas](passo-2-entradas.md#quantas-entradas) | |
 | ☐ | Cuidar da higiene (sem quase iguais, mesmas entradas em todos os braços) e ver se as entradas vêm em famílias (erro-padrão agrupado) | [regras de higiene](passo-2-entradas.md#regras-de-higiene) | [Miller §2.2](metodologia.md#a-estatística-pelo-miller) |
 
 **Pronto quando:** a reserva está ordenada e congelada com hash, dentro do ambiente.
@@ -89,6 +89,7 @@
 
 | ☐ | O que fazer | Entender | Mais detalhe |
 |---|---|---|---|
+| ☐ | Fixar o efeito a enxergar: queda de 1/4, com reserva de 1/3; desenho fixo (inconclusivo = experimento novo) | [o que congela](passo-4-pre-registro.md#o-que-congela-aqui-por-hash) | [por que 1/4](metodologia.md#o-tamanho-do-experimento-pela-eq-9) |
 | ☐ | Escrever a memória e o placebo (mesmo invólucro, mesmo tamanho ±10%, sem relação com a tarefa) e aprovar | [o que precisa estar pronto](passo-5-piloto.md#o-que-precisa-estar-pronto-antes-do-piloto) | [braços](visao-geral.md#3-os-braços) |
 | ☐ | ⚠️ Decidir como o piloto não mostra o efeito na prática | [regras do piloto](passo-5-piloto.md#o-tamanho-do-experimento-sai-no-fim-do-piloto) | [roadmap](roadmap.md#passo-4--pré-registro-antes-do-piloto) |
 | ☐ | ⚠️ Fechar orçamento e limite de piora | | [roadmap](roadmap.md#passo-4--pré-registro-antes-do-piloto) |
@@ -119,7 +120,7 @@
 | ☐ | O que fazer | Entender | Mais detalhe |
 |---|---|---|---|
 | ☐ | Recalcular o `e_min` com a taxa e o `s` de hoje | [o que congela](passo-6-tamanho.md#o-que-congela-aqui-por-hash) | [`e_min`](visao-geral.md#4-a-régua-e_min-calculada-não-medida) |
-| ☐ | Calcular o total de entradas pela Eq. 9 (as duas comparações; vale a maior; nunca menos que 20) | [a conta](metodologia.md#o-tamanho-do-experimento-pela-eq-9) | [script](../contas/miller_eq9.py) |
+| ☐ | Calcular o total de entradas pela Eq. 9 para uma queda de 1/4 (as duas comparações; vale a maior; nunca menos que 20); se não couber no orçamento, refazer para 1/3 | [a conta](metodologia.md#o-tamanho-do-experimento-pela-eq-9) | [script](../contas/miller_eq9.py) |
 | ☐ | Rotular de novo as execuções do piloto com o classificador congelado | [o que congela](passo-6-tamanho.md#o-que-congela-aqui-por-hash) | |
 | ☐ | Congelar por hash | [três saídas](passo-6-tamanho.md#o-que-congela-aqui-por-hash) | |
 

@@ -13,11 +13,13 @@
 | **não mitiga** | IC da redução **exclui** `e_min` |
 | **piora** | erro sobe, ou cresce migração/outro erro |
 | **não testável hoje** | erro não apareceu no braço sem memória do piloto — memória não foi julgada |
-| **inconclusivo** | IC ainda inclui efeitos acima de `e_min` — amostra insuficiente, repetir com mais inputs |
+| **inconclusivo** | IC ainda inclui efeitos acima de `e_min` — amostra insuficiente para o efeito que existe |
+
+**Se der inconclusivo (decidido em 21/12/2026):** não se acrescentam entradas a este experimento para testar de novo. Olhar o resultado e decidir continuar porque não deu é o mesmo vício de "parar no primeiro erro": com duas olhadas a 5% cada, o sinal à toa total sobe para 8,3% ([`contas/duas_olhadas.py`](../contas/duas_olhadas.py)). O caminho é um **experimento novo**, com entradas novas e dimensionado para uma queda menor; este fica registrado como inconclusivo, e os dois não se somam. O experimento foi dimensionado para enxergar uma queda de 1/4 ([metodologia](metodologia.md#o-tamanho-do-experimento-pela-eq-9)); uma queda menor pode passar sem ser vista.
 
 *Sai:* **um desfecho por par**, válido só para aquele agente, modelo, versão de prompt e família de inputs (§11).
 
-**Proposta a discutir (não está no doc):** rodar em **duas levas** — primeiro os passos 1–5 ("mitiga?"), e a medida completa de custo só se houver mitigação. Sem mitigação, a pergunta do custo morre junto e o sorteado inteiro é poupado.
+**Proposta a discutir (não está no doc):** rodar em **duas levas** — primeiro os passos 1–5 ("mitiga?"), e a medida completa de custo só se houver mitigação. Sem mitigação, a pergunta do custo morre junto e o sorteado inteiro é poupado. *Desde 21/12/2026 a proposta parece sem objeto: só com entradas sorteadas, o custo sai das mesmas execuções que medem a eficácia (a confirmar; [roadmap](roadmap.md#passo-4--pré-registro-antes-do-piloto)).*
 
 ## 11. O escopo do que se conclui
 

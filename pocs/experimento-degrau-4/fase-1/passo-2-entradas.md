@@ -25,7 +25,7 @@ A **entrada** (input) é a tarefa que chega ao agente, como na produção: o doc
 
 **Por que o sorteado é o padrão.** Ele mede a memória na mesma população em que se calcula se ela se paga (o `π` do `e_min`), numa lista só e sem viés de seleção. O gatilho é um conjunto escolhido por ter errado: o efeito medido nele vale para as entradas que já erraram, e o dano nas entradas que não erram não aparece.
 
-**Quando o gatilho é preciso.** Quando o erro é raro, as sorteadas quase não erram e o experimento ficaria enorme. *Conta de 21/12/2026* (Eq. 9 do Miller, memória cortando o erro pela metade, hipóteses; [`contas/miller_eq9.py`](../contas/miller_eq9.py)):
+**Quando o gatilho é preciso.** Quando o erro é raro, as sorteadas quase não erram e o experimento ficaria enorme. *Conta de 21/12/2026, feita quando o efeito a enxergar ainda era "cortar pela metade"* (Eq. 9 do Miller, hipóteses; com a queda de 1/4 decidida depois, os números sobem, [metodologia](metodologia.md#o-tamanho-do-experimento-pela-eq-9); [`contas/miller_eq9.py`](../contas/miller_eq9.py)):
 
 | Par | Erro na produção (jul–ago) | Só sorteadas, execuções por braço | Com o gatilho |
 |---|---:|---:|---|
@@ -85,6 +85,6 @@ Ainda em aberto ([roadmap](roadmap.md#passo-2--entradas)):
 | Estágio | Quantas | Situação |
 |---|---|---|
 | piloto | 20 entradas × 5 repetições × 3 braços (100 execuções por braço) | definido em 21/12/2026 ([passo 5](passo-5-piloto.md)) |
-| experimento inteiro | o total que a Eq. 9 der no fim do piloto, nunca menos que 20 | sai no fim do piloto |
+| experimento inteiro | o total que a Eq. 9 der no fim do piloto, para uma queda de 1/4 (reserva de 1/3), nunca menos que 20 | sai no fim do piloto |
 
-**Antes de rodar, conta-se o estoque:** as entradas sorteadas distintas da reserva têm de cobrir o total provável (no JoogleAnalytics, até umas 65 entradas se a taxa de hoje for 13%).
+**Antes de rodar, conta-se o estoque:** as entradas sorteadas distintas da reserva têm de cobrir o total provável. No JoogleAnalytics, com a queda de 1/4: ~75 entradas se a taxa de hoje for 35%, ~257 se for 13% (~144 com a reserva de 1/3). O histórico tem 584 execuções do papel; tiradas as quase iguais, falta conferir quantas sobram.

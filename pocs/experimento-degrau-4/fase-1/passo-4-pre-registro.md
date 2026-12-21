@@ -14,13 +14,16 @@
 hipótese e teste       → memória < sem memória e memória < placebo, pareados por entrada (Miller, Eq. 7);
                          o p do par é o maior dos dois (interseção-união)
 erro principal         → no JoogleAnalytics, o do pandas; o do json é só informativo
-efeito da Eq. 9        → a memória corta o erro pela metade (δ = metade da taxa sem memória)
+efeito da Eq. 9        → uma queda de 1/4 da taxa sem memória (δ = π/4): acima do e_min mais caro (22%)
+reserva da queda       → se a conta para 1/4 não couber no orçamento, mira-se 1/3 (δ = π/3); depende só
+                         da taxa sem memória e do orçamento, nunca do efeito visto no piloto
+desenho                → fixo, uma olhada só no fim; inconclusivo = experimento novo, sem somar
 confiança              → 5% de sinal à toa, 80% de poder (um agente só: sem divisão entre pares)
 piloto                 → 20 entradas × 5 repetições × 3 braços, entradas sorteadas, na ordem da reserva
 regras do piloto       → o piloto não decide nada pelo efeito; o recálculo usa só o ruído e a taxa sem memória;
                          o total nunca abaixo de 20; zero erros sem memória = "não testável hoje"
 textos                 → memória, placebo, formato da injeção
-reserva                → a ordem sorteada das entradas, com hash
+lista de entradas      → a ordem sorteada da reserva de entradas, com hash
 reporte                → média (erro-padrão) e n; comparações com diferença, erro-padrão, intervalo e correlação
 ```
 

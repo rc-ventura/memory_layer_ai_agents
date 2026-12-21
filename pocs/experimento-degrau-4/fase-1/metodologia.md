@@ -87,11 +87,17 @@ A Eq. 9 do Miller (§5, p. 9) responde: **quantas entradas são precisas para en
 
 | Ingrediente | Símbolo | No experimento |
 |---|---|---|
-| o efeito que se quer enxergar | `δ` | a memória corta o erro pela metade: `δ` = metade da taxa sem memória. **Hipótese do desenho**, não medida |
+| o efeito que se quer enxergar | `δ` | **uma queda de 1/4** da taxa sem memória: `δ` = `π`/4; **reserva de 1/3** (`δ` = `π`/3) se a conta não couber no orçamento. **Escolha do desenho** (21/12/2026), não medida — o porquê está logo abaixo |
 | o ruído | `ω²`, `σ_A²`, `σ_B²` | `σ_A²` e `σ_B²`: o quanto a mesma entrada oscila, sem e com memória; `ω² = Var(x_A) + Var(x_B) − 2·Cov(x_A, x_B)`: o quanto o efeito da memória muda de uma entrada para outra. **Medidos no piloto** |
 | a confiança | `α`, `β` | 5% de sinal à toa (bilateral) e 80% de poder; com um agente só, sem divisão entre pares |
 
 A forma da conta: **entradas = confiança × ruído ÷ efeito²**. O efeito entra ao quadrado: um efeito com metade do tamanho pede **4 vezes** mais entradas.
+
+**Por que uma queda de 1/4 (decidido em 21/12/2026).** As perguntas do experimento são duas: a memória reduz o erro? E compensa o custo? A régua da segunda é o `e_min`, que no JoogleAnalytics fica entre **6% e 22%**, do cenário otimista ao pessimista ([volumetria, Tabela 3](../04-relatorio-volumetria.md#L100)). Uma queda de 1/4 (25%) fica **acima até do pior cenário**: se o experimento a enxergar, a memória se paga em qualquer cenário. Enxergar quedas menores, entre 6% e 22%, custaria de ~2.400 a ~8.400 execuções, caro demais para um primeiro experimento. A primeira escolha, "cortar pela metade", só enxergava memórias muito fortes, e uma memória que corta 25% já compensa.
+
+**A reserva de 1/3.** Se, no fim do piloto, a conta para 1/4 passar do orçamento, o experimento mira 1/3 (33%): fica mais barato e deixa de enxergar quedas entre 25% e 33%. A troca depende só da taxa sem memória e do orçamento, nunca do efeito visto no piloto, e está escrita antes do piloto ([passo 4](passo-4-pre-registro.md)). Se nem a reserva couber, o pesquisador decide ([passo 6](passo-6-tamanho.md)).
+
+**Desenho fixo, sem segunda etapa (decidido em 21/12/2026).** Comparou-se com um desenho em duas etapas (rodar, olhar e, se der inconclusivo, rodar mais), que exige dividir o limite de 5% entre as duas olhadas: com 5% em cada uma, o sinal à toa total sobe para 8,3% (simulação de 21/12, [`contas/duas_olhadas.py`](../contas/duas_olhadas.py); as divisões de Pocock e de O'Brien e Fleming o trazem de volta a 5%). As duas etapas só economizam quando a memória funciona muito; o desenho fixo é mais simples de rodar e de defender.
 
 **O `ω²` com três entradas (números inventados):**
 
@@ -103,18 +109,23 @@ A forma da conta: **entradas = confiança × ruído ÷ efeito²**. O efeito entr
 
 No mundo 1 a memória corta pela metade em toda entrada: o efeito varia pouco, `ω²` pequeno, e repetir rende muito. No mundo 2 ela só funciona na entrada A: `ω²` grande, e só entradas novas ajudam.
 
-**A conta no JoogleAnalytics** (erro do `pandas`, entradas sorteadas, `K` = 5, hipóteses; [`contas/miller_eq9.py`](../contas/miller_eq9.py)). Antes do piloto o ruído é hipótese: o script supõe a chance de erro de cada entrada espalhada em torno da taxa média (correlação intraclasse de 0,2 a 0,5) e a memória cortando metade em toda entrada (o mundo 1):
+**A conta no JoogleAnalytics** (erro do `pandas`, entradas sorteadas, `K` = 5, hipóteses; [`contas/miller_eq9.py`](../contas/miller_eq9.py)). Antes do piloto o ruído é hipótese: o script supõe a chance de erro de cada entrada espalhada em torno da taxa média (correlação intraclasse de 0,2 a 0,5; vale o maior número) e a memória cortando na mesma proporção em toda entrada (o mundo 1). A taxa de hoje só o piloto mede; 35% é a de julho–agosto e 13% a de agosto, na volumetria:
 
-| Taxa de erro hoje (sem memória) | Efeito (`δ`) | Entradas | Execuções por braço |
-|---:|---:|---:|---:|
-| 35% (julho–agosto) | 17,5 pontos | ~19 | ~95 |
-| 13% (agosto) | 6,5 pontos | ~65 | ~320 |
+| Taxa sem memória (`π`) | Queda de 1/4: entradas · por braço · total (3 braços) | Reserva, queda de 1/3: entradas · por braço · total |
+|---:|---:|---:|
+| 40% | ~61 · ~306 · ~920 | ~35 · ~173 · ~520 |
+| **35%** (julho–agosto) | **~75 · ~373 · ~1.120** | ~42 · ~211 · ~630 |
+| 25% | ~118 · ~589 · ~1.770 | ~66 · ~331 · ~990 |
+| 20% | ~155 · ~777 · ~2.330 | ~87 · ~436 · ~1.310 |
+| **13%** (agosto) | **~257 · ~1.284 · ~3.850** | ~144 · ~720 · ~2.160 |
 
-O 100 por braço do piloto vem da primeira linha: é o experimento inteiro no melhor caso ([passo 5](passo-5-piloto.md#de-onde-vêm-o-20-e-o-5)).
+Quanto menos o agente erra, mais execuções: a queda de 1/4 de uma taxa menor é uma diferença menor em pontos (8,75 pontos com 35%; 3,25 com 13%), e a diferença entra ao quadrado. A taxa não barra o experimento (só o "nenhum erro" barra); quem barra é o orçamento.
+
+O piloto (20 entradas, 100 execuções por braço) é a primeira parte de qualquer um desses totais ([passo 5](passo-5-piloto.md#de-onde-vêm-o-20-e-o-5)).
 
 **No fim do piloto, a conta com o ruído medido [derivação nossa].** Como o piloto e o resto usam o mesmo `K` = 5, não é preciso separar `ω²` de `σ²`: a variância das diferenças por entrada observada no piloto, `Var(d̂)`, já é o termo `ω² + σ_A²/5 + σ_B²/5` da Eq. 9. Então:
 
-`total de entradas = (z_{α/2} + z_β)² · Var(d̂) / δ²`,  com `δ` = metade da taxa sem memória medida no piloto.
+`total de entradas = (z_{α/2} + z_β)² · Var(d̂) / δ²`,  com `δ` = 1/4 da taxa sem memória medida no piloto (ou 1/3, pela reserva).
 
 Calcula-se para as duas comparações (memória × sem memória, memória × placebo) e vale **a maior**, porque o veredito exige as duas ([múltiplos testes](#múltiplos-testes-estrutura-do-veredito)). Separar `ω²` de `σ²` (apêndice C, p. 13–14, dividindo por `K − 1`) só serve para saber o que mudaria com outro `K`. O Miller pede que esses dados tenham `K` "muito maior que 1" (p. 13); o 5 está abaixo do que o paper sugere, e por isso a ressalva do piloto pequeno vale também aqui.
 
