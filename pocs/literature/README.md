@@ -25,7 +25,7 @@ do paper traz a página.
 
 | Arquivo | Paper | Nível | Para que serve no plano |
 |---|---|---|---|
-| [`miller-2411.00640.md`](miller-2411.00640.md) | **Miller** — *Adding Error Bars to Evals*, Anthropic (arXiv, 2024) | 🔎, **falta o ✅** | A estatística do plano: decomposição da variância (quantas repetições por tarefa, e por que muitas tarefas), pareamento por tarefa, erro-padrão agrupado e a fórmula de tamanho de amostra (§9 e §12 do plano). |
+| [`miller-2411.00640.md`](miller-2411.00640.md) | **Miller** — *Adding Error Bars to Evals*, Anthropic (arXiv, 2024) | 🔎✅ (lido pelo Rafael em 21/12/2026) | A estatística do plano: decomposição da variância (quantas repetições por tarefa, e por que muitas tarefas), pareamento por tarefa, erro-padrão agrupado e a fórmula de tamanho de amostra (§9 e §12 do plano). |
 | [`holm-1979.md`](holm-1979.md) | **Holm** — *A simple sequentially rejective multiple test procedure* (Scandinavian J. of Statistics, 1979) | 📝 do artigo (texto não obtido); fonte secundária lida inteira (Abdi, 2010); **falta o ✅** | A correção para vários pares (§9 e §12 do plano da fase 1): o procedimento, o que a fonte confirma e a opção do placebo que a verificação derrubou. |
 
 ## Triagens por busca (🔍, não lidas)

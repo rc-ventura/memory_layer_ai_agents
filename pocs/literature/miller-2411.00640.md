@@ -2,8 +2,8 @@
 
 **arXiv:** 2411.00640v1 [stat.AP], 1 nov. 2024 (data no PDF: 4 nov. 2024) · **Autor:** Evan Miller (Anthropic) · **Venue:** nenhum informado no PDF (preprint); só a v1 foi lida · **14 páginas**, com 3 apêndices.
 
-> **Nível de leitura: 🔎 — texto completo lido por um agente em 12/11/2026; falta o ✅ (a leitura do Rafael).**
-> Não colapsar em "lido" em nenhum entregável. Método: `curl` no PDF + `pdftotext -layout` (como no [README](README.md)); o texto extraído foi lido inteiro, apêndices incluídos. Autoria, arXiv ID e data conferidos contra a primeira página do próprio PDF. Todo número e toda fórmula abaixo vêm do PDF v1; as páginas são as do PDF. O que é derivação ou leitura minha vai marcado **[derivação minha]** ou **[inferência minha]**.
+> **Nível de leitura: 🔎✅ — texto completo lido por um agente em 12/11/2026; lido pelo Rafael em 21/12/2026** (as notas dele estão em [Leitura do Rafael](#leitura-do-rafael-21122026), no fim).
+> Método da leitura do agente: `curl` no PDF + `pdftotext -layout` (como no [README](README.md)); o texto extraído foi lido inteiro, apêndices incluídos. Autoria, arXiv ID e data conferidos contra a primeira página do próprio PDF. Todo número e toda fórmula abaixo vêm do PDF v1; as páginas são as do PDF. O que é derivação ou leitura minha vai marcado **[derivação minha]** ou **[inferência minha]**.
 
 ---
 
@@ -119,4 +119,29 @@ Se for ler com a caneta na mão, estes são os trechos que sustentam o plano:
 - Eq. 9 e o exemplo de `K` de 1 para 10 (p. 9–10): o que o piloto do plano deve estimar.
 - §3.3 (p. 6): a razão de não mexer na temperatura. O plano segue essa orientação.
 
-Até esse check, este fichamento é **🔎**.
+O check foi feito em 21/12/2026 (seção abaixo).
+
+## Leitura do Rafael (21/12/2026)
+
+Notas à mão do Rafael, transcritas como ele escreveu (em inglês, o idioma do paper). O riscado está marcado como riscado.
+
+> **Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations**
+>
+> Specific Recommendations:
+>
+> 1. Computing standard error of the mean using the Central Limit Theorem.
+> 2. When questions are drawn in related groups, computing clustered standard error.
+> 3. Reducing variance by resampling answers and by analyzing next-token probabilities.
+> 4. When two models are being compared, conducting statistical inference on the question-level paired differences, rather than the population-level summary statistics.
+> 5. Using power analysis to determine whether an eval (or random subsample) is capable of testing a hypothesis of interest.
+>
+> ~~Standard error by Central Limit Theorem~~ Analysis Framework
+>
+> - **Avoid the binary shortcut on fractional scores**: using the Bernoulli formula when scores are not 0 or 1 (ex.: F1 score or continuous scores) often produces overly conservative intervals.
+> - CLT usually suffices over bootstrap: for simple means with independent questions of finite variance, the CLT calculation is generally enough.
+> - Miller suggests always reporting the number of questions (`n`) and the standard error in parenthesis next to the mean.
+
+**O que a leitura confirma e acrescenta ao fichamento do agente:**
+
+- confirma as cinco recomendações (p. 2), a ressalva sobre a fórmula de Bernoulli em scores fracionários (p. 3) e a preferência pelo TCL sobre o bootstrap para médias simples (p. 3);
+- **acrescenta** a recomendação de reporte: o número de perguntas (`n`) e o erro-padrão entre parênteses ao lado da média, que o fichamento do agente não registrava.

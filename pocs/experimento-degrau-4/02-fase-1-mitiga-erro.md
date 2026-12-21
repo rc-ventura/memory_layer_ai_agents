@@ -2,6 +2,8 @@
 
 # Fase 1 — a memória, de fato, mitiga o erro? (agentes reais)
 
+> **Revisão de 21/12/2026 — o desenho mudou; a fonte é a [pasta da fase 1](fase-1/checklist.md).** Sem porta zero (a sonda) e sem replay de passo; o piloto roda os três braços e conta no resultado (piloto interno); um agente só, o JoogleAnalytics, só com entradas sorteadas; as duas memórias juntas, com o erro do `pandas` como principal; a estatística segue o Miller (2024), com o tamanho pela Eq. 9. Onde este texto disser outra coisa, vale a pasta da fase 1 (lista no §16, itens 10 a 16).
+
 > Os termos do projeto (degrau da validação, unidade, memória de reforço) estão no [glossário](../../analysis/glossario.md).
 > Este documento usa nomes, não códigos. Os conceitos (replay, Holm, intervalos, quantas execuções para o erro aparecer)
 > estão explicados à parte em [`03-conceitos.md`](03-conceitos.md).
@@ -872,7 +874,7 @@ cada fonte está na coluna da direita; nenhuma foi lida pelo Rafael.
 | **Xiong et al. (2025), gestão de memória** (arXiv:2505.16067) | o agente copia o que está na memória; erro guardado se propaga. É a razão do braço de dano e do gate | 📝 só resumo |
 | **Kapoor et al. (2024)** (arXiv:2407.01502) · **Erol et al. (2025)** (arXiv:2504.13359) · **Yao et al. (2024)** (arXiv:2406.12045) | custo e acerto juntos, custo por acerto, `pass^k` | 📝 só resumos |
 | **Guo et al. (2024), StableToolBench** (arXiv:2403.07714) | servidor de API virtual com cache e simulador, para repetir avaliações sem depender de ferramenta real. Base do §3.3 | 📝 só resumo |
-| **Miller (2024)** (arXiv:2411.00640) | a estatística: decomposição da variância, K e N, pareamento | 🔎 ([`literature/miller-2411.00640.md`](../literature/miller-2411.00640.md)); falta o ✅ |
+| **Miller (2024)** (arXiv:2411.00640) | a estatística: decomposição da variância, K e N, pareamento | 🔎✅ ([`literature/miller-2411.00640.md`](../literature/miller-2411.00640.md)); lido pelo Rafael em 21/12/2026 |
 
 **O que a literatura não resolve, e é nosso:** o agente real, com input real e ferramenta real, e a medida da qualidade
 da resposta sem verdade conhecida (§5). Vale uma busca mais dirigida, e provavelmente um fichamento do MERIT em texto
@@ -1097,6 +1099,14 @@ O texto acima fica como registro do que foi decidido em 13/11. O que muda:
 3. **Os 135 a 201 milhões de tokens** (§4.6) dependem de reprodução de 40%, hipótese sem justificativa registrada. Não são estimativa para decisão.
 4. **Os 549 mil tokens** são a mediana das medianas mensais do papel, com e sem erro.
 5. **Em aberto:** a análise de poder do Miller não fecha com um piloto só sem memória ([adendo do roadmap](fase-1/roadmap.md#adendo--05122026-lacuna-na-análise-de-poder)).
-6. **(07/12)** O tamanho do piloto do §6.2 (160 execuções por par) é **desconsiderado**; passa a ser definido no [passo 5](fase-1/passo-5-piloto.md#tamanho-do-piloto-a-definir).
+6. **(07/12)** O tamanho do piloto do §6.2 (160 execuções por par) é **desconsiderado**; passa a ser definido no [passo 5](fase-1/passo-5-piloto.md#de-onde-vêm-o-20-e-o-5) (20 entradas × 5 repetições × 3 braços, desde 21/12).
 7. **(07/12)** O classificador **não é reimplementado** (§1.1 e passo 7 da receita): usa-se o da análise do trace, com o alvo de cada par definido pelo catálogo (aprovado em 07/12). Ver o [passo 3](fase-1/passo-3-classificador.md).
-8. **(16/12)** A sonda roda um **número fixo** de execuções, `n = 3 ÷ p_mín`, e não lotes até o erro aparecer: parar no primeiro erro infla a estimativa do `p`. Ver o [passo 4](fase-1/passo-4-sonda.md#quantas-execuções).
+8. **(16/12)** A sonda roda um **número fixo** de execuções, `n = 3 ÷ p_mín`, e não lotes até o erro aparecer: parar no primeiro erro infla a estimativa do `p`. *Sem efeito desde 21/12 (item 10); o texto da sonda está no histórico do git, commit `2892938`.*
+9. **(21/12)** **O braço autogerado fica em espera**, fora do experimento principal (pode rodar depois como experimento alternativo) (§8.1; o bloco 4 e a decisão 8 de "O estado da aprovação do desenho"; o item 8 de "O contexto de cada decisão"): a fase 1 roda três braços, sem memória, placebo e com memória. Ver o [roadmap](fase-1/roadmap.md#decidido).
+10. **(21/12)** **A porta zero (a sonda) sai**, e com ela o **replay de passo**, de vez (§6.1, §7.1, a linha "a triagem de passo tem sinal" das portas e o desfecho "adiado"). Quem responde "o erro existe hoje?" é o piloto. Ver o [roadmap](fase-1/roadmap.md#a-sonda-retirada-em-21122026).
+11. **(21/12)** **A estatística segue o Miller (2024)**: erro-padrão sobre as entradas, pareamento, tamanho pela Eq. 9 no lugar da fórmula de duas proporções e de `N = n·(1+(K−1)ρ)/K` (§4, §6.2, §12). Ver a [metodologia](fase-1/metodologia.md#a-estatística-pelo-miller).
+12. **(21/12)** **O piloto roda os três braços e as execuções dele contam no final** (piloto interno), com 20 entradas × 5 repetições; o tamanho total sai da Eq. 9 no fim dele. Revê o §6.2 ("só o braço sem memória"; "os inputs do piloto ficam fora do confirmatório") e o item 5 acima. Ver o [passo 5](fase-1/passo-5-piloto.md).
+13. **(21/12)** **Entradas: sorteadas por padrão, gatilho só no erro raro.** O experimento de agora roda **um agente só, o JoogleAnalytics, só com sorteadas**; o ContestacaoCivel e o CalculoTrabalhista esperam (§2.3, §3, §4). Ver o [passo 2](fase-1/passo-2-entradas.md).
+14. **(21/12)** **As duas memórias do JoogleAnalytics juntas, o erro do `pandas` como principal** e o do `json` só informativo: as comparações 1 e 2 do §2.3 viram uma só. Com um agente, o limite de 5% não se divide (Holm volta com os pares raros).
+15. **(21/12)** **O pré-registro em dois momentos**: as regras antes do piloto ([passo 4](fase-1/passo-4-pre-registro.md)), o tamanho depois ([passo 6](fase-1/passo-6-tamanho.md)). Revê o §6.3.
+16. **(21/12)** O item 5 acima (a lacuna na análise de poder) está **resolvido** pelo piloto com três braços.

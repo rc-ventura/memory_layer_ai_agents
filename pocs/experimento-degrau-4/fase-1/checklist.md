@@ -4,6 +4,8 @@
 
 **Em uma frase:** rodamos o mesmo agente, com as mesmas entradas, sem a memória, com um texto neutro e com a memória, e contamos em quantas execuções o erro aparece.
 
+**O experimento de agora (decidido em 21/12/2026):** um agente só, o **JoogleAnalytics**, com as duas memórias juntas (`pandas` e imports; o erro principal é o do `pandas`), **só entradas sorteadas**, **sem sonda e sem replay**. O piloto roda os três braços e é a primeira parte do experimento. A estatística segue o **Miller (2024)**.
+
 ## Índice
 
 | Ir para | Pergunta | Arquivo do passo |
@@ -12,15 +14,15 @@
 | [Passo 1 — Ficha](#passo-1--escolher-o-que-testar-a-ficha) | Qual agente, memória e erro? | [abrir](passo-1-ficha.md) |
 | [Passo 2 — Entradas](#passo-2--montar-as-entradas) | Com o que o agente vai rodar? | [abrir](passo-2-entradas.md) |
 | [Passo 3 — Classificador](#passo-3--preparar-o-classificador) | Quem diz "errou"? | [abrir](passo-3-classificador.md) |
-| [Passo 4 — Sonda](#passo-4--sonda-o-erro-ainda-existe) | O erro ainda existe? | [abrir](passo-4-sonda.md) |
-| [Passo 5 — Piloto](#passo-5--piloto-medir-o-agente-de-hoje-sem-memória) | Quais são os números de hoje? | [abrir](passo-5-piloto.md) |
-| [Passo 6 — Pré-registro](#passo-6--pré-registro-travar-as-regras) | O que não muda mais? | [abrir](passo-6-pre-registro.md) |
-| [Passo 7 — Rodar](#passo-7--rodar-o-experimento) | Só a memória muda? | [abrir](passo-7-rodar.md) |
+| [Passo 4 — Pré-registro](#passo-4--pré-registro-as-regras-antes-do-piloto) | Que regras não mudam mais? | [abrir](passo-4-pre-registro.md) |
+| [Passo 5 — Piloto](#passo-5--piloto-a-primeira-parte-do-experimento) | Quais são os números de hoje? | [abrir](passo-5-piloto.md) |
+| [Passo 6 — Tamanho](#passo-6--congelar-o-tamanho) | Quantas entradas no total? | [abrir](passo-6-tamanho.md) |
+| [Passo 7 — Rodar](#passo-7--rodar-o-resto) | Só a memória muda? | [abrir](passo-7-rodar.md) |
 | [Passo 8 — Medir](#passo-8--medir) | Caiu? Foi a lição? Quanto custou? | [abrir](passo-8-medir.md) |
 | [Passo 9 — Julgar](#passo-9--julgar) | Qual o resultado? | [abrir](passo-9-julgar.md) |
 | [A ficha](#a-ficha) | O que preencher por alvo | [como preencher](passo-1-ficha.md) |
 
-**Ordem de consulta:** este checklist → o arquivo do passo (o porquê e o como) → [metodologia](metodologia.md) (as contas, rascunho). **Apoio:** [visão geral](visao-geral.md) · [literatura](literatura.md) · [roadmap](roadmap.md) · [volumetria](../04-relatorio-volumetria.md) · [plano da fase 1](../02-fase-1-mitiga-erro.md) (aprovado em 13/11; será apagado quando os passos forem fechados)
+**Ordem de consulta:** este checklist → o arquivo do passo (o porquê e o como) → [metodologia](metodologia.md) (as contas, rascunho). **Apoio:** [visão geral](visao-geral.md) · [literatura](literatura.md) · [roadmap](roadmap.md) · [volumetria](../04-relatorio-volumetria.md) · [contas](../contas/) · [plano da fase 1](../02-fase-1-mitiga-erro.md) (aprovado em 13/11; será apagado quando os passos forem fechados)
 
 **Como usar:** siga os passos em ordem e troque ☐ por ☑ ao concluir. ⚠️ indica que falta uma decisão, registrada no [roadmap](roadmap.md).
 
@@ -33,15 +35,15 @@
 
 | ☐ | O que fazer | Entender | Mais detalhe |
 |---|---|---|---|
-| ☐ | Ler o código dos agentes | [preparação](passo-0-ambiente.md#6-preparação--o-que-precisa-estar-fechado-antes-do-estágio-0) | [plano §3](../02-fase-1-mitiga-erro.md#L224) |
-| ☐ | Obter aprovações (compliance e tutor) | [regra de contenção](passo-0-ambiente.md#L17) | |
+| ☐ | Ler o código do agente | [preparação](passo-0-ambiente.md#6-preparação--o-que-precisa-estar-fechado-antes-do-piloto) | [plano §3](../02-fase-1-mitiga-erro.md#L224) |
+| ☐ | Obter aprovações (compliance e tutor) | [regra de contenção](passo-0-ambiente.md) | |
 | ☐ | Separar ferramentas que leem das que escrevem | [ferramentas](passo-0-ambiente.md#L13) | [execução](../02-fase-1-mitiga-erro.md#L702) |
-| ☐ | Fixar modelo e parâmetros | [modelo](passo-0-ambiente.md#L14) | |
+| ☐ | Fixar modelo e parâmetros (sem mexer na temperatura: Miller, p. 6) | [modelo](passo-0-ambiente.md#L14) | |
 | ☐ | Garantir sessão nova a cada repetição | [memória da plataforma](passo-0-ambiente.md#L15) | |
-| ☐ | ⚠️ Definir como a memória entra | [injeção](passo-0-ambiente.md#L11) | [plano §7](../02-fase-1-mitiga-erro.md#L637) |
+| ☐ | ⚠️ Definir como a memória entra (trava o piloto, que já roda com memória) | [injeção](passo-0-ambiente.md#L11) | [plano §7](../02-fase-1-mitiga-erro.md#L637) |
 | ☐ | ⚠️ Definir de onde se lê o trace | [trace](passo-0-ambiente.md#L12) | |
 
-**Pronto quando:** uma execução roda do começo ao fim e o trace pode ser recuperado por identificador.
+**Pronto quando:** uma execução roda do começo ao fim, com e sem memória, e o trace pode ser recuperado por identificador.
 
 ## Passo 1 — Escolher o que testar (a ficha)
 *Qual agente, qual memória, qual erro?*
@@ -49,26 +51,25 @@
 | ☐ | O que fazer | Entender | Mais detalhe |
 |---|---|---|---|
 | ☐ | Entender os conceitos | [eficácia](passo-1-ficha.md#antes-o-que-é-eficácia), [frequência `π`](passo-1-ficha.md#frequência-do-erro-π), [custo do erro `s`](passo-1-ficha.md#custo-do-erro-s) | [custo da memória `c`](passo-1-ficha.md#custo-da-memória-c), [`e_min`](passo-1-ficha.md#eficácia-mínima-e_min-o-teste-de-viabilidade) |
-| ☐ | Preencher uma [ficha](#a-ficha) por par | [como preencher](passo-1-ficha.md#15-como-preencher-a-ficha-do-par) | [catálogo de memórias](../../../analysis/registros/memorias.json) |
-| ☐ | Conferir a memória (`degrau` 3, erro daquele agente) e o teste de viabilidade (`e_min` < 100%) | [teste de viabilidade](passo-1-ficha.md#eficácia-mínima-e_min-o-teste-de-viabilidade) | [metodologia](metodologia.md#L43) |
+| ☐ | Preencher a [ficha](#a-ficha) do JoogleAnalytics, com as duas memórias juntas e o erro do `pandas` como principal | [como preencher](passo-1-ficha.md#15-como-preencher-a-ficha-do-par), [as duas memórias](passo-1-ficha.md#memória-texto-literal) | [catálogo de memórias](../../../analysis/registros/memorias.json) |
+| ☐ | Conferir a memória (`degrau` 3, erro daquele agente) e o teste de viabilidade (`e_min` < 100%) | [teste de viabilidade](passo-1-ficha.md#eficácia-mínima-e_min-o-teste-de-viabilidade) | [metodologia](metodologia.md#o-teste-de-viabilidade-a-triagem-dos-pares) |
 | ☐ | ⚠️ Fechar as decisões deste passo | | [roadmap](roadmap.md#passo-1--ficha) |
 
-**Pronto quando:** cada par tem a ficha preenchida, o resultado do teste anotado, e outra pessoa, lendo a ficha, sabe dizer se uma execução teve o erro.
+**Pronto quando:** a ficha está preenchida, o resultado do teste anotado, e outra pessoa, lendo a ficha, sabe dizer se uma execução teve o erro.
 
 ## Passo 2 — Montar as entradas
 *Com o que o agente vai rodar?*
 
-**Gatilho:** entradas que já fizeram o agente errar. **Sorteado:** amostra da produção, sem olhar se errou.
+**Sorteadas por padrão:** amostra da produção, sem olhar se errou. O gatilho (entradas que já erraram) só entra no erro raro, fora do experimento de agora.
 
 | ☐ | O que fazer | Entender | Mais detalhe |
 |---|---|---|---|
-| ☐ | Entender por que há dois conjuntos | [os dois conjuntos](passo-2-entradas.md#os-dois-conjuntos), [com e sem memória](passo-2-entradas.md#em-quais-entradas-se-compara-com-e-sem-memória) | [gatilho e sorteado](visao-geral.md#L38) |
-| ☐ | ⚠️ Montar o gatilho e o sorteado, em ordem sorteada e congelada (as primeiras vão para o piloto) | [como montar na prática](passo-2-entradas.md#como-montar-na-prática-) | [roadmap](roadmap.md#passo-2--entradas) |
-| ☐ | Conferir o estoque: o gatilho tem entradas distintas para o piloto e o final? (a sonda não entra na conta) | [quantas entradas](passo-2-entradas.md#quantas-entradas) | [passo 4](passo-4-sonda.md#o-que-a-sonda-faz) |
-| ☐ | Cuidar da higiene (sem quase iguais, mesmas entradas em todos os braços) | [regras de higiene](passo-2-entradas.md#regras-de-higiene) | [o cuidado com o gatilho](passo-2-entradas.md#o-cuidado-com-o-gatilho-o-erro-que-veio-por-azar) |
-| ☐ | Saber qual conjunto cada estágio usa | [por estágio](passo-2-entradas.md#qual-conjunto-em-cada-estágio) | |
+| ☐ | Entender por que o sorteado é o padrão e quando o gatilho entra | [os dois conjuntos](passo-2-entradas.md#os-dois-conjuntos) | [conta](../contas/miller_eq9.py) |
+| ☐ | ⚠️ Montar a reserva de entradas sorteadas, em ordem sorteada e congelada (as 20 primeiras vão para o piloto) | [como montar na prática](passo-2-entradas.md#como-montar-na-prática-) | [roadmap](roadmap.md#passo-2--entradas) |
+| ☐ | Conferir o estoque: a reserva cobre o total provável (até ~65 entradas se a taxa de hoje for 13%)? | [quantas entradas](passo-2-entradas.md#quantas-entradas) | |
+| ☐ | Cuidar da higiene (sem quase iguais, mesmas entradas em todos os braços) e ver se as entradas vêm em famílias (erro-padrão agrupado) | [regras de higiene](passo-2-entradas.md#regras-de-higiene) | [Miller §2.2](metodologia.md#a-estatística-pelo-miller) |
 
-**Pronto quando:** as duas reservas estão ordenadas e congeladas com hash, dentro do ambiente.
+**Pronto quando:** a reserva está ordenada e congelada com hash, dentro do ambiente.
 
 ## Passo 3 — Preparar o classificador
 *Quem diz "errou" ou "não errou"?*
@@ -78,95 +79,91 @@
 | ☐ | Entender o classificador que já existe | [o que já existe](passo-3-classificador.md#o-que-já-existe) | [o que se conferiu](passo-3-classificador.md#o-que-se-conferiu-07122026-base-1-nesta-máquina) |
 | ☐ | ⚠️ Escrever o script que rotula, com testes | [o script](passo-3-classificador.md#o-script-que-rotula-a-escrever), [exemplo](passo-3-classificador.md#um-exemplo-inventado) | [roadmap](roadmap.md#passo-3--classificador) |
 | ☐ | ⚠️ Confirmar o formato em que as execuções serão gravadas | [formatos](passo-3-classificador.md#o-que-já-existe) | [roadmap](roadmap.md#passo-3--classificador) |
-| ☐ | Definir o alvo de cada par pelo catálogo, e a regra ampla | [alvo](passo-3-classificador.md#qual-é-o-alvo-de-cada-par-o-catálogo-de-memórias), [regra ampla](passo-3-classificador.md#os-outros-erros-regra-ampla) | |
+| ☐ | Definir o alvo pelo catálogo (o `pandas`; o `json` como medida informativa) e a regra ampla | [alvo](passo-3-classificador.md#qual-é-o-alvo-de-cada-par-o-catálogo-de-memórias), [regra ampla](passo-3-classificador.md#os-outros-erros-regra-ampla) | |
 | ☐ | Rodar o script num teste, corrigir o que aparecer e anotar o hash | [o que fazer](passo-3-classificador.md#o-que-fazer) | |
 
 **Pronto quando:** o script roda num teste, com execuções com e sem o erro, dá o rótulo certo, o que apareceu foi corrigido e a versão do código está anotada.
 
-## Passo 4 — Sonda: o erro ainda existe?
-*Vale a pena continuar?*
+## Passo 4 — Pré-registro: as regras, antes do piloto
+*Que regras não podem mais mudar?*
 
 | ☐ | O que fazer | Entender | Mais detalhe |
 |---|---|---|---|
-| ☐ | Fixar o número de execuções antes de rodar (`p_mín` provisório de 10%: 30) | [quantas execuções](passo-4-sonda.md#quantas-execuções), [por que fixo](passo-4-sonda.md#por-que-número-fixo-não-distorce-a-estimativa), [o teto](passo-4-sonda.md#o-teto-o-que-zero-erros-ainda-diz), [de onde vem o 30](passo-4-sonda.md#de-onde-vem-o-30-a-menor-frequência-que-vale-medir) | [fórmula](metodologia.md#tamanho-de-amostra-da-sonda-confiança-de-desenho) |
-| ☐ | Se o gatilho tem menos de 30 entradas distintas: procurar mais; senão repetir por igual e anotar quantas eram | [poucas entradas](passo-4-sonda.md#quando-o-gatilho-tem-poucas-entradas-distintas) | [entradas repetidas](metodologia.md#entradas-repetidas-na-sonda) |
-| ☐ | Rodar no gatilho, sem memória, nas primeiras entradas da reserva congelada (as execuções não entram no piloto) | [a sonda](passo-4-sonda.md#o-que-a-sonda-faz) | [passo 2](passo-2-entradas.md#qual-conjunto-em-cada-estágio) |
-| ☐ | Registrar o resultado da sonda: erro visto, segue (com 1 ou 2 erros, anotar "taxa incerta, confirmar no piloto"); zero erros, não testável hoje (com ressalva se menos de 15 entradas distintas). Antes de fechar um zero, conferir que a sonda não falhou | [a regra](passo-4-sonda.md#a-regra-qualquer-erro-segue), [o que sai](passo-4-sonda.md#o-que-sai) | [entradas repetidas](metodologia.md#entradas-repetidas-na-sonda) |
-| ☐ | ⚠️ Escrever o script do replay e o detector do erro no código, com testes | [o replay](passo-4-sonda.md#o-replay-de-passo) | [mecânica do replay](metodologia.md#mecânica-do-replay-de-passo) |
-| ☐ | ⚠️ Ter o formato da injeção fechado antes do replay com memória | [injeção](passo-4-sonda.md#o-replay-de-passo) | [passo 0](passo-0-ambiente.md) |
-| ☐ | Anotar a regra do replay antes de rodar (até 3 passos, 20 reenvios por versão em cada; referência: queda de 3 em cada 20 respostas; o pesquisador decide) | [a regra](passo-4-sonda.md#quando-há-sinal-uma-regra-de-referência), [quantos passos](passo-4-sonda.md#quantos-passos-se-reenviam) | [a regra e as tabelas](metodologia.md#a-regra-de-referência-do-sem-sinal), [quantos passos](metodologia.md#quantos-passos-se-reenviam-no-replay), [porta zero](../02-fase-1-mitiga-erro.md#L556) |
-| ☐ | Rodar o replay (até 3 passos, 20 sem e 20 com memória) e gravar o resultado de cada passo e o somado | [o replay](passo-4-sonda.md#o-replay-de-passo) | [mecânica do replay](metodologia.md#mecânica-do-replay-de-passo) |
-| ☐ | Registrar o desfecho do par (segue, adiado ou não testável hoje) e as conferências | [o que sai](passo-4-sonda.md#o-que-sai) | |
+| ☐ | Escrever a memória e o placebo (mesmo invólucro, mesmo tamanho ±10%, sem relação com a tarefa) e aprovar | [o que precisa estar pronto](passo-5-piloto.md#o-que-precisa-estar-pronto-antes-do-piloto) | [braços](visao-geral.md#3-os-braços) |
+| ☐ | ⚠️ Decidir como o piloto não mostra o efeito na prática | [regras do piloto](passo-5-piloto.md#o-tamanho-do-experimento-sai-no-fim-do-piloto) | [roadmap](roadmap.md#passo-4--pré-registro-antes-do-piloto) |
+| ☐ | ⚠️ Fechar orçamento e limite de piora | | [roadmap](roadmap.md#passo-4--pré-registro-antes-do-piloto) |
+| ☐ | Ler Berger e Hsu (1996) | | [testes múltiplos](metodologia.md#múltiplos-testes-estrutura-do-veredito) |
+| ☐ | Congelar as regras por hash | [o que congela](passo-4-pre-registro.md#o-que-congela-aqui-por-hash) | [plano §6.3](../02-fase-1-mitiga-erro.md#L614) |
 
-**Pronto quando:** cada par está como "segue", "adiado" ou "não testável hoje", com o número de execuções fixado antes de rodar e o resultado anotado.
+**Pronto quando:** o documento está aprovado, com hash, antes da primeira execução do piloto.
 
-## Passo 5 — Piloto: medir o agente de hoje (sem memória)
-*Quais são os números reais?*
+## Passo 5 — Piloto: a primeira parte do experimento
+*Quais são os números de hoje?*
+
+**20 entradas sorteadas × 5 repetições × 3 braços (sem memória, placebo, com memória) = 100 execuções por braço, 300 no total.** As execuções contam no resultado final.
 
 | ☐ | O que fazer | Entender | Mais detalhe |
 |---|---|---|---|
-| ☐ | ⚠️ Decidir quantas entradas e repetições o piloto roda, e rever o `p_mín` da sonda | [tamanho do piloto](passo-5-piloto.md#tamanho-do-piloto-a-definir) | [roadmap](roadmap.md#passo-5--piloto) |
-| ☐ | Medir com que frequência o erro acontece hoje (entradas sorteadas, sem memória) | [o passo 5](passo-5-piloto.md) | [relatório da volumetria](../04-relatorio-volumetria.md) |
-| ☐ | Medir quanto o erro volta nas entradas do gatilho (sem usar as execuções da sonda) | [o passo 5](passo-5-piloto.md) | [sonda](passo-4-sonda.md) |
-| ☐ | Medir o quanto o resultado depende da entrada e escolher entradas × repetições | [o passo 5](passo-5-piloto.md) | [fórmula](metodologia.md#3-ρ-entre-e-dentro-de-inputs) |
-| ☐ | Medir o custo da execução e do passo em que o erro acontece | [o passo 5](passo-5-piloto.md) | [script](../../../analysis/2026-10-trace-law-flow-third/pipeline/execucao/volumetria_custo_passo.py) |
-| ☐ | ⚠️ Conferir o classificador contra dois leitores | [o passo 5](passo-5-piloto.md) | [classificador](passo-3-classificador.md) |
-| ☐ | ⚠️ Conferir que o injetor entrega a memória no formato do passo 0 | [conferir o injetor](passo-5-piloto.md#conferir-o-injetor-) | [passo 0](passo-0-ambiente.md) |
-| ☐ | Escrever o texto neutro (placebo) de cada memória | [o passo 5](passo-5-piloto.md) | |
+| ☐ | Rodar os três braços, intercalados em ordem sorteada | [o que o piloto é](passo-5-piloto.md#9-estágio-1--o-piloto-a-primeira-parte-do-experimento) | [de onde vêm o 20 e o 5](passo-5-piloto.md#de-onde-vêm-o-20-e-o-5) |
+| ☐ | Conferir, no trace, que a memória chegou ao modelo no formato do passo 0 | [conferir o injetor](passo-5-piloto.md#o-que-o-piloto-mede) | [passo 0](passo-0-ambiente.md) |
+| ☐ | Medir a taxa de erro de hoje (braço sem memória), média (erro-padrão) e `n`; zero erros = "não testável hoje" | [o que o piloto mede](passo-5-piloto.md#o-que-o-piloto-mede) | [Miller](metodologia.md#a-estatística-pelo-miller) |
+| ☐ | Medir o ruído (variância das diferenças por entrada), sem olhar o efeito | [o que o piloto mede](passo-5-piloto.md#o-que-o-piloto-mede) | [Eq. 9](metodologia.md#o-tamanho-do-experimento-pela-eq-9) |
+| ☐ | Medir o custo da execução e do passo em que o erro acontece | [o que o piloto mede](passo-5-piloto.md#o-que-o-piloto-mede) | [script](../../../analysis/2026-10-trace-law-flow-third/pipeline/execucao/volumetria_custo_passo.py) |
+| ☐ | ⚠️ Conferir o classificador contra dois leitores, cegos ao braço | [o que o piloto mede](passo-5-piloto.md#o-que-o-piloto-mede) | [classificador](passo-3-classificador.md) |
 
-**Pronto quando:** para cada par há a frequência do erro hoje, a reprodução no gatilho, as entradas e repetições escolhidas, o custo, o classificador conferido e o placebo escrito.
+**Pronto quando:** há a taxa de hoje, o ruído, o custo e o classificador conferido e congelado.
 
-⚠️ Em aberto, sem ser tarefa: a análise de poder (Miller) pede também o braço com memória, que o piloto não mede ([roadmap](roadmap.md#adendo--05122026-lacuna-na-análise-de-poder)).
-
-## Passo 6 — Pré-registro: travar as regras
-*O que não pode mais mudar?*
+## Passo 6 — Congelar o tamanho
+*Quantas entradas o experimento precisa no total?*
 
 | ☐ | O que fazer | Entender | Mais detalhe |
 |---|---|---|---|
-| ☐ | ⚠️ Fechar orçamento, limite de piora e levas | [em aberto](roadmap.md#14-em-aberto-não-muda-o-desenho) | [roadmap](roadmap.md) |
-| ☐ | Ler Berger e Hsu (1996) | [em aberto](roadmap.md#em-aberto-no-texto-original) | [testes múltiplos](metodologia.md#L139) |
-| ☐ | Congelar tudo por hash | [o que entra](passo-6-pre-registro.md#L5) | [plano §6.3](../02-fase-1-mitiga-erro.md#L614) |
+| ☐ | Recalcular o `e_min` com a taxa e o `s` de hoje | [o que congela](passo-6-tamanho.md#o-que-congela-aqui-por-hash) | [`e_min`](visao-geral.md#4-a-régua-e_min-calculada-não-medida) |
+| ☐ | Calcular o total de entradas pela Eq. 9 (as duas comparações; vale a maior; nunca menos que 20) | [a conta](metodologia.md#o-tamanho-do-experimento-pela-eq-9) | [script](../contas/miller_eq9.py) |
+| ☐ | Rotular de novo as execuções do piloto com o classificador congelado | [o que congela](passo-6-tamanho.md#o-que-congela-aqui-por-hash) | |
+| ☐ | Congelar por hash | [três saídas](passo-6-tamanho.md#o-que-congela-aqui-por-hash) | |
 
-**Pronto quando:** o documento está aprovado, com hash, antes de qualquer dado do experimento final.
+**Pronto quando:** o total, o `e_min` e o classificador estão congelados, antes de rodar o resto.
 
-## Passo 7 — Rodar o experimento
+## Passo 7 — Rodar o resto
 *O mesmo agente, a mesma entrada, só muda a memória.*
 
 | ☐ | O que fazer | Entender | Mais detalhe |
 |---|---|---|---|
-| ☐ | Preparar os três braços | [braços](visao-geral.md#3-os-braços) | [plano §8.1](../02-fase-1-mitiga-erro.md#L652) |
-| ☐ | Rodar intercalado, em ordem sorteada | [execução](passo-7-rodar.md#L9) | [plano §8.2](../02-fase-1-mitiga-erro.md#L702) |
-| ☐ | Rotular cada execução | [rótulos](passo-7-rodar.md#L14) | |
+| ☐ | Rodar as entradas que faltam (as seguintes da reserva), 5 repetições nos 3 braços | [rodar os braços](passo-7-rodar.md) | [plano §8.1](../02-fase-1-mitiga-erro.md#L652) |
+| ☐ | Rodar intercalado, em ordem sorteada | [execução](passo-7-rodar.md) | [plano §8.2](../02-fase-1-mitiga-erro.md#L702) |
+| ☐ | Rotular cada execução | [rótulos](passo-7-rodar.md) | |
 
-**Pronto quando:** todas as execuções previstas existem e estão rotuladas.
+**Pronto quando:** todas as execuções previstas existem e estão rotuladas. Se o piloto bastou, este passo não roda.
 
 ## Passo 8 — Medir
 *O erro caiu? Foi a lição? Quanto custou? Algo piorou?*
 
 | ☐ | O que fazer | Entender | Mais detalhe |
 |---|---|---|---|
-| ☐ | Medir a eficácia | [eficácia](passo-8-medir.md#L5) | [análise](../02-fase-1-mitiga-erro.md#L847) |
-| ☐ | Comparar com os dois controles | [significância](passo-8-medir.md#L10) | [testes múltiplos](metodologia.md#L139) |
-| ☐ | ⚠️ Medir o custo líquido | [custo líquido](passo-8-medir.md#L15) | [medido e previsto](metodologia.md#L146) |
-| ☐ | Conferir as guardas | [guardas](passo-8-medir.md#L20) | |
+| ☐ | Medir a eficácia: diferenças pareadas por entrada (média das 5 execuções), erro-padrão sobre as entradas | [eficácia](passo-8-medir.md) | [Miller](metodologia.md#a-estatística-pelo-miller) |
+| ☐ | Comparar com os dois controles (o `p` do par é o maior dos dois) | [significância](passo-8-medir.md) | [testes múltiplos](metodologia.md#múltiplos-testes-estrutura-do-veredito) |
+| ☐ | Medir o custo líquido (média pelo TCL; mediana e p90 por bootstrap de entradas) | [custo líquido](passo-8-medir.md) | [medido e previsto](metodologia.md#custo-medido--custo-previsto) |
+| ☐ | Conferir as guardas (o `json` entra aqui como informação) | [guardas](passo-8-medir.md) | |
+| ☐ | Reportar média (erro-padrão) e `n`; tabela pareada com diferença, erro-padrão, intervalo e correlação | [como reportar](passo-8-medir.md) | [Miller, Tabela 5](../../literature/miller-2411.00640.md) |
 
-**Pronto quando:** há uma tabela por par, com intervalos.
+**Pronto quando:** há uma tabela com intervalos, no formato do Miller.
 
 ## Passo 9 — Julgar
-*Qual é o resultado de cada par?*
+*Qual é o resultado?*
 
 | ☐ | O que fazer | Entender | Mais detalhe |
 |---|---|---|---|
-| ☐ | ⚠️ Escolher um desfecho por par | [tabela](passo-9-julgar.md#L5) | [critério de sucesso](../02-fase-1-mitiga-erro.md#L747) |
-| ☐ | Declarar até onde vale a conclusão | [escopo](passo-9-julgar.md#11-o-escopo-do-que-se-conclui) | |
+| ☐ | ⚠️ Escolher um desfecho | [tabela](passo-9-julgar.md#L5) | [critério de sucesso](../02-fase-1-mitiga-erro.md#L747) |
+| ☐ | Declarar até onde vale a conclusão (um agente, as duas memórias juntas) | [escopo](passo-9-julgar.md#11-o-escopo-do-que-se-conclui) | |
 
-**Pronto quando:** cada par tem um desfecho e o seu limite escrito.
+**Pronto quando:** há um desfecho e o seu limite escrito.
 
 ---
 
 ## A ficha
 
-Copie a tabela para cada par e preencha a última coluna. **O que é** leva à explicação; **De onde vem** leva ao arquivo com o dado.
+Copie a tabela e preencha a última coluna. **O que é** leva à explicação; **De onde vem** leva ao arquivo com o dado.
 
 | Campo | O que é e como calcular | De onde vem | Preencher |
 |---|---|---|---|
@@ -175,5 +172,5 @@ Copie a tabela para cada par e preencha a última coluna. **O que é** leva à e
 | Erro-alvo | [como preencher](passo-1-ficha.md#erro-alvo) | catálogo (`description`, `nomes`) | |
 | Como a regra reconhece o erro | [como preencher](passo-1-ficha.md#como-a-regra-reconhece-o-erro) | regra da mineração da unidade ([exemplo: sandbox](../../../analysis/2026-10-trace-law-flow-third/pipeline/especificas/mineracao_U_sandbox.py#L29)) | |
 | Taxa histórica (`π`) e período | [o que é](passo-1-ficha.md#taxa-histórica), [como se contou](passo-1-ficha.md#frequência-do-erro-π), [fórmula](../04-relatorio-volumetria.md#L43) | volumetria da unidade ([exemplo: sandbox](../04-relatorio-volumetria.md#L54)), [script](../../../analysis/2026-10-trace-law-flow-third/pipeline/execucao/volumetria_memorias.py) | |
-| Eficácia mínima inicial para compensar | [o que é, com exemplo](passo-1-ficha.md#eficácia-mínima-inicial-para-compensar), [a régua](visao-geral.md#4-a-régua-e_min-calculada-não-medida), [custo do passo](passo-1-ficha.md#custo-do-erro-s), [conta](metodologia.md#L36) | [volumetria, Tabela 3](../04-relatorio-volumetria.md#L100), [script](../../../analysis/2026-10-trace-law-flow-third/pipeline/execucao/volumetria_custo_passo.py) | |
+| Eficácia mínima inicial para compensar | [o que é, com exemplo](passo-1-ficha.md#eficácia-mínima-inicial-para-compensar), [a régua](visao-geral.md#4-a-régua-e_min-calculada-não-medida), [custo do passo](passo-1-ficha.md#custo-do-erro-s), [conta](metodologia.md#o-teste-de-viabilidade-a-triagem-dos-pares) | [volumetria, Tabela 3](../04-relatorio-volumetria.md#L100), [script](../../../analysis/2026-10-trace-law-flow-third/pipeline/execucao/volumetria_custo_passo.py) | |
 | Onde roda e no que difere da produção | [como preencher](passo-1-ficha.md#onde-roda-e-no-que-difere-da-produção) | decisão sua | |

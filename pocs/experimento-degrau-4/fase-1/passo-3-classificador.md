@@ -192,7 +192,7 @@ A base 1 não tem o erro do `JoogleAnalytics`, então esse alvo não foi testado
 
 | Atividade | Quando |
 |---|---|
-| comparar a regra com a leitura de pessoas, e corrigi-la | [piloto](passo-5-piloto.md#L58) |
+| comparar a regra com a leitura de pessoas, e corrigi-la | [piloto](passo-5-piloto.md#o-que-o-piloto-mede) |
 | congelar a regra por hash | fim do piloto |
 | ver se o erro migrou entre os braços | [medição](passo-8-medir.md) |
 

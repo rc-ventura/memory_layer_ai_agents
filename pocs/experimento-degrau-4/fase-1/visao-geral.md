@@ -20,9 +20,9 @@
 
 | # | Premissa | Consequência no desenho |
 |---|---|---|
-| P1 | **O agente de hoje ≠ o agente do histórico** (modelo/prompt podem ter trocado; *exemplo:* um erro já caiu 49%→13% em um mês) | números históricos só escolhem *onde olhar*; a régua usa números **de hoje**, medidos no piloto (a sonda só dá a ordem de grandeza do `p`) |
+| P1 | **O agente de hoje ≠ o agente do histórico** (modelo/prompt podem ter trocado; *exemplo:* um erro já caiu 49%→13% em um mês) | números históricos só escolhem *onde olhar*; a régua usa números **de hoje**, medidos no piloto |
 | P2 | **O agente é estocástico** — o mesmo input erra hoje e acerta amanhã | unidade de inferência = **input**; repetições `K` do mesmo input; pareamento por input |
-| P3 | **O erro tem mecanismo** — dispara quando certas condições se encontram | o erro **concentra** em inputs, não é loteria uniforme → existe o gatilho (inputs que já erraram) |
+| P3 | **O erro tem mecanismo** — dispara quando certas condições se encontram | o erro **concentra** em inputs, não é loteria uniforme → existe o gatilho (inputs que já erraram), usado só quando o erro é raro |
 | P4 | **Quem define o erro também o mede** (mesma regra) | a medida pode errar ou ser deslocada → guardas: migração na unidade, leitores cegos, regra congelada |
 | P5 | **A observação é a execução** (binária: erro aconteceu?) — passos da mesma execução não são independentes | taxa por execução, não por passo |
 | P6 | **"Compensa" é conta de população** — injeção paga `c` em 100% das execuções, economiza `s` só nas `π` que errariam | precisa de amostra da população (sorteado), não só de inputs que erram |
@@ -31,11 +31,11 @@ E o porquê de cada uma:
 
 *Antes de tudo, uma palavra:* **input** = a tarefa que o usuário dá ao agente (o documento a analisar, a petição a responder, o caso a rotear). Cada vez que o agente roda um input, gera uma **execução** — o trace completo daquela rodada.
 
-**P1 — o agente de hoje não é o do histórico.** Modelo e prompt mudam sob nossos pés (*exemplo, unidade sandbox:* num agente, um erro caiu de 49% para 13% em um único mês). Consequência: os dois números históricos que a volumetria mediu — `π` (a taxa de erro: em quantas execuções ele aparece) e `s` (o custo em tokens do passo que errou) — servem só para *escolher onde olhar* (triagem). Todos os números que entram na régua do veredito — `π`, `p`, `ρ` e o próprio `s` — são re-medidos no agente de hoje, no piloto (a sonda só confirma que o erro existe e dá a ordem de grandeza do `p`).
+**P1 — o agente de hoje não é o do histórico.** Modelo e prompt mudam sob nossos pés (*exemplo, unidade sandbox:* num agente, um erro caiu de 49% para 13% em um único mês). Consequência: os dois números históricos que a volumetria mediu — `π` (a taxa de erro: em quantas execuções ele aparece) e `s` (o custo em tokens do passo que errou) — servem só para *escolher onde olhar* (triagem). Todos os números que entram na régua do veredito — `π`, o ruído da Eq. 9 do Miller e o próprio `s` — são medidos no agente de hoje, no piloto.
 
-**P2 — o agente é estocástico.** O mesmo input, rodado hoje e amanhã, dá resultados diferentes — o erro não é determinístico. Consequência: o experimento não roda nem "um input só muitas vezes" nem "inputs diferentes uma vez só" — roda **`N` inputs distintos, cada um `K` vezes** (cada repetição = uma execução nova, com seu próprio trace). E a comparação entre braços é feita **dentro de cada input** (pareada) — assim a "dificuldade" do input sai da conta e só sobra o efeito da memória. `N` e `K` são decididos no piloto (§9, passo 3).
+**P2 — o agente é estocástico.** O mesmo input, rodado hoje e amanhã, dá resultados diferentes — o erro não é determinístico. Consequência: o experimento não roda nem "um input só muitas vezes" nem "inputs diferentes uma vez só" — roda **`N` inputs distintos, cada um `K` vezes** (cada repetição = uma execução nova, com seu próprio trace). E a comparação entre braços é feita **dentro de cada input** (pareada) — assim a "dificuldade" do input sai da conta e só sobra o efeito da memória (Miller 2024, Eq. 7). `K` = 5; `N` sai da Eq. 9 do Miller no fim do piloto ([passo 5](passo-5-piloto.md)).
 
-**P3 — o erro tem mecanismo, e é isso que cria o gatilho.** O erro não é uma loteria uniforme: ele dispara quando certas condições do input se encontram — é esse padrão identificável, com gatilho claro, que a lição da memória tenta ensinar o agente a evitar (a memória só existe porque a mineração achou esse padrão). Daí vem a aposta do desenho: um input que já produziu o erro carrega a condição, então tende a errar de novo — essa chance é a **taxa de reprodução `p`**. Ela **nunca foi medida** (a volumetria mediu `π` e `s`, não `p`): é a porta zero que a mede pela primeira vez, e é dela que sai quantas execuções bastam para ver o erro ao menos uma vez. E é a outra metade da premissa que faz o gatilho valer a pena: se `p` for muito maior que `π` — o erro concentrado em poucos inputs —, procurar o erro onde ele já aconteceu custa ordens de grandeza menos execuções do que sortear inputs da população; se `p` sair perto de `π`, não há concentração, o gatilho não encurta nada e o par morre na triagem. É também por isso que não dá para congelar **um** input aleatório qualquer e rodá-lo cem vezes: ele provavelmente não carrega a condição do mecanismo, nunca erra, e o experimento nasce morto (`0 × 0 × 0` erros nos três braços). **Corolário:** o desenho usa **dois** conjuntos — o **gatilho** (inputs recuperados de execuções que já erraram: é onde a eficácia pode ser medida) e o **sorteado** (amostra aleatória da produção: é a população real, de onde saem `π` e o custo líquido). No confirmatório roda-se reprodução *e* população — cada conjunto responde à pergunta que consegue responder (§10, passo 1).
+**P3 — o erro tem mecanismo, e é isso que cria o gatilho.** O erro não é uma loteria uniforme: ele dispara quando certas condições do input se encontram — é esse padrão identificável, com gatilho claro, que a lição da memória tenta ensinar o agente a evitar (a memória só existe porque a mineração achou esse padrão). Daí vem a ideia do gatilho: um input que já produziu o erro carrega a condição, então tende a errar de novo — essa chance é a **taxa de reprodução `p`**. Se `p` for muito maior que `π` — o erro concentrado em poucos inputs —, procurar o erro onde ele já aconteceu custa ordens de grandeza menos execuções do que sortear inputs da população. É também por isso que não dá para congelar **um** input aleatório qualquer e rodá-lo cem vezes: ele provavelmente não carrega a condição do mecanismo, nunca erra, e o experimento nasce morto (`0 × 0 × 0` erros nos três braços). **Corolário (decidido em 21/12/2026):** o padrão é o **sorteado** (amostra aleatória da produção: a população real, de onde saem a eficácia, `π` e o custo líquido); o **gatilho** (inputs que já erraram) só entra quando o erro é raro demais para o sorteado. O experimento de agora roda um agente só, o JoogleAnalytics, só com sorteadas ([passo 2](passo-2-entradas.md)).
 
 **P4 — quem define o erro também o mede.** A mesma regra (a assinatura da unidade) que classificou os erros na mineração é a que rotula as execuções do experimento. Isso é bom (consistência) e perigoso (se a regra erra, erra em todo lugar — e a memória pode só *deslocar* o erro para um padrão que ela não reconhece). Por isso existem as guardas: migração na unidade, leitores cegos, regra congelada por hash.
 
@@ -67,7 +67,7 @@ E o porquê de cada uma:
 - `média(com_memória) − média(placebo)` = **a economia dos passos evitados** — como memória e placebo incham o prompt igual, a diferença entre eles é o que o *conteúdo útil* economizou;
 - `média(placebo) − média(sem_memória)` = **o custo puro da injeção** — deve dar ≈ `c`, e é o cheque de que o placebo incha o prompt como a memória.
 
-Sobre a "distribuição": cada execução tem seu custo — umas gastam 5 mil tokens, outras 200 mil — e essa pilha de valores é o que se resume em três estatísticas: **média** (o orçamento é aditivo — o que se paga no fim do mês é a soma), **mediana** (a execução típica) e **p90** (a cauda longa, onde a economia mora). O **intervalo por bootstrap** é como se mede a incerteza delas sem assumir formato de distribuição: re-sorteiam-se as execuções observadas milhares de vezes e vê-se o quanto cada estatística oscila (→ [metodologia](metodologia.md#L16), a escrever).
+Sobre a "distribuição": cada execução tem seu custo — umas gastam 5 mil tokens, outras 200 mil — e essa pilha de valores é o que se resume em três estatísticas: **média** (o orçamento é aditivo — o que se paga no fim do mês é a soma), **mediana** (a execução típica) e **p90** (a cauda longa, onde a economia mora). A incerteza da **média** sai pelo TCL, sobre as diferenças por input, como no Miller; a da **mediana e do p90**, por bootstrap que re-sorteia inputs (→ [metodologia](metodologia.md#a-estatística-pelo-miller)).
 
 **Tempo — reportado, nunca régua.** Mede-se os segundos da execução inteira (do primeiro ao último passo), mas ele **não entra em nenhum critério de sucesso**: depende da fila e da carga do gateway, não da memória. Dinheiro, na prática, é `tokens × preço do gateway`.
 
@@ -89,7 +89,6 @@ Sobre a "distribuição": cada execução tem seu custo — umas gastam 5 mil to
 | **sem memória** | nada (agente de produção) | referência — dá o `π` e o custo base |
 | **placebo** | texto **verdadeiro**, mesmo invólucro, mesmo tamanho (±10%), **sem relação com a tarefa** — NÃO é aleatório | separa "memória mitiga" de "mexer no prompt mitiga" |
 | **com memória** | a lição revisada | eficácia + custo líquido |
-| autogerada | memória gerada pelo próprio agente | **exploratório, fora do veredito** (ensaio da fase 2) |
 
 E o porquê de cada um:
 
@@ -99,7 +98,7 @@ E o porquê de cada um:
 
 **Com memória — o tratamento.** A lição revisada, injetada no invólucro que a plataforma reservar para isso (§6). É o braço que responde a pergunta — sua taxa de erro contra as outras duas dá a eficácia; seus tokens contra os outros dois dão o custo líquido.
 
-**Autogerada — o ensaio da fase 2.** Um braço extra em que o próprio agente escreve a memória a partir do erro. Não entra no veredito (fora da correção de múltiplos testes — o Holm, §12/[metodologia](metodologia.md#L139) — e fora do pré-registro como hipótese): roda junto porque é barato e já mede se memória autogerada tem chance — munição para a fase seguinte.
+**Braço autogerado em espera (decidido em 21/12/2026).** O braço em que o próprio agente escreve a memória (decidido em 13/11 como quarto braço exploratório) fica **fora do experimento principal**, para simplificar o desenho. Ele continua existindo: pode rodar depois como **experimento alternativo**, à parte, comparando a memória revisada com a que o agente escreve sozinho. **Antes, falta uma peça:** hoje o pipeline que produz a memória é todo determinístico, e o braço autogerado precisa que uma LLM escreva a lição a partir do erro ([experimentos alternativos](roadmap.md#experimentos-alternativos-depois-do-experimento-principal)).
 
 Duas comparações por par (memória > sem; memória > placebo) — como o veredito usa as duas é assunto do estágio 2, passo 5. Placebo × sem é só descritivo (sanity check).
 
@@ -115,7 +114,7 @@ e_min = c / (π · s)
 
 Derivação: a memória economiza `e·π·s` por execução (evita a fração `e` dos erros, que aconteceriam em `π` das execuções e custariam `s` cada) e custa `c` sempre; compensa quando `e·π·s ≥ c`. Break-even por valor esperado — auditável com 3 números, não vem de artigo. É a mesma ideia do ponto de equilíbrio `c/(c+s)` do plano geral §8.2.
 
-**`e_min` já contém o custo:** eficácia > `e_min` = "mitiga E compensa *na previsão*". O custo líquido **medido** é a conferência empírica — se a eficácia passa da barra mas o custo sai positivo, alguma premissa furou (`s` estimado com poucos erros, cauda, canais do modelo). `e_min` decide se a aposta valia a pena; o custo líquido diz se ela se pagou. **Na triagem (passo 1)**, o `e_min` com `π` histórico é o único teste de viabilidade: abaixo de 100%, o par segue para a sonda ([passo 1](passo-1-ficha.md)).
+**`e_min` já contém o custo:** eficácia > `e_min` = "mitiga E compensa *na previsão*". O custo líquido **medido** é a conferência empírica — se a eficácia passa da barra mas o custo sai positivo, alguma premissa furou (`s` estimado com poucos erros, cauda, canais do modelo). `e_min` decide se a aposta valia a pena; o custo líquido diz se ela se pagou. **Na triagem (passo 1)**, o `e_min` com `π` histórico é o único teste de viabilidade: abaixo de 100%, o par segue para o piloto ([passo 1](passo-1-ficha.md)).
 
 ## 5. A linha do tempo (ordem dos estágios)
 
@@ -124,14 +123,16 @@ PREPARAÇÃO → ambiente fechado, código lido, aprovações
    ↓
 VOLUMETRIA (trace histórico) → π + s → teste de viabilidade (e_min inicial)
    ↓
-ESTÁGIO 0 — sonda          → "o erro existe hoje?" (binária)
+PRÉ-REGISTRO (1ª parte)    → congela hipótese, teste, efeito, regras do piloto, textos (memória, placebo, injeção)
    ↓
-ESTÁGIO 1 — piloto         → calibra o instrumento (π, p, ρ, s, custo, classificador, placebo)
+PILOTO                     → 3 braços × 20 inputs sorteados × 5 repetições; mede π, ruído, s, custo, classificador
    ↓
-PRÉ-REGISTRO               → congela tudo por hash: n, N, K, e_min, réguas, textos
+PRÉ-REGISTRO (2ª parte)    → congela e_min, classificador e o total de inputs (Eq. 9 do Miller)
    ↓
-ESTÁGIO 2 — confirmatório  → 3 braços × N inputs × K repetições → 1 dos 7 desfechos por par
+O RESTO DO EXPERIMENTO     → 3 braços × os inputs que faltam × 5 → 1 dos 7 desfechos (análise com piloto + resto)
 ```
+
+A sonda (o antigo estágio 0) e o replay de passo **saíram em 21/12/2026**; o piloto passou a ser a primeira parte do experimento e as execuções dele contam ([roadmap](roadmap.md#a-sonda-retirada-em-21122026), [passo 5](passo-5-piloto.md)).
 
 ## Onde está cada seção
 
@@ -142,8 +143,8 @@ Os números de seção (§) do texto original foram mantidos.
 | §0 a §5 | este arquivo |
 | §6 | [passo 0](passo-0-ambiente.md) |
 | §7 e §15 | [passo 1](passo-1-ficha.md) |
-| §8 | [passo 4](passo-4-sonda.md) |
-| §9 | [passo 5](passo-5-piloto.md), com o que vai ao [pré-registro](passo-6-pre-registro.md) |
+| §8 | a sonda, retirada em 21/12/2026 ([roadmap](roadmap.md#a-sonda-retirada-em-21122026)); o passo 4 passou a ser o [pré-registro das regras](passo-4-pre-registro.md) |
+| §9 | [passo 5](passo-5-piloto.md), com o que congela antes ([passo 4](passo-4-pre-registro.md)) e depois ([passo 6](passo-6-tamanho.md)) |
 | §10 | [passo 2](passo-2-entradas.md), [passo 7](passo-7-rodar.md), [passo 8](passo-8-medir.md) e [passo 9](passo-9-julgar.md) |
 | §11 | [passo 9](passo-9-julgar.md) |
 | §12 | [metodologia](metodologia.md) |

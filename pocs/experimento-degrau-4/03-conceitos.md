@@ -87,6 +87,8 @@ que cerca de 0,3%** (a **regra dos três**: o limite superior é `3 ÷ n`).
 
 ## 4. Replay: o que é, e se dá para congelar
 
+> **Desde 21/12/2026 a fase 1 não usa o replay de passo** (saiu junto com a sonda; [roadmap da fase 1](fase-1/roadmap.md#a-sonda-retirada-em-21122026)). O conceito fica aqui porque o [plano geral](01-plano-geral.md) (§7.1) ainda o usa.
+
 Pensando só no essencial, "refazer" uma execução pode significar quatro coisas diferentes:
 
 | Tipo | O que se congela | O que ainda varia | Serve para testar a memória? |
@@ -224,7 +226,7 @@ Nenhum foi lido por você. O nível de cada um está na última coluna (📝 res
 
 | Artigo | O que é | O que levamos | Nível |
 |---|---|---|---|
-| **Miller (2024)** — *Adding Error Bars to Evals* | estatística de avaliação de LLMs | erro-padrão, intervalo, pareamento, quantas repetições (§3 do plano geral) | 🔎 ([fichamento](../literature/miller-2411.00640.md)) |
+| **Miller (2024)** — *Adding Error Bars to Evals* | estatística de avaliação de LLMs | erro-padrão, intervalo, pareamento, quantas repetições (§3 do plano geral); desde 21/12/2026, o critério estatístico da fase 1 | 🔎✅ (lido pelo Rafael em 21/12/2026; [fichamento](../literature/miller-2411.00640.md)) |
 | **Holm (1979)** | regra para vários testes | o §7 acima | 📝 só referência |
 | **Barnett et al. (2005)** — regressão à média | selecionar casos extremos engana: eles tendem ao meio sozinhos | o braço sem memória rodado de novo nos mesmos inputs | 📝 |
 | **Bowyer et al. (2025)** — *Don't use the CLT…* | com poucas centenas de casos, a fórmula normal subestima a incerteza | usar intervalos exatos ou bayesianos em amostras pequenas | 📝 |

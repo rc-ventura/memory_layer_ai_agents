@@ -1,0 +1,27 @@
+# Fase 1 — passo 4: pré-registro (as regras, antes do piloto)
+
+[Checklist](checklist.md) · [Visão geral](visao-geral.md) · [Metodologia](metodologia.md) · [Roadmap](roadmap.md)
+
+> **Desde 21/12/2026.** Este passo era a sonda, retirada nessa data (para onde foi cada peça: [roadmap](roadmap.md#a-sonda-retirada-em-21122026)). O pré-registro passou a ter dois momentos: **as regras, aqui, antes do piloto**, e **o tamanho, no [passo 6](passo-6-tamanho.md), depois dele**.
+
+**Por que antes do piloto:** o piloto é a primeira parte do experimento e as execuções dele contam no resultado ([passo 5](passo-5-piloto.md)). Uma regra escrita depois de ver o piloto poderia ser escolhida para dar o veredito; por isso tudo o que o piloto não precisa medir congela antes dele.
+
+**Pronto quando:** o documento está aprovado, com hash, antes da primeira execução do piloto.
+
+## O que congela aqui (por hash)
+
+```
+hipótese e teste       → memória < sem memória e memória < placebo, pareados por entrada (Miller, Eq. 7);
+                         o p do par é o maior dos dois (interseção-união)
+erro principal         → no JoogleAnalytics, o do pandas; o do json é só informativo
+efeito da Eq. 9        → a memória corta o erro pela metade (δ = metade da taxa sem memória)
+confiança              → 5% de sinal à toa, 80% de poder (um agente só: sem divisão entre pares)
+piloto                 → 20 entradas × 5 repetições × 3 braços, entradas sorteadas, na ordem da reserva
+regras do piloto       → o piloto não decide nada pelo efeito; o recálculo usa só o ruído e a taxa sem memória;
+                         o total nunca abaixo de 20; zero erros sem memória = "não testável hoje"
+textos                 → memória, placebo, formato da injeção
+reserva                → a ordem sorteada das entradas, com hash
+reporte                → média (erro-padrão) e n; comparações com diferença, erro-padrão, intervalo e correlação
+```
+
+⚠️ Ainda a decidir antes deste passo fechar: como garantir na prática que o piloto não mostra o efeito, o orçamento, o limite da fração de entradas que pioram, e a leitura de Berger e Hsu (1996) ([roadmap](roadmap.md#passo-4--pré-registro-antes-do-piloto)).

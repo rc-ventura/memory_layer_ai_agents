@@ -10,7 +10,7 @@
 
 ## 7. Os conceitos: frequência do erro, custo do erro e `e_min`
 
-As três medidas saem do trace histórico, antes de gastar um token com experimento. De dentro do ambiente da base só saem contagens, nomes de papel e meses: nenhum identificador, nenhum texto de caso. Elas servem para **escolher o que testar**. Os números que julgam a memória são medidos de novo no agente de hoje (sonda e piloto), porque modelo e prompt mudam.
+As três medidas saem do trace histórico, antes de gastar um token com experimento. De dentro do ambiente da base só saem contagens, nomes de papel e meses: nenhum identificador, nenhum texto de caso. Elas servem para **escolher o que testar**. Os números que julgam a memória são medidos de novo no agente de hoje (no piloto), porque modelo e prompt mudam.
 
 ### Frequência do erro (`π`)
 
@@ -83,7 +83,7 @@ Como parte das entradas é hipótese, a conta é feita em **faixa**, do cenário
 | Situação | Resultado |
 |---|---|
 | até o cenário otimista passa de 100% | **sai** |
-| fica abaixo de 100% | **entra**: segue para a sonda |
+| fica abaixo de 100% | **entra**: segue para o piloto |
 | a faixa cruza 100% | **entra**, e o piloto decide |
 | o erro não aparece no período (`π` = 0) | não se calcula; o agente só pode servir para verificar dano |
 | unidade ainda não minerada | **candidato**: falta minerar |
@@ -114,6 +114,8 @@ O agente não sai do catálogo de memórias: uma memória global não tem agente
 No [catálogo `memorias.json`](../../../analysis/registros/memorias.json), procurar o `id`. Usar só memória com `degrau` 3 e copiar o texto de `correction_guidance` sem reescrever, porque a revisão vale para aquele texto. Conferir `vale_junto_com` (precisa ir junto com outra) e `nao_vale_em` (agentes onde não entra).
 
 *Exemplo:* `U_sandbox.C.JoogleAnalytics`, "Importe antes de usar: import pandas as pd.", junto com `U_sandbox.C`, "Importe antes de usar: import json, import re, import datetime."
+
+**No JoogleAnalytics, o experimento de agora (decidido em 21/12/2026):** as duas memórias entram **juntas** no braço com memória, como manda o `vale_junto_com` (decisão de 30/10: a linha que falha usa `pandas` e `json` sem importar nenhum dos dois). O **erro principal é o do `pandas`**: é dele que sai o veredito, num teste só. O erro do `json` é contado nas mesmas execuções, só como informação (ele caiu para 1,4% em agosto e pode ser raro demais hoje para um veredito com entradas sorteadas).
 
 ### Erro-alvo
 

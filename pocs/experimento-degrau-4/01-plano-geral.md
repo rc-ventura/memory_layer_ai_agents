@@ -625,10 +625,12 @@ fecha-se na etapa 3, com o número do piloto.
 
 ### 9.3 Como K (repetições) e N (tarefas) são decididos
 
-> **Status: em discussão (12/11/2026).** Esta seção se apoia no Miller (2024), cujo fichamento é 🔎 e ainda **falta o ✅**
-> do Rafael ([`literature/miller-2411.00640.md`](../literature/miller-2411.00640.md)). Depois da leitura dele, a seção é
+> **Status: em discussão (12/11/2026).** Esta seção se apoia no Miller (2024), cujo fichamento era 🔎 e passou a 🔎✅
+> (lido pelo Rafael em 21/12/2026) ([`literature/miller-2411.00640.md`](../literature/miller-2411.00640.md)). Depois da leitura dele, a seção é
 > fechada ou ajustada, e a discussão continua: o que ainda está aberto está no §15 (decisões 7 a 9). Os valores de
 > partida do §9.2 valem até lá.
+>
+> **Nota de 21/12/2026:** na fase 1, a decisão saiu por outro caminho: o tamanho pela Eq. 9 (pareada), com o ruído medido num piloto de três braços que conta no final, e não pela fórmula `N = n·(1+(K−1)ρ)/K` abaixo ([metodologia da fase 1](fase-1/metodologia.md#o-tamanho-do-experimento-pela-eq-9)). Se este plano segue o mesmo caminho é a decisão 9 do §15.
 
 **O que o Miller (2024, §3.1) dá.** A variância da taxa medida é `(Var(x) + E[σ²]/K) / N`: a variação **entre tarefas**
 `Var(x)` só diminui com mais tarefas; a variação **dentro** da tarefa `E[σ²]` diminui com as repetições `K`. A razão
@@ -877,7 +879,7 @@ Decisões do protocolo (valem para toda unidade):
    tabela de `K`.
 8. **A estabilidade (`pass^k`) é medida confirmatória ou secundária?** Hoje é secundária (§8.4). Se for confirmatória,
    ela exige `K ≥ 3` mesmo que a estatística pedisse menos, e o §9.3 passa a ter esse piso.
-9. **Fechar o §9.3 depois da leitura do Miller pelo Rafael.** Hoje a seção está marcada como em discussão. Pontos a levar
+9. **Fechar o §9.3 depois da leitura do Miller pelo Rafael.** Hoje a seção está marcada como em discussão. *O Miller foi lido em 21/12/2026, e a fase 1 adotou, no mesmo dia: o tamanho pela Eq. 9; o piloto com os três braços, que conta no final (piloto interno); e o `K` de 5 no piloto ([metodologia da fase 1](fase-1/metodologia.md#a-estatística-pelo-miller)). Falta decidir se este plano segue o mesmo caminho: hoje o piloto dele roda só sem memória (§9.2) e fica fora do confirmatório (§7).* Pontos a levar
    para essa conversa: (a) se "poucas repetições, muitas tarefas" se mantém como regra de partida; (b) quantos geradores
    por espelho, já que tarefas do mesmo gerador se parecem; (c) o custo `c` de uma tarefa a mais, que se mede na etapa 2.
 
@@ -921,7 +923,7 @@ buscados de novo**: o identificador vem das notas já existentes em `papers/` e 
 que o resumo lido, por um agente, em 12/11: **Miller (2024)**, o PDF inteiro, com fichamento em
 [`pocs/literature/miller-2411.00640.md`](../literature/miller-2411.00640.md); **Gloaguen et al.** (o texto do
 arXiv, quase inteiro: desenho, medidas, estatística e limites conferidos); e o **SkillsBench** (as páginas de resumo da
-v1 e da v4). **Nenhum foi lido pelo Rafael** (o fichamento do Miller está marcado como 🔎, falta o ✅); os outros números
+v1 e da v4). **Nenhum foi lido pelo Rafael** naquela data (o Miller passou a 🔎✅ em 21/12/2026); os outros números
 citados vêm dos resumos.
 
 *Fontes internas que o plano usa:* a [hipótese de arquitetura](../../discussion/hipoteses/knowledge-as-infra-architecture-hypothesis.md)
