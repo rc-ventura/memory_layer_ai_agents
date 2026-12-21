@@ -73,7 +73,7 @@ Sobre a "distribuição": cada execução tem seu custo — umas gastam 5 mil to
 
 **Guardas — como a eficácia pode mentir.** Três frentes, cada uma contra uma forma de enganar a si mesmo:
 
-**1. A régua mede direito?** O classificador é toda a medida — se ele rotula errado, o experimento mede uma ilusão com precisão linda. No piloto, leitores humanos rotulam uma amostra de execuções (o gabarito) e a regra é comparada com eles: **sensibilidade** (dos erros de verdade, quantos ela achou) e **precisão** (dos marcados, quantos eram erro). Depois disso ela congela por hash.
+**1. A régua mede direito?** O classificador é toda a medida — se ele rotula errado, o experimento mede uma ilusão com precisão linda. No piloto, dois agentes de leitura rotulam uma amostra de execuções, e o pesquisador julga as discordâncias (o gabarito) e a regra é comparada com eles: **sensibilidade** (dos erros de verdade, quantos ela achou) e **precisão** (dos marcados, quantos eram erro). Depois disso ela congela por hash.
 
 **2. O erro mudou de endereço?** A unidade agrupa os padrões de erro da mesma causa; o alvo é um padrão só. Se a memória cura o padrão-alvo mas o agente passa a errar pelo submecanismo vizinho, o alvo zera e a migração sobe — **deslocou, não mitigou**. Mede-se contando, por execução e por braço, os erros **da unidade fora do padrão-alvo** — que é também o que a comparação regra estrita × ampla faria, então uma guarda só cobre as duas. (Atenção ao nome: no pipeline, "resíduo" é o balde dos erros que não casam com **nenhuma** unidade — outra coisa.)
 

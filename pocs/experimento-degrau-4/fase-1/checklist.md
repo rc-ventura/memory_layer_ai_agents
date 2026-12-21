@@ -91,8 +91,7 @@
 |---|---|---|---|
 | ☐ | Fixar o efeito a enxergar: queda de 1/4, com reserva de 1/3; desenho fixo (inconclusivo = experimento novo) | [o que congela](passo-4-pre-registro.md#o-que-congela-aqui-por-hash) | [por que 1/4](metodologia.md#o-tamanho-do-experimento-pela-eq-9) |
 | ☐ | Escrever a memória e o placebo (mesmo invólucro, mesmo tamanho ±10%, sem relação com a tarefa) e aprovar | [o que precisa estar pronto](passo-5-piloto.md#o-que-precisa-estar-pronto-antes-do-piloto) | [braços](visao-geral.md#3-os-braços) |
-| ☐ | ⚠️ Decidir como o piloto não mostra o efeito na prática | [regras do piloto](passo-5-piloto.md#o-tamanho-do-experimento-sai-no-fim-do-piloto) | [roadmap](roadmap.md#passo-4--pré-registro-antes-do-piloto) |
-| ☐ | ⚠️ Fechar orçamento e limite de piora | | [roadmap](roadmap.md#passo-4--pré-registro-antes-do-piloto) |
+| ☐ | Escrever o script do piloto: imprime só a taxa sem memória, o ruído e o custo; os resultados por braço ficam fechados até o passo 8 | [regras do piloto](passo-5-piloto.md#o-tamanho-do-experimento-sai-no-fim-do-piloto) | || ☐ | ⚠️ Fechar orçamento e limite de piora | | [roadmap](roadmap.md#passo-4--pré-registro-antes-do-piloto) |
 | ☐ | Ler Berger e Hsu (1996) | | [testes múltiplos](metodologia.md#múltiplos-testes-estrutura-do-veredito) |
 | ☐ | Congelar as regras por hash | [o que congela](passo-4-pre-registro.md#o-que-congela-aqui-por-hash) | [plano §6.3](../02-fase-1-mitiga-erro.md#L614) |
 
@@ -106,11 +105,11 @@
 | ☐ | O que fazer | Entender | Mais detalhe |
 |---|---|---|---|
 | ☐ | Rodar os três braços, intercalados em ordem sorteada | [o que o piloto é](passo-5-piloto.md#9-estágio-1--o-piloto-a-primeira-parte-do-experimento) | [de onde vêm o 20 e o 5](passo-5-piloto.md#de-onde-vêm-o-20-e-o-5) |
-| ☐ | Conferir, no trace, que a memória chegou ao modelo no formato do passo 0 | [conferir o injetor](passo-5-piloto.md#o-que-o-piloto-mede) | [passo 0](passo-0-ambiente.md) |
+| ☐ | Conferir, pelo script, que a memória chegou ao modelo no formato do passo 0, sem ver se a execução errou | [conferir o injetor](passo-5-piloto.md#o-que-o-piloto-mede) | [passo 0](passo-0-ambiente.md) |
 | ☐ | Medir a taxa de erro de hoje (braço sem memória), média (erro-padrão) e `n`; zero erros = "não testável hoje" | [o que o piloto mede](passo-5-piloto.md#o-que-o-piloto-mede) | [Miller](metodologia.md#a-estatística-pelo-miller) |
-| ☐ | Medir o ruído (variância das diferenças por entrada), sem olhar o efeito | [o que o piloto mede](passo-5-piloto.md#o-que-o-piloto-mede) | [Eq. 9](metodologia.md#o-tamanho-do-experimento-pela-eq-9) |
+| ☐ | Medir o ruído (variância das diferenças por entrada, separada por comparação), sem olhar o efeito | [o que o piloto mede](passo-5-piloto.md#o-que-o-piloto-mede) | [Eq. 9](metodologia.md#o-tamanho-do-experimento-pela-eq-9) |
 | ☐ | Medir o custo da execução e do passo em que o erro acontece | [o que o piloto mede](passo-5-piloto.md#o-que-o-piloto-mede) | [script](../../../analysis/2026-10-trace-law-flow-third/pipeline/execucao/volumetria_custo_passo.py) |
-| ☐ | ⚠️ Conferir o classificador contra dois leitores, cegos ao braço | [o que o piloto mede](passo-5-piloto.md#o-que-o-piloto-mede) | [classificador](passo-3-classificador.md) |
+| ☐ | Conferir o classificador contra dois leitores, cegos ao braço: 30 "errou" + 30 "não errou", sorteadas dos três braços juntos; leem os dois agentes de leitura do kit, e o pesquisador julga as discordâncias; sensibilidade e precisão de pelo menos 90%, senão corrige e refaz | [o que o piloto mede](passo-5-piloto.md#o-que-o-piloto-mede) | [classificador](passo-3-classificador.md) |
 
 **Pronto quando:** há a taxa de hoje, o ruído, o custo e o classificador conferido e congelado.
 
@@ -144,6 +143,7 @@
 |---|---|---|---|
 | ☐ | Medir a eficácia: diferenças pareadas por entrada (média das 5 execuções), erro-padrão sobre as entradas | [eficácia](passo-8-medir.md) | [Miller](metodologia.md#a-estatística-pelo-miller) |
 | ☐ | Comparar com os dois controles (o `p` do par é o maior dos dois) | [significância](passo-8-medir.md) | [testes múltiplos](metodologia.md#múltiplos-testes-estrutura-do-veredito) |
+| ☐ | Rodar a conferência sem as 20 entradas do piloto (mesmo arquivo, sem rodar o agente de novo; compara-se queda e intervalo; o veredito é da análise com todas) | [conferência](passo-8-medir.md) | [piloto interno](metodologia.md#o-piloto-interno) |
 | ☐ | Medir o custo líquido (média pelo TCL; mediana e p90 por bootstrap de entradas) | [custo líquido](passo-8-medir.md) | [medido e previsto](metodologia.md#custo-medido--custo-previsto) |
 | ☐ | Conferir as guardas (o `json` entra aqui como informação) | [guardas](passo-8-medir.md) | |
 | ☐ | Reportar média (erro-padrão) e `n`; tabela pareada com diferença, erro-padrão, intervalo e correlação | [como reportar](passo-8-medir.md) | [Miller, Tabela 5](../../literature/miller-2411.00640.md) |

@@ -141,7 +141,7 @@ Decidido em 21/12/2026: as execuções do piloto **contam** no experimento final
 | reaproveitar, sem o piloto decidir nada pelo efeito | 5,3% |
 | reaproveitar, mas só seguir se o piloto mostrou queda | 9,2% |
 
-**As regras** ([passo 5](passo-5-piloto.md#o-tamanho-do-experimento-sai-no-fim-do-piloto)): o piloto não decide se o par segue pelo efeito; o recálculo usa só o ruído e a taxa sem memória; o total nunca fica abaixo das 20 entradas do piloto. ⚠️ Em aberto: como garantir a primeira na prática (proposta: o script imprime só o ruído e a taxa sem memória) e se a variância se calcula sem separar os braços, como em Kieser & Friede ([roadmap](roadmap.md#passo-4--pré-registro-antes-do-piloto)).
+**As regras** ([passo 5](passo-5-piloto.md#o-tamanho-do-experimento-sai-no-fim-do-piloto)): o piloto não decide se o par segue pelo efeito; o recálculo usa só o ruído e a taxa sem memória; o total nunca fica abaixo das 20 entradas do piloto. A primeira se garante pelo script do piloto, que imprime só a taxa sem memória, o ruído e o custo, e guarda os resultados por braço num arquivo que só se abre no passo 8 (decidido em 21/12/2026; [passo 5](passo-5-piloto.md#o-tamanho-do-experimento-sai-no-fim-do-piloto)). O ruído se calcula separado por comparação (a variância das diferenças por entrada, como a Eq. 9 pede), e o script imprime só esse número; misturar os braços, como em Kieser & Friede, foi descartado (decidido em 21/12/2026; o porquê no [passo 5](passo-5-piloto.md#o-tamanho-do-experimento-sai-no-fim-do-piloto)). No fim, a análise roda também **sem as 20 entradas do piloto**, como conferência: mesmo arquivo, nenhuma execução a mais, comparando queda e intervalo; o veredito é sempre o da análise com todas as entradas (decidido em 21/12/2026; [passo 8](passo-8-medir.md)).
 
 ### Múltiplos testes (estrutura do veredito)
 
@@ -177,7 +177,6 @@ Cada peça do desenho descansa em maquinário metodológico estabelecido; a cont
 - Berger & Hsu (1996) — ler antes do pré-registro;
 - fichamento do MERIT em texto completo (o desenho diz: antes de fixar o §5 do plano);
 - fichamento de Wittes & Brittain (1990) e Kieser & Friede (2003), se o piloto interno precisar ser defendido além do resumo;
-- como o piloto não mostra o efeito na prática, e se a variância do recálculo se calcula sem separar os braços;
 - o que é uma família de entradas no JoogleAnalytics (decide se o erro-padrão é agrupado);
-- detalhar o estrito × amplo da guarda de migração e a validação do classificador no piloto (amostra, leitores, kappa);
+- detalhar o estrito × amplo da guarda de migração e o kappa da validação do classificador no piloto (amostra, leitores e acerto mínimo decididos em 21/12/2026, [passo 5](passo-5-piloto.md#o-que-o-piloto-mede));
 - decidir se `03-conceitos.md` absorve parte daqui ou fica como camada didática separada.

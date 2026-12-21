@@ -14,6 +14,11 @@
 *Como:* duas comparações pareadas, e a afirmação só vale se **as duas** passam — o `p` do par é o maior dos dois (interseção-união; não vem do Miller, [metodologia](metodologia.md#múltiplos-testes-estrutura-do-veredito)). Com um agente só, o limite de 5% não se divide entre pares; a divisão (Holm) volta quando os pares de erro raro voltarem.
 *Sai:* "redução real e específica" ou não.
 
+**Conferência sem o piloto** (decidido em 21/12/2026).
+*Por quê:* as 20 entradas do piloto contam no resultado; um revisor pode perguntar se elas puxaram o resultado.
+*Como:* roda-se o mesmo script de análise uma segunda vez, no mesmo arquivo de resultados, sem as 20 entradas do piloto. Nenhuma execução do agente roda de novo. Compara-se a **queda e o intervalo** das duas análises, não o p-valor: a conferência tem menos entradas (com a taxa de 35%, 55 de 75), e o intervalo mais largo é esperado. *Exemplo inventado:* principal, 75 entradas, queda de 30% (12% a 48%); conferência, 55 entradas, 28% (7% a 49%): o piloto não puxou o resultado.
+*Sai:* a conferência ao lado da principal no relatório. **O veredito é sempre da análise com todas as entradas**; se as duas divergirem muito, isso se diz no relatório como alerta, sem mudar o veredito. Considerados e descartados: não fazer a conferência (a resposta ao revisor ficaria só na simulação) e exigir que as duas deem significativo (a conferência tem menos entradas, e isso desfaria, na prática, o reaproveitamento do piloto).
+
 **Passo 6 — medir o custo líquido.**
 *Por quê:* responde a pergunta 2 — e confere a previsão do `e_min`.
 *Como:* `com − sem` = o que se paga de fato; `com − placebo` = a economia dos passos poupados; `placebo − sem` ≈ `c`, o cheque do placebo. Para a **média**, diferença pareada por entrada com erro-padrão pelo TCL, como na eficácia; para a **mediana e o p90**, bootstrap que re-sorteia entradas (o Miller aceita o bootstrap só para estimador complicado, p. 3).

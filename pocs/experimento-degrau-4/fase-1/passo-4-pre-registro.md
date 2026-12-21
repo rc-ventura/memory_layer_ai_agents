@@ -22,9 +22,14 @@ confiança              → 5% de sinal à toa, 80% de poder (um agente só: sem
 piloto                 → 20 entradas × 5 repetições × 3 braços, entradas sorteadas, na ordem da reserva
 regras do piloto       → o piloto não decide nada pelo efeito; o recálculo usa só o ruído e a taxa sem memória;
                          o total nunca abaixo de 20; zero erros sem memória = "não testável hoje"
+script do piloto       → imprime só a taxa sem memória, o ruído (separado por comparação) e o custo;
+                         os resultados por braço ficam fechados até o passo 8
+conferência            → a análise roda também sem as 20 entradas do piloto; o veredito é da que tem todas
+classificador          → 30 "errou" + 30 "não errou" dos três braços juntos, dois agentes de leitura cegos,
+                         o pesquisador nas discordâncias; sensibilidade e precisão ≥ 90%, senão corrige e refaz
 textos                 → memória, placebo, formato da injeção
 lista de entradas      → a ordem sorteada da reserva de entradas, com hash
 reporte                → média (erro-padrão) e n; comparações com diferença, erro-padrão, intervalo e correlação
 ```
 
-⚠️ Ainda a decidir antes deste passo fechar: como garantir na prática que o piloto não mostra o efeito, o orçamento, o limite da fração de entradas que pioram, e a leitura de Berger e Hsu (1996) ([roadmap](roadmap.md#passo-4--pré-registro-antes-do-piloto)).
+⚠️ Ainda a decidir antes deste passo fechar: o orçamento, o limite da fração de entradas que pioram, e a leitura de Berger e Hsu (1996) ([roadmap](roadmap.md#passo-4--pré-registro-antes-do-piloto)).
