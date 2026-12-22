@@ -10,7 +10,8 @@ fixados ANTES de rodar (08 e 09/12/2026):
    resposta no passo seguinte) e quem tenta de novo (repete a chamada, muda os argumentos ou chama outra ferramenta).
    Com 30 casos ou mais em cada grupo, DIFERE se algum código muda 15 pontos ou mais de um grupo para o outro. O que
    cada código significa não está no trace: quem lê o resultado olha na tabela de domínio da base.
-3. Concentração por dia. Os 5 dias com mais falhas: CONCENTRADO (parece incidente da plataforma) se juntam 20% ou mais
+3. Concentração por dia (o dia em que a execução COMEÇOU, `dat_hor_inio_exeo`; `anomesdia` é o corte do lote, não serve).
+   Os 5 dias com mais falhas: CONCENTRADO (parece incidente da plataforma) se juntam 20% ou mais
    das falhas E pelo menos o DOBRO da parcela que todos os erros do mesmo papel têm nesses mesmos dias; senão,
    ESPALHADO (parece falha contínua e intermitente).
 
@@ -87,10 +88,19 @@ def item3(dias_falhas, dias_base):
     pf, pb, razao, n_dias, top = concentracao(dias_falhas, dias_base)
     if dias_falhas.dropna().empty:
         return None, "SEM RESPOSTA: nenhuma falha com dia"
+    if n_dias <= 1:
+        return None, "SEM RESPOSTA: todas as falhas caem em um só dia; confira a coluna de data"
     sufixo = f"5 dias juntam {pf:.0%} das falhas e {pb:.0%} de todos os erros do papel (razão {razao:.1f}); {n_dias} dias com falha"
     if pf >= 0.20 and razao >= 2:
         return top, "CONCENTRADO (parece incidente da plataforma): " + sufixo
     return top, "ESPALHADO (parece falha contínua e intermitente): " + sufixo
+
+
+def dia_da_execucao(df):
+    """{identificador da execução: AAAAMMDD do início} a partir de cod_idef_exeo e dat_hor_inio_exeo."""
+    d = df[["cod_idef_exeo", "dat_hor_inio_exeo"]].drop_duplicates("cod_idef_exeo")
+    dia = pd.to_datetime(d["dat_hor_inio_exeo"], format="mixed", errors="coerce").dt.strftime("%Y%m%d")
+    return dict(zip(d["cod_idef_exeo"].astype(str), dia))
 
 
 def main(argv=None):
@@ -128,8 +138,10 @@ def main(argv=None):
     if not len(F):
         print("0 falhas no 1o caractere, no retorno direto das ferramentas do grupo")
         return 0
-    meta = carga.steps[["step_ref", "role", "status", "particao_fonte"]].astype({"step_ref": str})
+    meta = carga.steps[["step_ref", "role", "status"]].astype({"step_ref": str})
     F = F.merge(meta, on="step_ref", how="left")
+    fonte = a.fonte or Path(bp.EXTRACOES[ext])
+    dias = dia_da_execucao(pd.read_parquet(fonte, columns=["cod_idef_exeo", "dat_hor_inio_exeo"]))
     print(len(F), "falhas no 1o caractere, no retorno direto |", F.exec_id.nunique(), "execuções")
 
     n, ok, veredito = item1(F)
@@ -143,7 +155,7 @@ def main(argv=None):
 
     papeis = set(F["role"].dropna())
     base = carga.steps[carga.steps["role"].isin(papeis)]
-    top, veredito = item3(F["particao_fonte"], base["particao_fonte"])
+    top, veredito = item3(F["exec_id"].astype(str).map(dias), base["exec_id"].astype(str).map(dias))
     print(f"\n3 · concentração por dia: {veredito}")
     if top and a.mostrar_dias:
         print("dias (não fotografar):", ", ".join(top))

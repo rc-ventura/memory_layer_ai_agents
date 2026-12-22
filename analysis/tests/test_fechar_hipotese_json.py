@@ -47,6 +47,13 @@ class TestFechar(unittest.TestCase):
         espalhado = pd.Series([f"2026080{d}" for d in range(1, 10)] * 10)
         self.assertIn("ESPALHADO", fh.item3(espalhado, base_uniforme)[1])
         self.assertIn("SEM RESPOSTA", fh.item3(pd.Series([], dtype=object), base_uniforme)[1])
+        um_dia = pd.Series(["20260801"] * 50)              # tudo em um dia: coluna de data errada, não é resposta
+        self.assertIn("só dia", fh.item3(um_dia, um_dia)[1])
+
+    def test_dia_vem_do_inicio_da_execucao(self):
+        df = pd.DataFrame({"cod_idef_exeo": ["a", "a", "b"],
+                           "dat_hor_inio_exeo": ["2026-08-03 10:00:00", "2026-08-03 10:00:00", "2026-07-30 23:59:59"]})
+        self.assertEqual(fh.dia_da_execucao(df), {"a": "20260803", "b": "20260730"})
 
     def test_concentracao_acompanha_a_base_no_mesmo_pico(self):
         # o pico das falhas coincide com o pico de todos os erros: razão perto de 1, não é incidente
