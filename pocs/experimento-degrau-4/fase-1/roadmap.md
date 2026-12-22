@@ -4,7 +4,7 @@ O que falta decidir para o [checklist](checklist.md) poder ser executado. Cada i
 
 **Como usar:** ao decidir, marque a caixa, escreva a decisão e a data na própria linha e mova o item para [Decidido](#decidido). Depois atualize o documento do contexto e tire o ⚠️ do passo.
 
-**Atualizado:** 21/12/2026 (sonda e replay retirados; efeito a enxergar de 1/4, reserva de 1/3, desenho fixo; piloto interno com três braços; um agente só, o JoogleAnalytics, só com entradas sorteadas; estatística pelo Miller; passos 4 e 6 renomeados).
+**Atualizado:** 21/12/2026 (sonda e replay retirados; efeito a enxergar de 1/4, reserva de 1/3, desenho fixo; piloto interno com três braços; um agente só, o JoogleAnalytics, só com entradas sorteadas; estatística pelo Miller; passos 4 e 6 renomeados; as quatro decisões do piloto: o script esconde o efeito, o ruído separado por comparação, a conferência sem o piloto, a conferência do classificador).
 
 ## Em aberto
 
@@ -25,12 +25,14 @@ O que falta decidir para o [checklist](checklist.md) poder ser executado. Cada i
 
 - [ ] Em que formato as execuções do experimento são gravadas (trace completo, extração ou outro, que exige adaptador). Depende do passo 0
 - [ ] Escrever o script que rotula, com testes, em `pocs/experimento-degrau-4/medir/`; criar `execucoes/` fora do git
+- [ ] **O teto de leituras na conferência da sensibilidade** (o grupo das "não errou" com outra mensagem de erro; o tamanho dele só aparece no piloto). Contexto: [passo 5](passo-5-piloto.md#o-que-o-piloto-mede)
 
 Contexto: [passo 3](passo-3-classificador.md), [passo 5](passo-5-piloto.md#o-que-o-piloto-mede)
 
 ### Passo 4 — Pré-registro (antes do piloto)
 
 - [ ] **Os dois momentos do pré-registro** (as regras antes do piloto, o tamanho depois): consequência do piloto interno, a confirmar. Contexto: [passo 4](passo-4-pre-registro.md), [passo 6](passo-6-tamanho.md)
+- [ ] **O argumento do 1/4 com a taxa de hoje.** O 1/4 foi escolhido por ficar acima do `e_min` mais caro (22%), mas essa faixa usa `π` = 35%; com 13%, ela vai a ~16% a ~59%, e o 1/4 deixa de garantir que a memória se paga. Falta decidir se o efeito a enxergar continua 1/4 ou passa a depender do `e_min` recalculado no fim do piloto. Contexto: [metodologia](metodologia.md#o-tamanho-do-experimento-pela-eq-9)
 - [ ] **Orçamento de execuções (teto de tokens).** Contexto: [texto original](#em-aberto-no-texto-original)
 - [ ] **Limite da fração de entradas que pioram.** Contexto: [texto original](#em-aberto-no-texto-original)
 - [ ] **Porta de entrada do JoogleAnalytics:** o plano exigia taxa de hoje de pelo menos 25%. O erro que conta é o do `pandas` (decidido em 21/12). Falta dizer se a porta de 25% continua ou se bastam a conta da Eq. 9 e o orçamento. Contexto: [plano](../02-fase-1-mitiga-erro.md#L795)
@@ -89,6 +91,8 @@ Cada item termina de um de dois jeitos: o conteúdo vai para o arquivo do passo 
 - [x] A estatística pelo Miller, o tamanho pela Eq. 9 e o piloto interno (escritos em 21/12/2026)
 - [ ] Bootstrap da mediana e do p90 (re-sorteio de entradas) e kappa: [lista](metodologia.md#o-que-este-documento-deve-conter-lista-do-12)
 - [ ] Taxa por oportunidade: [lista](metodologia.md#o-que-este-documento-deve-conter-lista-do-12)
+- [ ] Fichamentos pendentes: MERIT em texto completo; Wittes & Brittain (1990) e Kieser & Friede (2003), se o piloto interno precisar ser defendido além do resumo: [metodologia](metodologia.md#em-aberto)
+- [ ] Simular o sinal à toa com o tamanho recalculado pela variância separada por comparação (a simulação atual, `contas/reuso_piloto.py`, usa tamanho fixo): [piloto interno](metodologia.md#o-piloto-interno)
 
 ### Apagar o plano (só depois dos itens acima)
 
@@ -115,6 +119,8 @@ Cada item termina de um de dois jeitos: o conteúdo vai para o arquivo do passo 
 - [x] **21/12/2026** — **A conferência do classificador sorteia dos três braços do piloto, juntos**: 30 execuções que o script marcou "errou" e 30 "não errou" (todas as "errou", se houver menos de 30), sorteadas só pelo rótulo, cegas ao braço. Com a taxa de 13%, os três braços dão uns 36 "errou". Descartados: completar com o histórico (confere o trace antigo, não o agente de hoje) e rodar execuções a mais ([passo 5](passo-5-piloto.md#o-que-o-piloto-mede)).
 - [x] **21/12/2026** — **Quem lê na conferência do classificador: os dois agentes de leitura do kit** (o investigador e o segundo-leitor, cada um sem ver o outro, no ambiente da base, cegos ao rótulo e ao braço), **com o pesquisador julgando as discordâncias e conferindo uma amostra dos acordos** (os dois são o mesmo modelo e podem errar igual). Descartados: duas pessoas (60 traces cada, acesso e treino da segunda) e um agente mais o pesquisador, com o tutor nas discordâncias ([passo 5](passo-5-piloto.md#o-que-o-piloto-mede)).
 - [x] **21/12/2026** — **Acerto mínimo do classificador: sensibilidade e precisão de pelo menos 90%**; abaixo disso, corrige-se o script e refaz-se a conferência com amostra nova das mesmas 300 execuções. Com 13% de erro e queda real de 1/4, precisão de 90% faz a queda medida encolher para ~22%; com 80%, para ~20%, abaixo do que o experimento enxerga. Escolha do desenho, não de artigo. Descartados: 80% e nenhum número fixo ([passo 5](passo-5-piloto.md#o-que-o-piloto-mede)).
+- [x] **21/12/2026** — **A sensibilidade do classificador se mede onde o erro perdido pode estar**: das "não errou", leem-se todas as que tiveram outra mensagem de erro (com teto, a fixar) e ~10 das que rodaram limpas, e a conta pesa cada grupo pelo tamanho. Motivo: com 30 "não errou" ao acaso, os ~4 erros perdidos em ~260 quase nunca entram na amostra (simulação: um script de 70% passa nos 90% em ~24% das vezes). Descartados: os 90% só para a precisão e ~150 leituras ao acaso ([passo 5](passo-5-piloto.md#o-que-o-piloto-mede)).
+- [x] **22/12/2026** — **A leitura cega recebe só os passos do agente, sem o prompt.** O trace guarda o texto injetado (memória ou placebo), e quem o lesse descobriria o braço. Os leitores (conferência do classificador no piloto e no passo 7, avaliação das respostas no passo 8) recebem o código de cada passo e as mensagens de erro; o agente ainda pode repetir a memória no próprio raciocínio, o que se registra e se conta. Descartados: mascarar o trecho injetado com um marcador nos três braços (mais trabalho, sem ganho para a leitura) e aceitar a falha como limitação ([passo 5](passo-5-piloto.md#o-que-o-piloto-mede)).
 - [x] **08/12/2026** — A medição usa um script próprio do experimento, em `pocs/experimento-degrau-4/medir/`, que importa o classificador da análise; não se abre pasta em `analysis/` nem se usa o comando do pipeline ([passo 3](passo-3-classificador.md#o-script-que-rotula-a-escrever)).
 - [x] **07/12/2026** — O alvo de cada par sai do catálogo de memórias (nomes e escopo), e não do rótulo que o script recalcula a partir da amostra ([passo 3](passo-3-classificador.md#qual-é-o-alvo-de-cada-par-o-catálogo-de-memórias)).
 - [x] **05/12/2026** — O teste de viabilidade do passo 1 é só o `e_min`, em faixa; custo do experimento e orçamento não filtram ali.
@@ -152,7 +158,7 @@ O que a sonda fazia e para onde cada peça foi:
 
 Decidido em 21/12/2026, com o tutor: **primeiro roda-se o experimento principal** (o JoogleAnalytics, três braços: sem memória, placebo e com memória). Os experimentos alternativos são pensados depois, à parte, sem mudar o desenho do principal.
 
-- [ ] **Pares de erro raro, com o gatilho** (em espera desde 21/12/2026): ContestacaoCivel (1,9%) e CalculoTrabalhista (2,9%). Só com sorteadas eles pediriam ~2.200 a 3.250 e ~1.400 a 2.100 execuções por braço; com o gatilho, ~55 a 260 ([passo 2](passo-2-entradas.md#os-dois-conjuntos)). Itens que voltam com eles:
+- [ ] **Pares de erro raro, com o gatilho** (em espera desde 21/12/2026): ContestacaoCivel (1,9%) e CalculoTrabalhista (2,9%). Só com sorteadas eles pediriam ~2.200 a 3.250 e ~1.400 a 2.100 execuções por braço; com o gatilho, ~55 a 260 (conta antiga, de quando o efeito a enxergar era "cortar pela metade" e o limite se dividia por 3; com 1/4 os números sobem) ([passo 2](passo-2-entradas.md#os-dois-conjuntos)). Itens que voltam com eles:
   - **como testar o CalculoTrabalhista:** só 41 execuções com o erro no período (12 em jul–ago), provavelmente pouco para o piloto e o final; confirmar o `id` da memória (a dos imports com `degrau` 3, inferida do `c` ≈ 245; a do `pandas` do papel está em `degrau` 1) ([catálogo](../../../analysis/registros/memorias.json));
   - **o corte entre erro frequente e raro:** o gatilho entra quando a Eq. 9 nas sorteadas não cabe no orçamento;
   - **o conjunto de controle (sorteado) para custo, dano e taxa de hoje** ao lado do gatilho, e **de onde vem o `π` de hoje** com erro raro (poucas execuções sorteadas não bastam; opção: contar no trace de produção recente);

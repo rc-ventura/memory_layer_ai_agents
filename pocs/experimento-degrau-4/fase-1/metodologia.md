@@ -41,7 +41,7 @@
 
 ### O teste de viabilidade (a triagem dos pares)
 
-É o **único filtro da triagem** (05/12/2026). A pergunta: *se a memória evitasse **todos** os erros, ela se pagaria?* A melhor eficácia possível é `e = 100%`; substituindo no break-even (`e·π·s ≥ c`), o par só é viável se **`π·s > c`**, isto é, `e_min = c/(π·s)` **abaixo de 100%**. `π` (histórico, no período mais recente) e o custo do passo são medidos; o tamanho da memória e os passos perdidos são hipótese, então a conta vai em **faixa**: sai quem passa de 100% até no otimista; faixa que cruza 100% entra e o piloto decide; sem erro no período, não se calcula; unidade não minerada fica como candidata. O descarte vale sob essas entradas, e o `π` de hoje pode ser outro. *Exemplo (unidade sandbox, só para ilustrar):* num agente a conta dá cerca de 6% e o par entra; em outro dá cerca de 360% e sai. **Custo do experimento e orçamento não filtram aqui** (dependem de `p` e `n`, ainda não medidos).
+É o **único filtro da triagem** (05/12/2026). A pergunta: *se a memória evitasse **todos** os erros, ela se pagaria?* A melhor eficácia possível é `e = 100%`; substituindo no break-even (`e·π·s ≥ c`), o par só é viável se **`π·s > c`**, isto é, `e_min = c/(π·s)` **abaixo de 100%**. `π` (histórico, no período mais recente) e o custo do passo são medidos; o tamanho da memória e os passos perdidos são hipótese, então a conta vai em **faixa**: sai quem passa de 100% até no otimista; faixa que cruza 100% entra e o piloto decide; sem erro no período, não se calcula; unidade não minerada fica como candidata. O descarte vale sob essas entradas, e o `π` de hoje pode ser outro. *Exemplo (unidade sandbox, só para ilustrar):* num agente a conta dá cerca de 6% e o par entra; em outro dá cerca de 360% e sai. **Custo do experimento e orçamento não filtram aqui** (dependem da taxa de hoje e do total de entradas, que só saem do piloto).
 
 
 ### A estatística pelo Miller
@@ -95,6 +95,8 @@ A forma da conta: **entradas = confiança × ruído ÷ efeito²**. O efeito entr
 
 **Por que uma queda de 1/4 (decidido em 21/12/2026).** As perguntas do experimento são duas: a memória reduz o erro? E compensa o custo? A régua da segunda é o `e_min`, que no JoogleAnalytics fica entre **6% e 22%**, do cenário otimista ao pessimista ([volumetria, Tabela 3](../04-relatorio-volumetria.md#L100)). Uma queda de 1/4 (25%) fica **acima até do pior cenário**: se o experimento a enxergar, a memória se paga em qualquer cenário. Enxergar quedas menores, entre 6% e 22%, custaria de ~2.400 a ~8.400 execuções, caro demais para um primeiro experimento. A primeira escolha, "cortar pela metade", só enxergava memórias muito fortes, e uma memória que corta 25% já compensa.
 
+⚠️ **Ressalva (21/12/2026, a decidir):** a faixa de 6% a 22% foi calculada com a taxa histórica de julho–agosto (`π` = 35%). Como `π` está no denominador do `e_min`, com a taxa de agosto (13%) a faixa sobe para ~16% a ~59%, e uma queda de 1/4 deixa de ficar acima do pior cenário. O `e_min` que vale é o recalculado no [passo 6](passo-6-tamanho.md), com o `π` e o `s` de hoje ([roadmap](roadmap.md#passo-4--pré-registro-antes-do-piloto)).
+
 **A reserva de 1/3.** Se, no fim do piloto, a conta para 1/4 passar do orçamento, o experimento mira 1/3 (33%): fica mais barato e deixa de enxergar quedas entre 25% e 33%. A troca depende só da taxa sem memória e do orçamento, nunca do efeito visto no piloto, e está escrita antes do piloto ([passo 4](passo-4-pre-registro.md)). Se nem a reserva couber, o pesquisador decide ([passo 6](passo-6-tamanho.md)).
 
 **Desenho fixo, sem segunda etapa (decidido em 21/12/2026).** Comparou-se com um desenho em duas etapas (rodar, olhar e, se der inconclusivo, rodar mais), que exige dividir o limite de 5% entre as duas olhadas: com 5% em cada uma, o sinal à toa total sobe para 8,3% (simulação de 21/12, [`contas/duas_olhadas.py`](../contas/duas_olhadas.py); as divisões de Pocock e de O'Brien e Fleming o trazem de volta a 5%). As duas etapas só economizam quando a memória funciona muito; o desenho fixo é mais simples de rodar e de defender.
@@ -131,7 +133,7 @@ Calcula-se para as duas comparações (memória × sem memória, memória × pla
 
 ### O piloto interno
 
-Decidido em 21/12/2026: as execuções do piloto **contam** no experimento final. É o desenho de **piloto interno** dos ensaios clínicos: o começo do ensaio serve de piloto, e no fim dele recalcula-se o tamanho (Wittes & Brittain 1990). O recálculo pela variância pode inflar um pouco o sinal à toa; calculado **sem separar os braços**, não infla (Kieser & Friede 2003). As duas referências estão em 📝 (só referência e resumo conferidos; [literatura](literatura.md)).
+Decidido em 21/12/2026: as execuções do piloto **contam** no experimento final. É o desenho de **piloto interno** dos ensaios clínicos: o começo do ensaio serve de piloto, e no fim dele recalcula-se o tamanho (Wittes & Brittain 1990). O recálculo pela variância pode inflar um pouco o sinal à toa; calculado **sem separar os braços**, não infla (Kieser & Friede 2003). As duas referências estão em 📝 (só referência e resumo conferidos; [literatura](literatura.md)). **O desenho calcula separado por comparação** (decidido em 21/12/2026, abaixo), então essa pequena inflação fica como ressalva: a simulação abaixo usa tamanho fixo e não a mede.
 
 **O que estraga o resultado não é reaproveitar: é deixar o efeito visto no piloto decidir se o par segue.** Simulação (memória inútil, taxa de 30%, 20 entradas de piloto e 60 de final, `K` = 3, teste pareado, limite de 5%; [`contas/reuso_piloto.py`](../contas/reuso_piloto.py)):
 
@@ -178,5 +180,6 @@ Cada peça do desenho descansa em maquinário metodológico estabelecido; a cont
 - fichamento do MERIT em texto completo (o desenho diz: antes de fixar o §5 do plano);
 - fichamento de Wittes & Brittain (1990) e Kieser & Friede (2003), se o piloto interno precisar ser defendido além do resumo;
 - o que é uma família de entradas no JoogleAnalytics (decide se o erro-padrão é agrupado);
+- simular o sinal à toa com o tamanho recalculado pela variância separada por comparação (a simulação do piloto interno usa tamanho fixo);
 - detalhar o estrito × amplo da guarda de migração e o kappa da validação do classificador no piloto (amostra, leitores e acerto mínimo decididos em 21/12/2026, [passo 5](passo-5-piloto.md#o-que-o-piloto-mede));
 - decidir se `03-conceitos.md` absorve parte daqui ou fica como camada didática separada.

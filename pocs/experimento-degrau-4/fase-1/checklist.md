@@ -53,7 +53,7 @@
 | ☐ | Entender os conceitos | [eficácia](passo-1-ficha.md#antes-o-que-é-eficácia), [frequência `π`](passo-1-ficha.md#frequência-do-erro-π), [custo do erro `s`](passo-1-ficha.md#custo-do-erro-s) | [custo da memória `c`](passo-1-ficha.md#custo-da-memória-c), [`e_min`](passo-1-ficha.md#eficácia-mínima-e_min-o-teste-de-viabilidade) |
 | ☐ | Preencher a [ficha](#a-ficha) do JoogleAnalytics, com as duas memórias juntas e o erro do `pandas` como principal | [como preencher](passo-1-ficha.md#15-como-preencher-a-ficha-do-par), [as duas memórias](passo-1-ficha.md#memória-texto-literal) | [catálogo de memórias](../../../analysis/registros/memorias.json) |
 | ☐ | Conferir a memória (`degrau` 3, erro daquele agente) e o teste de viabilidade (`e_min` < 100%) | [teste de viabilidade](passo-1-ficha.md#eficácia-mínima-e_min-o-teste-de-viabilidade) | [metodologia](metodologia.md#o-teste-de-viabilidade-a-triagem-dos-pares) |
-| ☐ | ⚠️ Fechar as decisões deste passo | | [roadmap](roadmap.md#passo-1--ficha) |
+| ☐ | ⚠️ Decidir onde roda: o agente de produção ou o espelho (e, se for o espelho, no que difere) | [onde roda](passo-1-ficha.md#onde-roda-e-no-que-difere-da-produção) | [roadmap](roadmap.md#passo-1--ficha) |
 
 **Pronto quando:** a ficha está preenchida, o resultado do teste anotado, e outra pessoa, lendo a ficha, sabe dizer se uma execução teve o erro.
 
@@ -89,9 +89,11 @@
 
 | ☐ | O que fazer | Entender | Mais detalhe |
 |---|---|---|---|
-| ☐ | Fixar o efeito a enxergar: queda de 1/4, com reserva de 1/3; desenho fixo (inconclusivo = experimento novo) | [o que congela](passo-4-pre-registro.md#o-que-congela-aqui-por-hash) | [por que 1/4](metodologia.md#o-tamanho-do-experimento-pela-eq-9) |
+| ☐ | ⚠️ Fixar o efeito a enxergar: queda de 1/4, com reserva de 1/3; desenho fixo (inconclusivo = experimento novo). Falta rever o argumento do 1/4 se a taxa de hoje ficar perto de 13% | [o que congela](passo-4-pre-registro.md#o-que-congela-aqui-por-hash) | [por que 1/4](metodologia.md#o-tamanho-do-experimento-pela-eq-9) |
 | ☐ | Escrever a memória e o placebo (mesmo invólucro, mesmo tamanho ±10%, sem relação com a tarefa) e aprovar | [o que precisa estar pronto](passo-5-piloto.md#o-que-precisa-estar-pronto-antes-do-piloto) | [braços](visao-geral.md#3-os-braços) |
-| ☐ | Escrever o script do piloto: imprime só a taxa sem memória, o ruído e o custo; os resultados por braço ficam fechados até o passo 8 | [regras do piloto](passo-5-piloto.md#o-tamanho-do-experimento-sai-no-fim-do-piloto) | || ☐ | ⚠️ Fechar orçamento e limite de piora | | [roadmap](roadmap.md#passo-4--pré-registro-antes-do-piloto) |
+| ☐ | Escrever o script do piloto: imprime só a taxa sem memória, o ruído e o custo; os resultados por braço ficam fechados até o passo 8 | [regras do piloto](passo-5-piloto.md#o-tamanho-do-experimento-sai-no-fim-do-piloto) | |
+| ☐ | ⚠️ Fechar o orçamento e o limite da fração de entradas que pioram | [o que falta](passo-4-pre-registro.md#o-que-congela-aqui-por-hash) | [roadmap](roadmap.md#passo-4--pré-registro-antes-do-piloto) |
+| ☐ | ⚠️ Confirmar os dois momentos do pré-registro, se a porta de 25% continua e se as "duas levas" perderam o objeto | | [roadmap](roadmap.md#passo-4--pré-registro-antes-do-piloto) |
 | ☐ | Ler Berger e Hsu (1996) | | [testes múltiplos](metodologia.md#múltiplos-testes-estrutura-do-veredito) |
 | ☐ | Congelar as regras por hash | [o que congela](passo-4-pre-registro.md#o-que-congela-aqui-por-hash) | [plano §6.3](../02-fase-1-mitiga-erro.md#L614) |
 
@@ -109,7 +111,7 @@
 | ☐ | Medir a taxa de erro de hoje (braço sem memória), média (erro-padrão) e `n`; zero erros = "não testável hoje" | [o que o piloto mede](passo-5-piloto.md#o-que-o-piloto-mede) | [Miller](metodologia.md#a-estatística-pelo-miller) |
 | ☐ | Medir o ruído (variância das diferenças por entrada, separada por comparação), sem olhar o efeito | [o que o piloto mede](passo-5-piloto.md#o-que-o-piloto-mede) | [Eq. 9](metodologia.md#o-tamanho-do-experimento-pela-eq-9) |
 | ☐ | Medir o custo da execução e do passo em que o erro acontece | [o que o piloto mede](passo-5-piloto.md#o-que-o-piloto-mede) | [script](../../../analysis/2026-10-trace-law-flow-third/pipeline/execucao/volumetria_custo_passo.py) |
-| ☐ | Conferir o classificador contra dois leitores, cegos ao braço: 30 "errou" + 30 "não errou", sorteadas dos três braços juntos; leem os dois agentes de leitura do kit, e o pesquisador julga as discordâncias; sensibilidade e precisão de pelo menos 90%, senão corrige e refaz | [o que o piloto mede](passo-5-piloto.md#o-que-o-piloto-mede) | [classificador](passo-3-classificador.md) |
+| ☐ | Conferir o classificador contra dois leitores, cegos ao braço (recebem só os passos do agente, sem o prompt): ~30 "errou" e, das "não errou", todas as que tiveram outra mensagem de erro (com teto) + ~10 das que rodaram limpas, dos três braços juntos; leem os dois agentes de leitura do kit, e o pesquisador julga as discordâncias; sensibilidade e precisão de pelo menos 90%, senão corrige e refaz. ⚠️ Falta fixar o teto | [o que o piloto mede](passo-5-piloto.md#o-que-o-piloto-mede) | [classificador](passo-3-classificador.md) |
 
 **Pronto quando:** há a taxa de hoje, o ruído, o custo e o classificador conferido e congelado.
 
@@ -121,7 +123,8 @@
 | ☐ | Recalcular o `e_min` com a taxa e o `s` de hoje | [o que congela](passo-6-tamanho.md#o-que-congela-aqui-por-hash) | [`e_min`](visao-geral.md#4-a-régua-e_min-calculada-não-medida) |
 | ☐ | Calcular o total de entradas pela Eq. 9 para uma queda de 1/4 (as duas comparações; vale a maior; nunca menos que 20); se não couber no orçamento, refazer para 1/3 | [a conta](metodologia.md#o-tamanho-do-experimento-pela-eq-9) | [script](../contas/miller_eq9.py) |
 | ☐ | Rotular de novo as execuções do piloto com o classificador congelado | [o que congela](passo-6-tamanho.md#o-que-congela-aqui-por-hash) | |
-| ☐ | Congelar por hash | [três saídas](passo-6-tamanho.md#o-que-congela-aqui-por-hash) | |
+| ☐ | Congelar por hash: o total, o `e_min`, o classificador e o arquivo fechado com os resultados por braço do piloto | [o que congela](passo-6-tamanho.md#o-que-congela-aqui-por-hash) | |
+| ☐ | ⚠️ Se nem a reserva de 1/3 couber no orçamento: falta a regra de referência (hoje, o pesquisador decide e anota o motivo) | [as saídas](passo-6-tamanho.md#o-que-congela-aqui-por-hash) | [roadmap](roadmap.md#passo-6--congelar-o-tamanho) |
 
 **Pronto quando:** o total, o `e_min` e o classificador estão congelados, antes de rodar o resto.
 
@@ -132,7 +135,8 @@
 |---|---|---|---|
 | ☐ | Rodar as entradas que faltam (as seguintes da reserva), 5 repetições nos 3 braços | [rodar os braços](passo-7-rodar.md) | [plano §8.1](../02-fase-1-mitiga-erro.md#L652) |
 | ☐ | Rodar intercalado, em ordem sorteada | [execução](passo-7-rodar.md) | [plano §8.2](../02-fase-1-mitiga-erro.md#L702) |
-| ☐ | Rotular cada execução | [rótulos](passo-7-rodar.md) | |
+| ☐ | Rotular cada execução, com o classificador congelado (alvo, outros erros da unidade, outros erros, oportunidade, falhas de infraestrutura) | [rótulos](passo-7-rodar.md) | |
+| ☐ | Conferir de novo uma amostra com os agentes de leitura, cegos ao braço e só com os passos do agente: se o classificador desafinou, é achado, não ajuste | [rótulos](passo-7-rodar.md) | |
 
 **Pronto quando:** todas as execuções previstas existem e estão rotuladas. Se o piloto bastou, este passo não roda.
 
@@ -145,7 +149,7 @@
 | ☐ | Comparar com os dois controles (o `p` do par é o maior dos dois) | [significância](passo-8-medir.md) | [testes múltiplos](metodologia.md#múltiplos-testes-estrutura-do-veredito) |
 | ☐ | Rodar a conferência sem as 20 entradas do piloto (mesmo arquivo, sem rodar o agente de novo; compara-se queda e intervalo; o veredito é da análise com todas) | [conferência](passo-8-medir.md) | [piloto interno](metodologia.md#o-piloto-interno) |
 | ☐ | Medir o custo líquido (média pelo TCL; mediana e p90 por bootstrap de entradas) | [custo líquido](passo-8-medir.md) | [medido e previsto](metodologia.md#custo-medido--custo-previsto) |
-| ☐ | Conferir as guardas (o `json` entra aqui como informação) | [guardas](passo-8-medir.md) | |
+| ☐ | Conferir as guardas: migração na unidade, outros erros, as duas metades das entradas, a taxa por oportunidade e a leitura de execuções (o `json` entra aqui como informação) | [guardas](passo-8-medir.md) | |
 | ☐ | Reportar média (erro-padrão) e `n`; tabela pareada com diferença, erro-padrão, intervalo e correlação | [como reportar](passo-8-medir.md) | [Miller, Tabela 5](../../literature/miller-2411.00640.md) |
 
 **Pronto quando:** há uma tabela com intervalos, no formato do Miller.
@@ -155,7 +159,7 @@
 
 | ☐ | O que fazer | Entender | Mais detalhe |
 |---|---|---|---|
-| ☐ | ⚠️ Escolher um desfecho | [tabela](passo-9-julgar.md#L5) | [critério de sucesso](../02-fase-1-mitiga-erro.md#L747) |
+| ☐ | ⚠️ Escolher um desfecho (falta tirar as sobreposições da tabela); inconclusivo = experimento novo, sem somar entradas | [tabela](passo-9-julgar.md#L5) | [critério de sucesso](../02-fase-1-mitiga-erro.md#L747) |
 | ☐ | Declarar até onde vale a conclusão (um agente, as duas memórias juntas) | [escopo](passo-9-julgar.md#11-o-escopo-do-que-se-conclui) | |
 
 **Pronto quando:** há um desfecho e o seu limite escrito.

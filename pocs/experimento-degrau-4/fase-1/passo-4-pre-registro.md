@@ -14,7 +14,8 @@
 hipótese e teste       → memória < sem memória e memória < placebo, pareados por entrada (Miller, Eq. 7);
                          o p do par é o maior dos dois (interseção-união)
 erro principal         → no JoogleAnalytics, o do pandas; o do json é só informativo
-efeito da Eq. 9        → uma queda de 1/4 da taxa sem memória (δ = π/4): acima do e_min mais caro (22%)
+efeito da Eq. 9        → uma queda de 1/4 da taxa sem memória (δ = π/4): acima do e_min mais caro (22%, com π = 35%;
+                         com 13% a faixa sobe e o argumento está em revisão, ver o roadmap)
 reserva da queda       → se a conta para 1/4 não couber no orçamento, mira-se 1/3 (δ = π/3); depende só
                          da taxa sem memória e do orçamento, nunca do efeito visto no piloto
 desenho                → fixo, uma olhada só no fim; inconclusivo = experimento novo, sem somar
@@ -25,7 +26,8 @@ regras do piloto       → o piloto não decide nada pelo efeito; o recálculo u
 script do piloto       → imprime só a taxa sem memória, o ruído (separado por comparação) e o custo;
                          os resultados por braço ficam fechados até o passo 8
 conferência            → a análise roda também sem as 20 entradas do piloto; o veredito é da que tem todas
-classificador          → 30 "errou" + 30 "não errou" dos três braços juntos, dois agentes de leitura cegos,
+classificador          → ~30 "errou"; das "não errou", todas com outra mensagem de erro (teto a fixar) + ~10 limpas;
+                         dos três braços juntos, dois agentes de leitura cegos (só os passos do agente, sem o prompt),
                          o pesquisador nas discordâncias; sensibilidade e precisão ≥ 90%, senão corrige e refaz
 textos                 → memória, placebo, formato da injeção
 lista de entradas      → a ordem sorteada da reserva de entradas, com hash

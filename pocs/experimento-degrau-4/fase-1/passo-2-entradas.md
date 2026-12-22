@@ -29,7 +29,7 @@ A **entrada** (input) é a tarefa que chega ao agente, como na produção: o doc
 
 | Par | Erro na produção (jul–ago) | Só sorteadas, execuções por braço | Com o gatilho |
 |---|---:|---:|---|
-| JoogleAnalytics · `pandas` | 13% a 35% | ~95 a 430 | não precisa |
+| JoogleAnalytics · `pandas` | 13% a 35% | ~95 a 430 (com a queda de 1/4: ~373 a ~1.284) | não precisa |
 | ContestacaoCivel | 1,9% | ~2.200 a 3.250 | ~55 a 260 |
 | CalculoTrabalhista | 2,9% | ~1.400 a 2.100 | ~55 a 260, mas só há 41 entradas que erraram no histórico |
 
@@ -46,7 +46,7 @@ Vale para quando o gatilho voltar. Parte das entradas do gatilho errou por azar 
 ## Regras de higiene
 
 1. **As entradas do piloto contam no experimento final** (decidido em 21/12/2026: piloto interno, [passo 5](passo-5-piloto.md)). O resto do experimento pega as entradas seguintes da reserva.
-2. **Sem entradas quase iguais**, para uma não repetir a informação da outra.
+2. **Sem entradas quase iguais**, para uma não repetir a informação da outra. Entradas de produção também se repetem: o mesmo pedido reenviado depois de um erro, pedidos de modelo pronto que só mudam a data, rotinas que rodam todo dia. A mesma tarefa contada duas vezes conta como duas provas quando é uma (o erro-padrão sai pequeno demais; Miller, p. 5), e os reenvios se concentram justamente nas que erraram. Por isso os 584 do histórico são execuções, não tarefas distintas.
 3. As **mesmas entradas rodam em todos os braços** (comparação pareada).
 4. A reserva é **congelada por hash** antes do piloto.
 
@@ -87,4 +87,4 @@ Ainda em aberto ([roadmap](roadmap.md#passo-2--entradas)):
 | piloto | 20 entradas × 5 repetições × 3 braços (100 execuções por braço) | definido em 21/12/2026 ([passo 5](passo-5-piloto.md)) |
 | experimento inteiro | o total que a Eq. 9 der no fim do piloto, para uma queda de 1/4 (reserva de 1/3), nunca menos que 20 | sai no fim do piloto |
 
-**Antes de rodar, conta-se o estoque:** as entradas sorteadas distintas da reserva têm de cobrir o total provável. No JoogleAnalytics, com a queda de 1/4: ~75 entradas se a taxa de hoje for 35%, ~257 se for 13% (~144 com a reserva de 1/3). O histórico tem 584 execuções do papel; tiradas as quase iguais, falta conferir quantas sobram.
+**Antes de rodar, conta-se o estoque:** as entradas sorteadas distintas da reserva têm de cobrir o total provável. No JoogleAnalytics, com a queda de 1/4: ~75 entradas se a taxa de hoje for 35%, ~257 se for 13% (~144 com a reserva de 1/3). O histórico tem 584 execuções do papel; tiradas as quase iguais, falta conferir quantas sobram. **O estoque pode limitar antes do orçamento:** um "inconclusivo" pede um experimento novo, com entradas **ainda não usadas**, e se o primeiro gastar quase todo o estoque não sobra para o segundo. Por isso a contagem vem antes de fechar o orçamento.

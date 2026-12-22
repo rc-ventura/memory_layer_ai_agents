@@ -73,11 +73,11 @@ Sobre a "distribuição": cada execução tem seu custo — umas gastam 5 mil to
 
 **Guardas — como a eficácia pode mentir.** Três frentes, cada uma contra uma forma de enganar a si mesmo:
 
-**1. A régua mede direito?** O classificador é toda a medida — se ele rotula errado, o experimento mede uma ilusão com precisão linda. No piloto, dois agentes de leitura rotulam uma amostra de execuções, e o pesquisador julga as discordâncias (o gabarito) e a regra é comparada com eles: **sensibilidade** (dos erros de verdade, quantos ela achou) e **precisão** (dos marcados, quantos eram erro). Depois disso ela congela por hash.
+**1. A régua mede direito?** O classificador é toda a medida — se ele rotula errado, o experimento mede uma ilusão com precisão linda. No piloto, dois agentes de leitura rotulam uma amostra de execuções, cegos ao braço e ao rótulo do script, e o pesquisador julga as discordâncias; esse é o gabarito, e a regra é comparada com ele (mínimo de 90% em cada medida, [passo 5](passo-5-piloto.md#o-que-o-piloto-mede)): **sensibilidade** (dos erros de verdade, quantos ela achou) e **precisão** (dos marcados, quantos eram erro). Depois disso ela congela por hash.
 
 **2. O erro mudou de endereço?** A unidade agrupa os padrões de erro da mesma causa; o alvo é um padrão só. Se a memória cura o padrão-alvo mas o agente passa a errar pelo submecanismo vizinho, o alvo zera e a migração sobe — **deslocou, não mitigou**. Mede-se contando, por execução e por braço, os erros **da unidade fora do padrão-alvo** — que é também o que a comparação regra estrita × ampla faria, então uma guarda só cobre as duas. (Atenção ao nome: no pipeline, "resíduo" é o balde dos erros que não casam com **nenhuma** unidade — outra coisa.)
 
-**3. Nada piorou em volta?** Três checagens baratas:
+**3. Nada piorou em volta?** Checagens baratas (a lista completa, com as duas metades das entradas e a avaliação das respostas finais cega ao braço, está no [passo 8](passo-8-medir.md)):
 - **outros erros** — a taxa de erros fora da unidade-alvo não pode subir no braço com memória (a memória não pode custar erros novos);
 - **oportunidade** — a fração de execuções que **chega ao ponto** onde o erro podia acontecer tem que ser parecida entre braços: se a memória faz o agente falhar antes, o erro-alvo não acontece e a taxa crua parece melhor — piora disfarçada de cura;
 - **leitura humana** — uma execução inteira de cada braço é lida para pegar o que nenhuma regra prevê.
@@ -100,7 +100,7 @@ E o porquê de cada um:
 
 **Braço autogerado em espera (decidido em 21/12/2026).** O braço em que o próprio agente escreve a memória (decidido em 13/11 como quarto braço exploratório) fica **fora do experimento principal**, para simplificar o desenho. Ele continua existindo: pode rodar depois como **experimento alternativo**, à parte, comparando a memória revisada com a que o agente escreve sozinho. **Antes, falta uma peça:** hoje o pipeline que produz a memória é todo determinístico, e o braço autogerado precisa que uma LLM escreva a lição a partir do erro ([experimentos alternativos](roadmap.md#experimentos-alternativos-depois-do-experimento-principal)).
 
-Duas comparações por par (memória > sem; memória > placebo) — como o veredito usa as duas é assunto do estágio 2, passo 5. Placebo × sem é só descritivo (sanity check).
+Duas comparações por par (memória > sem; memória > placebo) — como o veredito usa as duas está no [passo 8](passo-8-medir.md) (o `p` do par é o maior dos dois). Placebo × sem é só descritivo (sanity check).
 
 ## 4. A régua `e_min` (calculada, não medida)
 
@@ -110,7 +110,7 @@ e_min = c / (π · s)
 
 - `c` = tokens que a injeção custa por execução (tamanho da memória × passos; o tamanho é **estimado** até ser medido)
 - `π` = taxa de erro **de hoje** (piloto)
-- `s` = custo **mediano** do passo com erro **de hoje** (piloto, §9 passo 4; o da volumetria só serve à triagem e vira conferência)
+- `s` = custo **mediano** do passo com erro **de hoje** (piloto, [passo 5](passo-5-piloto.md#o-que-o-piloto-mede), item 3; o da volumetria só serve à triagem e vira conferência)
 
 Derivação: a memória economiza `e·π·s` por execução (evita a fração `e` dos erros, que aconteceriam em `π` das execuções e custariam `s` cada) e custa `c` sempre; compensa quando `e·π·s ≥ c`. Break-even por valor esperado — auditável com 3 números, não vem de artigo. É a mesma ideia do ponto de equilíbrio `c/(c+s)` do plano geral §8.2.
 
@@ -123,13 +123,19 @@ PREPARAÇÃO → ambiente fechado, código lido, aprovações
    ↓
 VOLUMETRIA (trace histórico) → π + s → teste de viabilidade (e_min inicial)
    ↓
-PRÉ-REGISTRO (1ª parte)    → congela hipótese, teste, efeito, regras do piloto, textos (memória, placebo, injeção)
+ENTRADAS + CLASSIFICADOR   → reserva sorteada e congelada; script que rotula, testado
+   ↓
+PRÉ-REGISTRO (1ª parte)    → congela hipótese, teste, efeito (1/4, reserva 1/3), regras do piloto, script do piloto,
+                             conferência do classificador, textos (memória, placebo, injeção)
    ↓
 PILOTO                     → 3 braços × 20 inputs sorteados × 5 repetições; mede π, ruído, s, custo, classificador
+                             (o efeito fica fechado até a medição)
    ↓
 PRÉ-REGISTRO (2ª parte)    → congela e_min, classificador e o total de inputs (Eq. 9 do Miller)
    ↓
-O RESTO DO EXPERIMENTO     → 3 braços × os inputs que faltam × 5 → 1 dos 7 desfechos (análise com piloto + resto)
+O RESTO DO EXPERIMENTO     → 3 braços × os inputs que faltam × 5
+   ↓
+MEDIR E JULGAR             → análise com piloto + resto (e a conferência sem o piloto) → 1 dos 7 desfechos
 ```
 
 A sonda (o antigo estágio 0) e o replay de passo **saíram em 21/12/2026**; o piloto passou a ser a primeira parte do experimento e as execuções dele contam ([roadmap](roadmap.md#a-sonda-retirada-em-21122026), [passo 5](passo-5-piloto.md)).

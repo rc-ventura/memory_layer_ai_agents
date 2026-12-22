@@ -14,6 +14,7 @@ ruído medido (Var das diferenças por entrada) + δ + K = 5  → total de entra
                                                             δ = π/4; se não couber no orçamento, δ = π/3 (a reserva)
 braços × total × K × custo por execução (média)           → orçamento final
 + classificador congelado (as execuções do piloto são rotuladas de novo com ele)
++ hash do arquivo fechado com os resultados por braço do piloto (só se abre no passo 8)
 ```
 
 A conta está na [metodologia](metodologia.md#o-tamanho-do-experimento-pela-eq-9): `total = (z_{α/2} + z_β)² · Var(d̂) / δ²`, para as duas comparações (memória × sem memória, memória × placebo), e vale a maior.
