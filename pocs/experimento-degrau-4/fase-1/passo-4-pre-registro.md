@@ -18,7 +18,11 @@ efeito da Eq. 9        → uma queda de 1/4 da taxa sem memória (δ = π/4): ac
                          com 13% a faixa sobe e o argumento está em revisão, ver o roadmap)
 reserva da queda       → se a conta para 1/4 não couber no orçamento, mira-se 1/3 (δ = π/3); depende só
                          da taxa sem memória e do orçamento, nunca do efeito visto no piloto
-desenho                → fixo, uma olhada só no fim; inconclusivo = experimento novo, sem somar
+se nem 1/3 couber      → roda-se o teto de 1.000 mesmo assim, declarando antes a menor queda visível com ele
+                         (Eq. 10, só com a taxa sem memória e o ruído do piloto)
+orçamento              → no máximo 1.000 execuções no experimento inteiro, somando os 3 braços (o piloto conta)
+desenho                → fixo, uma olhada só no fim; inconclusivo = resposta final para o par (com o teto,
+                         um experimento novo do mesmo tamanho teria a mesma limitação)
 confiança              → 5% de sinal à toa, 80% de poder (um agente só: sem divisão entre pares)
 piloto                 → 20 entradas × 5 repetições × 3 braços, entradas sorteadas, na ordem da reserva
 regras do piloto       → o piloto não decide nada pelo efeito; o recálculo usa só o ruído e a taxa sem memória;
@@ -34,4 +38,4 @@ lista de entradas      → a ordem sorteada da reserva de entradas, com hash
 reporte                → média (erro-padrão) e n; comparações com diferença, erro-padrão, intervalo e correlação
 ```
 
-⚠️ Ainda a decidir antes deste passo fechar: o orçamento, o limite da fração de entradas que pioram, e a leitura de Berger e Hsu (1996) ([roadmap](roadmap.md#passo-4--pré-registro-antes-do-piloto)).
+⚠️ Ainda a decidir antes deste passo fechar: o limite da fração de entradas que pioram, e a leitura de Berger e Hsu (1996) ([roadmap](roadmap.md#passo-4--pré-registro-antes-do-piloto)).

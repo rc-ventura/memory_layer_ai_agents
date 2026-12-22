@@ -25,5 +25,5 @@ A conta está na [metodologia](metodologia.md#o-tamanho-do-experimento-pela-eq-9
 |---|---|
 | até 20 entradas | o piloto já basta: não há passo 7, vai-se direto ao [passo 8](passo-8-medir.md) |
 | mais que 20, dentro do orçamento | o [passo 7](passo-7-rodar.md) roda as entradas que faltam |
-| para 1/4, mais do que o orçamento aceita | refaz-se a conta com a **reserva de 1/3** (decidida antes do piloto, no [passo 4](passo-4-pre-registro.md)) |
-| nem a reserva cabe | o pesquisador decide, anotando o motivo: aceitar o custo ou "não testável hoje, por custo" ([roadmap](roadmap.md#passo-6--congelar-o-tamanho)) |
+| para 1/4, mais do que o orçamento aceita (1.000 execuções, piloto incluído) | refaz-se a conta com a **reserva de 1/3** (decidida antes do piloto, no [passo 4](passo-4-pre-registro.md)) |
+| nem a reserva cabe | roda-se o teto de 1.000 execuções mesmo assim: antes de rodar o resto, declara-se a **menor queda visível** com 1.000, calculada só pela taxa sem memória e pelo ruído do piloto (`δ_min = (z_{α/2} + z_β)·√(Var(d̂)/n)`, com `n` ≈ 66 entradas; a Eq. 10 do Miller), nunca pelo efeito visto; um resultado negativo vira "inconclusivo para quedas menores que essa" (decidido em 22/12/2026) |

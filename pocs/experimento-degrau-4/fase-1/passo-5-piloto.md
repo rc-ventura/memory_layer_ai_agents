@@ -48,7 +48,7 @@ A fórmula é do Miller; os números saem dela com hipóteses nossas. O Miller *
 **1 — a taxa de erro de hoje (`π`), no braço sem memória.**
 *Por quê:* é dela que depende o `e_min`, a eficácia mínima para a memória se pagar (`e_min = c ÷ (π·s)`, §4), e é ela que dá o efeito da Eq. 9 (1/4 de `π`). Como `π` está no denominador do `e_min`, **se o erro hoje é metade do histórico, o `e_min` dobra**.
 *Como:* nas 20 entradas × 5 repetições do braço sem memória. Cada entrada vira a média das suas 5 execuções, e o erro-padrão se calcula **sobre as 20 entradas**, não sobre as 100 execuções empilhadas (Miller, p. 5; [metodologia](metodologia.md#a-estatística-pelo-miller)). Reporta-se a média com o erro-padrão entre parênteses e o `n` ao lado.
-*Se não houver nenhum erro:* o par fica **"não testável hoje"** (a função da sonda retirada; [roadmap](roadmap.md#a-sonda-retirada-em-21122026)). Se houver erros mas a conta do total não couber no orçamento, quem decide é o pesquisador ([passo 6](passo-6-tamanho.md)).
+*Se não houver nenhum erro:* o par fica **"não testável hoje"** (a função da sonda retirada; [roadmap](roadmap.md#a-sonda-retirada-em-21122026)). Se houver erros mas nem a queda de 1/3 couber nas 1.000 execuções, roda-se o teto mesmo assim, declarando antes a menor queda visível ([passo 6](passo-6-tamanho.md)).
 
 **2 — o ruído, e daí o tamanho do experimento.**
 *Por quê:* a Eq. 9 pede três números que ninguém tem antes de rodar: o quanto a mesma entrada oscila em cada braço (`σ²`, sem e com memória) e o quanto o efeito da memória muda de uma entrada para outra (`ω²`).

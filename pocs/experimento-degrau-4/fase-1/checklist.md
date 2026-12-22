@@ -66,7 +66,7 @@
 |---|---|---|---|
 | ☐ | Entender por que o sorteado é o padrão e quando o gatilho entra | [os dois conjuntos](passo-2-entradas.md#os-dois-conjuntos) | [conta](../contas/miller_eq9.py) |
 | ☐ | ⚠️ Montar a reserva de entradas sorteadas, em ordem sorteada e congelada (as 20 primeiras vão para o piloto) | [como montar na prática](passo-2-entradas.md#como-montar-na-prática-) | [roadmap](roadmap.md#passo-2--entradas) |
-| ☐ | Conferir o estoque: a reserva cobre o total provável (~75 entradas com a taxa de 35%, ~257 com 13%)? | [quantas entradas](passo-2-entradas.md#quantas-entradas) | |
+| ☐ | Conferir o estoque: a reserva tem pelo menos ~66 entradas distintas (o máximo que o teto de 1.000 execuções usa)? | [quantas entradas](passo-2-entradas.md#quantas-entradas) | |
 | ☐ | Cuidar da higiene (sem quase iguais, mesmas entradas em todos os braços) e ver se as entradas vêm em famílias (erro-padrão agrupado) | [regras de higiene](passo-2-entradas.md#regras-de-higiene) | [Miller §2.2](metodologia.md#a-estatística-pelo-miller) |
 
 **Pronto quando:** a reserva está ordenada e congelada com hash, dentro do ambiente.
@@ -89,10 +89,10 @@
 
 | ☐ | O que fazer | Entender | Mais detalhe |
 |---|---|---|---|
-| ☐ | ⚠️ Fixar o efeito a enxergar: queda de 1/4, com reserva de 1/3; desenho fixo (inconclusivo = experimento novo). Falta rever o argumento do 1/4 se a taxa de hoje ficar perto de 13% | [o que congela](passo-4-pre-registro.md#o-que-congela-aqui-por-hash) | [por que 1/4](metodologia.md#o-tamanho-do-experimento-pela-eq-9) |
+| ☐ | ⚠️ Fixar o efeito a enxergar: queda de 1/4, com reserva de 1/3; desenho fixo (inconclusivo = resposta final para o par). Falta rever o argumento do 1/4 se a taxa de hoje ficar perto de 13% | [o que congela](passo-4-pre-registro.md#o-que-congela-aqui-por-hash) | [por que 1/4](metodologia.md#o-tamanho-do-experimento-pela-eq-9) |
 | ☐ | Escrever a memória e o placebo (mesmo invólucro, mesmo tamanho ±10%, sem relação com a tarefa) e aprovar | [o que precisa estar pronto](passo-5-piloto.md#o-que-precisa-estar-pronto-antes-do-piloto) | [braços](visao-geral.md#3-os-braços) |
 | ☐ | Escrever o script do piloto: imprime só a taxa sem memória, o ruído e o custo; os resultados por braço ficam fechados até o passo 8 | [regras do piloto](passo-5-piloto.md#o-tamanho-do-experimento-sai-no-fim-do-piloto) | |
-| ☐ | ⚠️ Fechar o orçamento e o limite da fração de entradas que pioram | [o que falta](passo-4-pre-registro.md#o-que-congela-aqui-por-hash) | [roadmap](roadmap.md#passo-4--pré-registro-antes-do-piloto) |
+| ☐ | Orçamento: no máximo 1.000 execuções nos 3 braços, piloto incluído (decidido em 22/12/2026). ⚠️ Fechar o limite da fração de entradas que pioram | [o que falta](passo-4-pre-registro.md#o-que-congela-aqui-por-hash) | [roadmap](roadmap.md#passo-4--pré-registro-antes-do-piloto) |
 | ☐ | ⚠️ Confirmar os dois momentos do pré-registro, se a porta de 25% continua e se as "duas levas" perderam o objeto | | [roadmap](roadmap.md#passo-4--pré-registro-antes-do-piloto) |
 | ☐ | Ler Berger e Hsu (1996) | | [testes múltiplos](metodologia.md#múltiplos-testes-estrutura-do-veredito) |
 | ☐ | Congelar as regras por hash | [o que congela](passo-4-pre-registro.md#o-que-congela-aqui-por-hash) | [plano §6.3](../02-fase-1-mitiga-erro.md#L614) |
@@ -124,7 +124,7 @@
 | ☐ | Calcular o total de entradas pela Eq. 9 para uma queda de 1/4 (as duas comparações; vale a maior; nunca menos que 20); se não couber no orçamento, refazer para 1/3 | [a conta](metodologia.md#o-tamanho-do-experimento-pela-eq-9) | [script](../contas/miller_eq9.py) |
 | ☐ | Rotular de novo as execuções do piloto com o classificador congelado | [o que congela](passo-6-tamanho.md#o-que-congela-aqui-por-hash) | |
 | ☐ | Congelar por hash: o total, o `e_min`, o classificador e o arquivo fechado com os resultados por braço do piloto | [o que congela](passo-6-tamanho.md#o-que-congela-aqui-por-hash) | |
-| ☐ | ⚠️ Se nem a reserva de 1/3 couber no orçamento: falta a regra de referência (hoje, o pesquisador decide e anota o motivo) | [as saídas](passo-6-tamanho.md#o-que-congela-aqui-por-hash) | [roadmap](roadmap.md#passo-6--congelar-o-tamanho) |
+| ☐ | Se nem a reserva de 1/3 couber nas 1.000 execuções: declarar a menor queda visível com 1.000 (só pela taxa sem memória e pelo ruído) e rodar o resto | [as saídas](passo-6-tamanho.md#o-que-congela-aqui-por-hash) | [a conta](metodologia.md#o-tamanho-do-experimento-pela-eq-9) |
 
 **Pronto quando:** o total, o `e_min` e o classificador estão congelados, antes de rodar o resto.
 
@@ -159,7 +159,7 @@
 
 | ☐ | O que fazer | Entender | Mais detalhe |
 |---|---|---|---|
-| ☐ | ⚠️ Escolher um desfecho (falta tirar as sobreposições da tabela); inconclusivo = experimento novo, sem somar entradas | [tabela](passo-9-julgar.md#L5) | [critério de sucesso](../02-fase-1-mitiga-erro.md#L747) |
+| ☐ | ⚠️ Escolher um desfecho (falta tirar as sobreposições da tabela); inconclusivo = resposta final para o par, dizendo a menor queda que dava para ver | [tabela](passo-9-julgar.md#L5) | [critério de sucesso](../02-fase-1-mitiga-erro.md#L747) |
 | ☐ | Declarar até onde vale a conclusão (um agente, as duas memórias juntas) | [escopo](passo-9-julgar.md#11-o-escopo-do-que-se-conclui) | |
 
 **Pronto quando:** há um desfecho e o seu limite escrito.

@@ -85,6 +85,6 @@ Ainda em aberto ([roadmap](roadmap.md#passo-2--entradas)):
 | Estágio | Quantas | Situação |
 |---|---|---|
 | piloto | 20 entradas × 5 repetições × 3 braços (100 execuções por braço) | definido em 21/12/2026 ([passo 5](passo-5-piloto.md)) |
-| experimento inteiro | o total que a Eq. 9 der no fim do piloto, para uma queda de 1/4 (reserva de 1/3), nunca menos que 20 | sai no fim do piloto |
+| experimento inteiro | o total que a Eq. 9 der no fim do piloto, para uma queda de 1/4 (reserva de 1/3), nunca menos que 20 e no máximo ~66 (o teto de 1.000 execuções) | sai no fim do piloto |
 
-**Antes de rodar, conta-se o estoque:** as entradas sorteadas distintas da reserva têm de cobrir o total provável. No JoogleAnalytics, com a queda de 1/4: ~75 entradas se a taxa de hoje for 35%, ~257 se for 13% (~144 com a reserva de 1/3). O histórico tem 584 execuções do papel; tiradas as quase iguais, falta conferir quantas sobram. **O estoque pode limitar antes do orçamento:** um "inconclusivo" pede um experimento novo, com entradas **ainda não usadas**, e se o primeiro gastar quase todo o estoque não sobra para o segundo. Por isso a contagem vem antes de fechar o orçamento.
+**Antes de rodar, conta-se o estoque:** as entradas sorteadas distintas da reserva têm de cobrir o total. Com o teto de 1.000 execuções (decidido em 22/12/2026), o experimento usa **no máximo ~66 entradas** (66 × 5 × 3 = 990), então a reserva precisa de pelo menos 66 entradas distintas. O histórico tem 584 execuções do papel; tiradas as quase iguais, falta conferir quantas sobram. Como o inconclusivo é a resposta final para o par ([passo 9](passo-9-julgar.md)), não é preciso guardar entradas para um segundo experimento.
