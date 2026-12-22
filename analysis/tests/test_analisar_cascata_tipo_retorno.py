@@ -129,11 +129,47 @@ class TestMedir(unittest.TestCase):
         self.assertEqual((r["tem_seguinte"], r["categoria"], r["familia"]), (False, None, None))
 
 
+LER = "def ler(x):\n    s = x.strip()\n    return json.loads(s)\n"
+
+
+class TestFuncoesAuxiliares(unittest.TestCase):
+    def test_funcao_que_converte_o_parametro(self):
+        seg = LER + "d = ler(peticao(n=1))"
+        dados = pd.DataFrame([linha_do_grupo(seg)])
+        self.assertEqual(ac.medir(dados, G).iloc[0]["categoria"], ac.TODAS)
+        self.assertEqual(ac.medir(dados, G, seguir=False).iloc[0]["categoria"], ac.NENHUMA)
+
+    def test_falha_dentro_da_funcao(self):
+        r = medir(linha_do_grupo(LER + "d = ler(x=peticao(n=1))", erro("d = ler(x=peticao(n=1))", LOADS))).iloc[0]
+        self.assertEqual((r["categoria"], r["familia"]), (ac.TODAS, ac.F_LOADS))
+
+    def test_funcao_que_recebe_ou_chama_a_ferramenta(self):
+        recebe = "def usar(f, n):\n    r = f(n)\n    return json.loads(r)\nd = usar(peticao, 1)"
+        chama = "def pegar():\n    return json.loads(peticao(n=1))\nd = pegar()"
+        for seg in (recebe, chama):
+            linha = seg.splitlines()[-1]
+            self.assertEqual(medir(linha_do_grupo(seg, erro(linha, LOADS))).iloc[0]["familia"], ac.F_LOADS)
+
+    def test_funcao_que_nao_converte(self):
+        seg = "def limpar(x):\n    return x.strip()\nd = limpar(peticao(n=1))"
+        self.assertEqual(medir(linha_do_grupo(seg)).iloc[0]["categoria"], ac.NENHUMA)
+
+    def test_sem_auxiliar_nada_muda(self):
+        self.assertEqual(ac.seguir_auxiliares(["x  =  1"], "m", G), (["x  =  1"], "m"))
+
+    def test_motivo_sem_origem(self):
+        def m(linha):
+            return medir(linha_do_grupo(linha, erro(linha, LOADS))).iloc[0]["motivo"]
+        self.assertEqual(m("d = json.loads(velho)"), "(sem atribuição nos dois passos)")
+        self.assertEqual(m("d = json.loads(outra(n=1))"), "chamada de fora do grupo")
+        self.assertEqual(m("d = desconhecida(n=1)"), "a linha não tem json.loads")
+
+
 def serie(**colunas):
     n = len(next(iter(colunas.values())))
     base = {"exec_id": list(range(n)), "tem_seguinte": [True] * n, "categoria": [None] * n, "erra": [False] * n,
             "erra_em_2": [False] * n, "familia": [None] * n, "ferramenta": [None] * n,
-            "na_linha_da_conversao": [False] * n, "classe": [None] * n, "role": ["R"] * n}
+            "na_linha_da_conversao": [False] * n, "classe": [None] * n, "motivo": [None] * n, "role": ["R"] * n}
     return pd.DataFrame(base | colunas)
 
 
@@ -186,6 +222,9 @@ class TestTabelas(unittest.TestCase):
         self.assertIn(ac.F_CHAVE, ac.tabela_b(F))
         self.assertIn("a", ac.tabela_c(F))
         self.assertEqual(ac.classes_do_outro(F), "(nenhuma)")
+        self.assertEqual(ac.tabela_d(F), "(nenhum)")
+        D = serie(categoria=[ac.TODAS], familia=[ac.F_LOADS_FORA], motivo=["a linha não se lê"])
+        self.assertIn("a linha não se lê", ac.tabela_d(D))
 
 
 if __name__ == "__main__":

@@ -19,6 +19,11 @@ Acrescentei uma guarda que não estava nos limites: com menos de 30 casos no gru
 mesma guarda do script de recuperação). Fica fora da família "da conversão", e é impressa à parte: o `json` sem import
 ou recusado e o texto-como-dicionário de origem fora do grupo ou sem origem.
 
+Versão 2 (22/12/2026), perguntas e limites iguais. Na versão 1, 167 falhas de `json.loads` ficaram sem ligação com as seis
+ferramentas. Agora: (1) segue as funções auxiliares escritas pelo agente (a que converte o parâmetro, a que chama a
+ferramenta, a que a recebe como parâmetro), definidas nos passos visíveis; (2) a tabela D conta por que a origem se perdeu
+nas que sobram. Os vereditos das duas versões saem lado a lado.
+
 Limites: a leitura é do código, sem executar ("converte" é análise estática); só olha o passo seguinte (A e B) e o depois
 dele (só a coluna "erra em até 2 passos"); a família é decidida pela mensagem do Python (os nomes de classe da exceção
 das que caem em "outra" são impressos para ajustar as regras). Imprime só contagens, nomes de ferramenta, de família e de
@@ -75,6 +80,87 @@ CHAVE = re.compile(r"\bKeyError\b|\bIndexError\b|list index out of range")
 NOME_NA_MENSAGEM = re.compile(r"(?:Error calling tool|Error when executing tool)\s+'?(\w+)'?")
 CLASSE = re.compile(r"due to:\s*(\w+)")
 CONVERSAO = re.compile(r"json\.loads|literal_eval|\bloads\(")
+
+
+def _efeito(funcao, grupo):
+    """O que a função auxiliar devolve: (converte?, "parametro" | "chama_parametro" | "ferramenta", nome); None se nada."""
+    params = [a.arg for a in funcao.args.posonlyargs + funcao.args.args + funcao.args.kwonlyargs]
+    env = {p: ("@" + p, ()) for p in params}
+    corpo = "\n".join(ast.unparse(x) for x in funcao.body if not isinstance(x, ast.Return))
+    co.atribuir(corpo, env, set())
+    nos = [n for x in funcao.body for n in ast.walk(x)]
+    lidos = [n.args[0] for n in nos if isinstance(n, ast.Call) and n.args and (
+        getattr(n.func, "attr", None) in ("loads", "literal_eval") or getattr(n.func, "id", None) == "loads")]
+    devolvidos = [n.value for n in nos if isinstance(n, ast.Return) and n.value is not None]
+    for converte, valores in ((True, lidos), (False, devolvidos)):
+        for v in valores:
+            de = co.origem(v, env, set())[0]
+            if de in grupo:
+                return converte, "ferramenta", de
+            if de in params:
+                return converte, "chama_parametro", de
+            if de.startswith("@"):
+                return converte, "parametro", de[1:]
+    return None
+
+
+class _Auxiliares(ast.NodeTransformer):
+    """Troca a chamada de uma função auxiliar pelo que ela faz: `ler(r)` vira `json.loads(r)`."""
+
+    def __init__(self, funcoes, grupo):
+        self.grupo = set(grupo)
+        self.params = {n: [a.arg for a in f.args.posonlyargs + f.args.args + f.args.kwonlyargs] for n, f in funcoes.items()}
+        self.efeitos = {n: e for n, f in funcoes.items() if n not in self.grupo and (e := _efeito(f, self.grupo))}
+
+    def visit_Call(self, no):
+        self.generic_visit(no)
+        nome = getattr(no.func, "id", None)
+        if nome not in self.efeitos:
+            return no
+        converte, como, alvo = self.efeitos[nome]
+        if como == "ferramenta":
+            valor = ast.Call(ast.Name(alvo, ast.Load()), [], [])
+        else:
+            i = self.params[nome].index(alvo)
+            valor = no.args[i] if i < len(no.args) else next((k.value for k in no.keywords if k.arg == alvo), None)
+            if valor is None or isinstance(valor, ast.Starred):
+                return no
+            if como == "chama_parametro":
+                if getattr(valor, "id", None) not in self.grupo:
+                    return no
+                valor = ast.Call(valor, [], [])
+        if converte:
+            valor = ast.Call(ast.Attribute(ast.Name("json", ast.Load()), "loads", ast.Load()), [valor], [])
+        return valor
+
+
+def seguir_auxiliares(codigos, msg, grupo):
+    """(códigos, mensagem) com as chamadas das funções auxiliares trocadas; iguais aos de entrada se não houver nenhuma."""
+    arvores = [co.le(c) for c in codigos]
+    funcoes = {n.name: n for a in arvores if a for n in ast.walk(a) if isinstance(n, ast.FunctionDef)}
+    troca = _Auxiliares(funcoes, grupo)
+    if not troca.efeitos:
+        return codigos, msg
+    novos = [ast.unparse(troca.visit(a)) if a else c for a, c in zip(arvores, codigos)]
+    achou = co.LINHA.search(msg)
+    linha = co.le(achou.group(1).strip()) if achou else None
+    if linha is not None:
+        msg = msg[:achou.start(1)] + ast.unparse(troca.visit(linha)) + msg[achou.end(1):]
+    return novos, msg
+
+
+def motivo_sem_origem(msg, anteriores, codigo):
+    """Por que a falha de `json.loads` não foi ligada a uma ferramenta do grupo."""
+    a = vh.ambiente(anteriores, codigo, msg)
+    if not a:
+        return "a mensagem não traz a linha"
+    if co.le(a[0]) is None:
+        return "a linha não se lê"
+    o = sorted(vh.origens_do_loads(anteriores, codigo, msg))
+    if not o:
+        return "a linha não tem json.loads"
+    # o nome não é impresso: pode ser de função escrita pelo agente
+    return " + ".join(sorted({x if x.startswith("(") else "chamada de fora do grupo" for x in o}))
 
 
 def convertidas(anteriores, codigo, grupo):
@@ -154,7 +240,7 @@ def na_linha_da_conversao(msg):
     return bool(achou and CONVERSAO.search(achou.group(1)))
 
 
-def medir(t, grupo):
+def medir(t, grupo, seguir=True):
     """t: um erro da unidade por linha (exec_id, role, err_msg, code, anterior, seguinte_code, seguinte_err,
     seguinte2_err, tem_seguinte). Uma linha por erro do grupo."""
     linhas = []
@@ -166,18 +252,22 @@ def medir(t, grupo):
         tem = bool(e.tem_seguinte)
         linha = {"exec_id": e.exec_id, "role": str(e.role), "tem_seguinte": tem, "categoria": None,
                  "erra": bool(erro), "erra_em_2": bool(erro or erro2), "familia": None, "ferramenta": None,
-                 "na_linha_da_conversao": False, "classe": None}
+                 "na_linha_da_conversao": False, "classe": None, "motivo": None}
+        if seguir:
+            (anterior, codigo, seguinte), erro = seguir_auxiliares([anterior, codigo, seguinte], erro, grupo)
         if tem:
             linha["categoria"] = categoria([anterior], seguinte, grupo) if seguinte else SEM_GRUPO
         if tem and erro:
             linha["familia"] = familia(erro, [anterior], codigo, seguinte, grupo)
             linha["ferramenta"] = ferramenta_do_erro(erro, [anterior], codigo, seguinte)
             linha["na_linha_da_conversao"] = na_linha_da_conversao(erro)
+            if linha["familia"] == F_LOADS_FORA:
+                linha["motivo"] = motivo_sem_origem(erro, [anterior, codigo], seguinte)
             achou = CLASSE.search(erro)
             linha["classe"] = achou.group(1) if achou else "(sem classe na mensagem)"
         linhas.append(linha)
     return pd.DataFrame(linhas, columns=["exec_id", "role", "tem_seguinte", "categoria", "erra", "erra_em_2", "familia",
-                                         "ferramenta", "na_linha_da_conversao", "classe"])
+                                         "ferramenta", "na_linha_da_conversao", "classe", "motivo"])
 
 
 def veredito_a(F):
@@ -248,6 +338,11 @@ def tabela_c(F, n=10):
     return f"{m.head(n).to_string()}\nlinhas mostradas: {min(n, len(m))} de {len(m)}"
 
 
+def tabela_d(F):
+    E = F[F["familia"] == F_LOADS_FORA]
+    return pd.crosstab(E["motivo"], E["categoria"], margins=True, margins_name="total").to_string() if len(E) else "(nenhum)"
+
+
 def classes_do_outro(F, n=12):
     c = Counter(F[F["familia"] == F_OUTRO]["classe"])
     return ", ".join(f"{k}: {q}" for k, q in c.most_common(n)) or "(nenhuma)"
@@ -291,13 +386,17 @@ def main(argv=None):
           F.exec_id.nunique() if len(F) else 0)
     if not len(F):
         return 0
-    for nome, (leitura, numeros) in (("A · converter tudo basta?", veredito_a(F)),
-                                     ("B · uma lição geral serve?", veredito_b(F)),
-                                     ("C · os outros erros se concentram?", veredito_c(F))):
-        print(f"\n{nome}: {leitura}\n   {numeros}")
+    V1 = medir(t, grupo, seguir=False)
+    for nome, veredito in (("A · converter tudo basta?", veredito_a), ("B · uma lição geral serve?", veredito_b),
+                           ("C · os outros erros se concentram?", veredito_c)):
+        print(f"\n{nome}")
+        for versao, dados in (("versão 1", V1), ("versão 2", F)):
+            leitura, numeros = veredito(dados)
+            print(f"   {versao}: {leitura} | {numeros}")
     print("\nA · o que o passo seguinte faz com as ferramentas do grupo\n" + tabela_a(F))
     print("\nB · a família do erro no passo seguinte\n" + tabela_b(F))
     print("\nC · ferramenta × família, só os erros que não são da conversão\n" + tabela_c(F))
+    print("\nD · json.loads sem ligação com o grupo: por que a origem se perdeu\n" + tabela_d(F))
     print("\nclasses de exceção dentro de 'outro':", classes_do_outro(F))
     return 0
 
