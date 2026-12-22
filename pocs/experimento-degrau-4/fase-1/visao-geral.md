@@ -156,3 +156,4 @@ Os números de seção (§) do texto original foram mantidos.
 | §12 | [metodologia](metodologia.md) |
 | §13 | [literatura](literatura.md) |
 | §14 | [roadmap](roadmap.md#em-aberto-no-texto-original) |
+| (estudo, fora da numeração) | [quiz de estudo](quiz-estudo.md): perguntas e respostas para entender o desenho; não é decisão |
