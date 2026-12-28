@@ -125,20 +125,23 @@ VOLUMETRIA (trace histórico) → π + s → teste de viabilidade (e_min inicial
    ↓
 ENTRADAS + CLASSIFICADOR   → reserva sorteada e congelada; script que rotula, testado
    ↓
-PRÉ-REGISTRO (1ª parte)    → congela hipótese, teste, efeito (1/4, reserva 1/3), regras do piloto, script do piloto,
+PRÉ-REGISTRO (1ª parte)    → congela hipótese, teste, teto de 1.000 execuções, efeito (1/4, reserva 1/3), regras do piloto, script do piloto,
                              conferência do classificador, textos (memória, placebo, injeção)
    ↓
 PILOTO                     → 3 braços × 20 inputs sorteados × 5 repetições; mede π, ruído, s, custo, classificador
                              (o efeito fica fechado até a medição)
    ↓
-PRÉ-REGISTRO (2ª parte)    → congela e_min, classificador e o total de inputs (Eq. 9 do Miller)
+PRÉ-REGISTRO (2ª parte)    → congela e_min, classificador e o total de inputs (Eq. 9 do Miller); se nem 1/3
+                             cabe no teto, roda o teto e declara a menor queda visível (Eq. 10)
    ↓
 O RESTO DO EXPERIMENTO     → 3 braços × os inputs que faltam × 5
    ↓
-MEDIR E JULGAR             → análise com piloto + resto (e a conferência sem o piloto) → 1 dos 7 desfechos
+MEDIR E JULGAR             → análise com piloto + resto (e a conferência sem o piloto) → 1 dos 7 desfechos (inconclusivo é resposta final)
 ```
 
 A sonda (o antigo estágio 0) e o replay de passo **saíram em 21/12/2026**; o piloto passou a ser a primeira parte do experimento e as execuções dele contam ([roadmap](roadmap.md#a-sonda-retirada-em-21122026), [passo 5](passo-5-piloto.md)).
+
+**O teto (decidido em 22/12/2026):** no máximo 1.000 execuções nos 3 braços, piloto incluído (cerca de 66 entradas × 5 × 3). A taxa de erro de hoje escolhe o efeito: a queda de 1/4 se couber, senão a reserva de 1/3; se nem ela couber, roda-se o teto mesmo assim, declarando antes a menor queda que ele enxerga ([passo 6](passo-6-tamanho.md)). Com o teto, **o inconclusivo é a resposta final para o par**: não se acrescentam entradas depois de ver o resultado ([passo 9](passo-9-julgar.md)).
 
 ## Onde está cada seção
 
