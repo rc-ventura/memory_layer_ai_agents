@@ -102,7 +102,7 @@ O tutor fixou o teto: no máximo 1.000 execuções nos três braços, piloto inc
 - **π = 45%:** cabe a queda de 1/4.
 - **π = 30%:** não cabe 1/4, mas cabe a reserva de 1/3.
 - **π = 15%:** nem a reserva cabe. **Roda-se o teto mesmo assim**, declarando antes a menor queda visível (cerca de 40% a 45% com essa taxa, pela Eq. 10).
-- **Nenhum erro no piloto:** "não testável hoje". Mas antes se confere o classificador: se a conferência achar erros que ele deixava passar, conserta-se e refaz-se. É a conferência que separa "o agente parou de errar" de "o classificador está cego".
+- **Nenhum erro no piloto:** "não testável hoje". **Ainda não decidido:** se a conferência do classificador (a que procura erros que ele deixou passar) vem antes de declarar "não testável hoje". Os documentos não dizem a ordem. O risco é um classificador cego ser lido como "o agente parou de errar".
 - **A troca entre os planos depende só de π e do orçamento,** nunca do efeito visto no piloto.
 - **Por que declarar antes:** declarar fixa **o que um inconclusivo quer dizer** ("se a memória cortasse X% ou mais, teríamos visto"). Esse X sai só da taxa sem memória e do ruído, sem saber quem está ganhando. Declarado depois, poderia ser ajustado para combinar com o resultado.
 - **Menor queda visível** (Eq. 10, ruído suposto): 40% → cerca de 24%; 35% → 26%; 25% → 33%; 20% → 38%; 13% → 49%.
@@ -182,7 +182,7 @@ Em até 8 frases: a pergunta; os três braços e o placebo; a unidade e a mesma 
 7. O veredito compara o intervalo de 95% da eficácia com o `e_min` e confere o custo líquido em tokens e as guardas: mitiga e compensa, compensação incerta, mitiga mas não compensa, não mitiga, piora, inconclusivo ou não testável hoje.
 8. O resultado vale para o JoogleAnalytics, com as duas memórias juntas, com este modelo, esta versão do prompt, esta forma de entrega e as entradas de hoje, e não se estende a outros agentes nem a outros erros.
 
-**Onde está.** [visão geral](visao-geral.md) · [pitch no draw.io](../../../docs/sources/draw.io/fase1_explicacao_tutor.drawio).
+**Onde está.** [visão geral](visao-geral.md) · [passo a passo no draw.io](../../../docs/sources/draw.io/fase1_passo_a_passo.drawio).
 
 ---
 

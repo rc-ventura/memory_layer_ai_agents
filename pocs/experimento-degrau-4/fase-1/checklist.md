@@ -2,7 +2,7 @@
 
 **A pergunta:** esta memória, neste agente, reduz o erro que ela descreve? E compensa o custo em tokens?
 
-**Em uma frase:** rodamos o mesmo agente, com as mesmas entradas, sem a memória, com um texto neutro e com a memória, e contamos em quantas execuções o erro aparece.
+**Em uma frase:** rodamos o mesmo agente, com as mesmas entradas, sem a memória, com um texto sem relação com a tarefa (o placebo) e com a memória, e contamos em quantas execuções o erro aparece.
 
 **O experimento de agora (decidido em 21/12/2026):** um agente só, o **JoogleAnalytics**, com as duas memórias juntas (`pandas` e imports; o erro principal é o do `pandas`), **só entradas sorteadas**, **sem sonda e sem replay**. O piloto roda os três braços e é a primeira parte do experimento. A estatística segue o **Miller (2024)**.
 
@@ -35,12 +35,12 @@
 
 | ☐ | O que fazer | Entender | Mais detalhe |
 |---|---|---|---|
-| ☐ | Ler o código do agente | [preparação](passo-0-ambiente.md#6-preparação--o-que-precisa-estar-fechado-antes-do-piloto) | [plano §3](../02-fase-1-mitiga-erro.md#L224) |
+| ☐ | Ler o código do agente | [preparação](passo-0-ambiente.md#6-preparação--o-que-precisa-estar-fechado-antes-do-piloto) | [plano §3](../02-fase-1-mitiga-erro.md#3-antes-de-rodar-qualquer-coisa-o-que-o-agente-real-impõe) |
 | ☐ | Obter aprovações (compliance e tutor) | [regra de contenção](passo-0-ambiente.md) | |
-| ☐ | Separar ferramentas que leem das que escrevem | [ferramentas](passo-0-ambiente.md#L13) | [execução](../02-fase-1-mitiga-erro.md#L702) |
+| ☐ | Separar ferramentas que leem das que escrevem | [ferramentas](passo-0-ambiente.md#L13) | [execução](../02-fase-1-mitiga-erro.md#82-a-execução-como-se-roda-para-a-comparação-ser-justa) |
 | ☐ | Fixar modelo e parâmetros (sem mexer na temperatura: Miller, p. 6) | [modelo](passo-0-ambiente.md#L14) | |
 | ☐ | Garantir sessão nova a cada repetição | [memória da plataforma](passo-0-ambiente.md#L15) | |
-| ☐ | ⚠️ Definir como a memória entra (trava o piloto, que já roda com memória) | [injeção](passo-0-ambiente.md#L11) | [plano §7](../02-fase-1-mitiga-erro.md#L637) |
+| ☐ | ⚠️ Definir como a memória entra (trava o piloto, que já roda com memória) | [injeção](passo-0-ambiente.md#L11) | [plano §7](../02-fase-1-mitiga-erro.md#7-as-memórias-e-o-injetor) |
 | ☐ | ⚠️ Definir de onde se lê o trace | [trace](passo-0-ambiente.md#L12) | |
 
 **Pronto quando:** uma execução roda do começo ao fim, com e sem memória, e o trace pode ser recuperado por identificador.
@@ -95,7 +95,7 @@
 | ☐ | Orçamento: no máximo 1.000 execuções nos 3 braços, piloto incluído (decidido em 22/12/2026). ⚠️ Fechar o limite da fração de entradas que pioram | [o que falta](passo-4-pre-registro.md#o-que-congela-aqui-por-hash) | [roadmap](roadmap.md#passo-4--pré-registro-antes-do-piloto) |
 | ☐ | ⚠️ Confirmar os dois momentos do pré-registro, se a porta de 25% continua e se as "duas levas" perderam o objeto | | [roadmap](roadmap.md#passo-4--pré-registro-antes-do-piloto) |
 | ☐ | Ler Berger e Hsu (1996) | | [testes múltiplos](metodologia.md#múltiplos-testes-estrutura-do-veredito) |
-| ☐ | Congelar as regras por hash | [o que congela](passo-4-pre-registro.md#o-que-congela-aqui-por-hash) | [plano §6.3](../02-fase-1-mitiga-erro.md#L614) |
+| ☐ | Congelar as regras por hash | [o que congela](passo-4-pre-registro.md#o-que-congela-aqui-por-hash) | [plano §6.3](../02-fase-1-mitiga-erro.md#63-o-pré-registro) |
 
 **Pronto quando:** o documento está aprovado, com hash, antes da primeira execução do piloto.
 
@@ -133,8 +133,8 @@
 
 | ☐ | O que fazer | Entender | Mais detalhe |
 |---|---|---|---|
-| ☐ | Rodar as entradas que faltam (as seguintes da reserva), 5 repetições nos 3 braços | [rodar os braços](passo-7-rodar.md) | [plano §8.1](../02-fase-1-mitiga-erro.md#L652) |
-| ☐ | Rodar intercalado, em ordem sorteada | [execução](passo-7-rodar.md) | [plano §8.2](../02-fase-1-mitiga-erro.md#L702) |
+| ☐ | Rodar as entradas que faltam (as seguintes da reserva), 5 repetições nos 3 braços | [rodar os braços](passo-7-rodar.md) | [plano §8.1](../02-fase-1-mitiga-erro.md#81-os-braços-o-que-se-compara) |
+| ☐ | Rodar intercalado, em ordem sorteada | [execução](passo-7-rodar.md) | [plano §8.2](../02-fase-1-mitiga-erro.md#82-a-execução-como-se-roda-para-a-comparação-ser-justa) |
 | ☐ | Rotular cada execução, com o classificador congelado (alvo, outros erros da unidade, outros erros, oportunidade, falhas de infraestrutura) | [rótulos](passo-7-rodar.md) | |
 | ☐ | Conferir de novo uma amostra com os agentes de leitura, cegos ao braço e só com os passos do agente: se o classificador desafinou, é achado, não ajuste | [rótulos](passo-7-rodar.md) | |
 
@@ -159,7 +159,7 @@
 
 | ☐ | O que fazer | Entender | Mais detalhe |
 |---|---|---|---|
-| ☐ | ⚠️ Escolher um desfecho (falta tirar as sobreposições da tabela); inconclusivo = resposta final para o par, dizendo a menor queda que dava para ver | [tabela](passo-9-julgar.md#L5) | [critério de sucesso](../02-fase-1-mitiga-erro.md#L747) |
+| ☐ | ⚠️ Escolher um desfecho (falta tirar as sobreposições da tabela); inconclusivo = resposta final para o par, dizendo a menor queda que dava para ver | [tabela](passo-9-julgar.md#L5) | [critério de sucesso](../02-fase-1-mitiga-erro.md#9-critério-de-sucesso) |
 | ☐ | Declarar até onde vale a conclusão (um agente, as duas memórias juntas) | [escopo](passo-9-julgar.md#11-o-escopo-do-que-se-conclui) | |
 
 **Pronto quando:** há um desfecho e o seu limite escrito.
