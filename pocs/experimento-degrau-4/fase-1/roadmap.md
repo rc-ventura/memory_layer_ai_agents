@@ -4,7 +4,7 @@ O que falta decidir para o [checklist](checklist.md) poder ser executado. Cada i
 
 **Como usar:** ao decidir, marque a caixa, escreva a decisão e a data na própria linha e mova o item para [Decidido](#decidido). Depois atualize o documento do contexto e tire o ⚠️ do passo.
 
-**Atualizado:** 21/12/2026 (sonda e replay retirados; efeito a enxergar de 1/4, reserva de 1/3, desenho fixo; piloto interno com três braços; um agente só, o JoogleAnalytics, só com entradas sorteadas; estatística pelo Miller; passos 4 e 6 renomeados; as quatro decisões do piloto: o script esconde o efeito, o ruído separado por comparação, a conferência sem o piloto, a conferência do classificador).
+**Atualizado:** 21/12/2026 (sonda e replay retirados; efeito a enxergar de 1/4, reserva de 1/3, desenho fixo; piloto interno com três braços; um agente só, o JoogleAnalytics, só com entradas sorteadas; estatística pelo Miller; passos 4 e 6 renomeados; as quatro decisões do piloto: o script esconde o efeito, o ruído separado por comparação, a conferência sem o piloto, a conferência do classificador). 28/12/2026: [revisão de robustez](#revisão-de-robustez-28122026-para-a-próxima-branch), seis itens para a próxima branch.
 
 ## Em aberto
 
@@ -44,6 +44,43 @@ Contexto: [passo 3](passo-3-classificador.md), [passo 5](passo-5-piloto.md#o-que
 ### Passo 9 — Julgar
 
 - [ ] **Tabela de desfechos sem sobreposição.** Contexto: [passo 9](passo-9-julgar.md#L5), [plano](../02-fase-1-mitiga-erro.md#L68)
+
+### Revisão de robustez (28/12/2026): para a próxima branch
+
+Uma leitura crítica do desenho inteiro. **O método está bem estruturado:** entradas sorteadas e pareadas, placebo, pré-registro por hash, piloto cego, erro-padrão agrupado (Miller), tamanho decidido antes, nada de rodar mais porque não deu. **O gap crítico é de poder, não de método.** Nada abaixo está decidido. Cada item precisa fechar antes do piloto. As outras regras abertas do pré-registro (os dois momentos, o limite de piora, a porta de 25%, a tabela sem sobreposição) já estão acima.
+
+- [ ] **1. O que fazer se a taxa de hoje vier baixa (crítico).** Com `π` perto de 13%, as 1.000 execuções só enxergam quedas de ~49% ou mais, e o `e_min` sobe para ~16% a ~59%. "Mitiga?" ainda pode ter resposta, se a memória for forte. "Compensa?" quase certamente sai "compensação incerta" ou "inconclusivo". Decidir antes do piloto entre três opções:
+  - pedir mais orçamento;
+  - declarar "mitiga?" a pergunta principal e o custo a secundária (proposta do Rafael em 28/12/2026, a decidir: olhar sobretudo o "mitiga" e não pesar tanto o "compensa"; afeta o item 2);
+  - medir a taxa por oportunidade, isto é, só nas execuções que chegam ao ponto do erro. Ela está prometida no §12 da metodologia e ainda não foi escrita.
+
+  Amplia o item "o argumento do 1/4 com a taxa de hoje" (passo 4). Contexto: [metodologia](metodologia.md#o-tamanho-do-experimento-pela-eq-9)
+- [ ] **2. A régua do "compensa" (`e_min`) vem só do piloto.** Hoje o passo 6 calcula o `e_min` com o `π` do braço sem memória do piloto (20 entradas, 100 execuções) e congela o número. O passo 9 julga com ele.
+  - **O problema:** 20 entradas dão pouca precisão, e a régua amplifica o erro, porque `π` está no denominador (`e_min = c / (π · s)`). Exemplo com `c` = 300 tokens e `s` = 10.000 tokens:
+    - se o agente erra de verdade 13%, a régua certa é 23%;
+    - um piloto azarado, com entradas mais fáceis, pode ver só 7%, e a régua congela em 43%;
+    - uma memória que evita 30% dos erros (e que de fato compensa) sai "não compensa".
+
+    O veredito depende da sorte do sorteio das 20 entradas.
+  - **Proposta (não decidida):** congelar **a regra, não o número**. O pré-registro escreve, antes do piloto, que o `e_min` é calculado **no passo 9**, com todas as execuções sem memória do experimento (as ~66 entradas: as 20 do piloto e as ~46 do passo 7).
+    - **Nada roda a mais**, e o piloto fica igual. Muda só **quando** a régua é calculada.
+    - No exemplo, o piloto azarado se dilui: (20 × 7% + 46 × 13%) ÷ 66 ≈ 11%, a régua fica em ≈ 27%, e a memória de 30% compensa, o veredito certo.
+    - A proteção contra mexer na régua depois de ver o resultado continua, porque a regra está escrita antes.
+    - O `π` do piloto continua servindo ao que já serve no passo 6: o número de entradas (1/4, 1/3 ou o teto), que não usa o `e_min`.
+  - **Muda, se aceita:** o `e_min` sai da lista do que congela no passo 6; no passo 9, "o `e_min` congelado no passo 6" vira "o `e_min` calculado pela regra do pré-registro".
+  - **Fica em aberto mesmo assim:** a régua do fim ainda tem margem (menor). E o custo líquido medido (com − sem, em tokens) também responde ao "compensa", então os dois critérios podem discordar. A metodologia o trata como conferência. A tabela do passo 9 precisa dizer qual manda (liga-se à tabela sem sobreposição).
+  - **Se a proposta do item 1 for aceita** ("mitiga?" como pergunta principal e "compensa?" como secundária), este item continua valendo, mas pesa menos no veredito principal.
+
+  Contexto: [passo 6](passo-6-tamanho.md), [passo 9](passo-9-julgar.md), [custo medido × previsto](metodologia.md#custo-medido--custo-previsto)
+- [ ] **3. Classificador que erra diferente por braço.** É o único defeito que cria efeito falso. Exemplo: a memória muda o jeito como o erro aparece, e o script não o reconhece. Para manter a cegueira, a conferência sorteia dos três braços juntos, sem contar por braço, e nada confere essa diferença. Proposta a discutir: pré-registrar que, no fim, com os braços abertos, o acerto do classificador é calculado por braço, e uma diferença grande invalida o "mitiga". Contexto: [passo 5](passo-5-piloto.md#o-que-o-piloto-mede)
+- [ ] **4. As 30 leituras da conferência.** Para um acerto de 90%, dão margem de ±11 pontos, e o passo 5 registra que o 30 "não tem fundamento". Decidir se os 90% são julgados pelo valor medido ou pelo limite inferior do intervalo, e o tamanho de amostra que isso pede. Contexto: [passo 5](passo-5-piloto.md#o-que-o-piloto-mede)
+- [ ] **5. A ordem da conferência do classificador e do "não testável hoje".** Se o piloto não mostrar nenhum erro, a conferência (que procura erros que o script deixou passar) vem antes de declarar "não testável hoje"? Os documentos não dizem. Sem ela, um classificador cego seria lido como "o agente parou de errar". Contexto: [passo 5](passo-5-piloto.md#o-que-o-piloto-mede), [quiz, pergunta 6](quiz-estudo.md#pergunta-6--o-tamanho-e-o-teto-de-1000)
+- [ ] **6. Leituras e textos pendentes:**
+  - Berger & Hsu (1996), que justifica exigir vencer os dois controles sem correção;
+  - o MERIT;
+  - o texto sobre a concordância entre os leitores (kappa).
+
+  Contexto: [metodologia](metodologia.md#literatura-técnica-onde-cada-peça-se-ancora)
 
 ## Fechar o desenho
 
