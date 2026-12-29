@@ -1,20 +1,24 @@
 """O agente espelho se comporta como o JoogleAnalytics de produção? E quais perguntas ele consegue rodar?
 
-Quatro comandos (o porquê está em ../fase-1/validacao-espelho.md):
+Cinco comandos (o porquê está em ../fase-1/validacao-espelho.md):
 
   extrair   lê um ou mais traces completos (coluna `txt_etap_memo`, CSV ou parquet) e grava um JSONL com uma linha por
             chamada do agente: a pergunta do usuário, os domínios liberados e o perfil do comportamento. Serve para a
             produção e para o espelho: o perfil dos dois sai da mesma regra.
   comparar  avalia o espelho por duas óticas: a configuração (é o mesmo agente?) e o comportamento (age igual?).
+  conferir  mostra cada chamada extraída, para saber se a pergunta e o texto da tarefa foram lidos certo.
   acesso    separa as perguntas pelas tabelas que a produção usou: liberada, sem acesso, a conferir ou indefinida.
   sortear   das liberadas, tira as quase iguais e sorteia duas listas separadas: a da validação e a do experimento.
 
 O JSONL tem a pergunta do usuário: só grava fora do repositório e não sai do ambiente da base. Na tela saem só
 contagens, nomes de tabela, de ferramenta e de modelo, e o código da pergunta (hash). Nenhum modelo julga nada.
+
+Sem argumentos, `extrair` lê as bases 1 e 2, e tudo é gravado na pasta `espelho`, ao lado do repositório.
 """
 import argparse
 import ast
 from collections import Counter, defaultdict
+import difflib
 import hashlib
 import json
 from pathlib import Path
@@ -28,6 +32,9 @@ REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / "analysis"))
 from leitor_trace import ler_trace  # noqa: E402
 
+PASTA = REPO.parent / "espelho"
+TRACES = [REPO / "analysis/2026-09-trace-law-flow/data", REPO / "analysis/2026-09-trace-law-flow-second/data"]
+DOMINIOS_DO_ESPELHO = ["civel", "analytics", "civelingestao", "teste_dimensoes", "cobranca"]   # informados em 29/12/2026
 PERGUNTA = re.compile(r"\*\*User request:\*\*\s*`(.*?)`\s*\n\s*-\s*\*\*Allowed domains:\*\*", re.S)
 DOMINIOS = re.compile(r"\*\*Allowed domains:\*\*\s*`(.*?)`", re.S)
 FERRAMENTA = re.compile(r"^\s*def (\w+)\(", re.M)
@@ -71,7 +78,7 @@ def quase_igual(p):
 
 
 def ler_tarefa(tarefa):
-    """(pergunta, domínios liberados, hash do modelo da tarefa). O modelo é o texto sem a pergunta e sem os domínios."""
+    """(pergunta, domínios liberados, modelo da tarefa). O modelo é o texto sem a pergunta e sem os domínios."""
     p, d = PERGUNTA.search(tarefa), DOMINIOS.search(tarefa)
     pergunta = p.group(1).strip() if p else None
     bloco = d.group(1) if d else ""
@@ -85,7 +92,7 @@ def ler_tarefa(tarefa):
         modelo = modelo.replace(bloco, "<dominios>")
     if pergunta:
         modelo = modelo.replace(p.group(1), "<pergunta>", 1)
-    return pergunta, dominios, codigo_hash(modelo)
+    return pergunta, dominios, modelo
 
 
 def ler_codigo(code, ferramentas):
@@ -132,7 +139,7 @@ def perfil(tarefa, acoes):
     fluxo = ("consultou" if "run_query" in chamadas else
              "só procurou a base" if {"select_databases", "get_schema"} & set(chamadas) else "não consultou")
     return {"pergunta": pergunta, "chave": codigo_hash(normalizar(pergunta)) if pergunta else None,
-            "dominios": dominios, "modelo_tarefa": modelo_tarefa, "prompt_sistema": codigo_hash(sistema),
+            "dominios": dominios, "modelo_tarefa": codigo_hash(modelo_tarefa), "tarefa": tarefa, "prompt_sistema": codigo_hash(sistema),
             "modelos": sorted(modelos), "fluxo": fluxo, "declaradas": declaradas, "ferramentas": chamadas, "tabelas": sorted(tabelas),
             "passos": len(acoes), "tokens": tokens, "erros": len(erros),
             "erro_pandas": any(ERRO_PANDAS.search(e) for e in erros),
@@ -224,6 +231,9 @@ def por_pergunta(linhas):
 
 def configuracao(producao, espelho):
     """[(item, produção, espelho, igual)]. A referência é a execução mais recente da produção: a memória entraria nela."""
+    # continuação de conversa não traz o texto-padrão da tarefa: só entra se não houver outra
+    producao = [l for l in producao if l["chave"]] or producao
+    espelho = [l for l in espelho if l["chave"]] or espelho
     ref = max(producao, key=lambda l: str(l["inicio"]))
     saida = []
     for nome, campo in CONFIGURACAO:
@@ -287,7 +297,11 @@ def cmd_extrair(a, erro):
         erro("--saida deve ficar fora do repositório: o arquivo tem a pergunta do usuário")
     todas, vistos = [], set()
     for trace in arquivos(a.trace):
-        linhas, papeis, ilegiveis = chamadas_do_papel(ler_trace(str(trace)), a.papel)
+        df = ler_trace(str(trace))
+        if "txt_etap_memo" not in df.columns:
+            print(f"{trace.name}: pulado, não é um trace completo (sem a coluna txt_etap_memo)")
+            continue
+        linhas, papeis, ilegiveis = chamadas_do_papel(df, a.papel)
         novas = [l for l in linhas if (l["exec_id"], l["chamada"]) not in vistos]
         vistos |= {(l["exec_id"], l["chamada"]) for l in novas}
         print(f"{trace.name}: {len({l['exec_id'] for l in novas})} execuções, {len(novas)} chamadas do {a.papel}"
@@ -352,6 +366,39 @@ def cmd_comparar(a, erro):
               f" | mesmas ferramentas {sum(l['mesmas_chamadas'] for l in g)}")
 
 
+def cmd_conferir(a, erro):
+    linhas = ler_jsonl(a.producao)
+    if any("tarefa" not in l for l in linhas):
+        erro("o arquivo é de uma versão antiga do script: rode o `extrair` de novo")
+    codigos = {e: f"E{i}" for i, e in enumerate(dict.fromkeys(l["exec_id"] for l in linhas), start=1)}
+    print("execução · chamada · pergunta · texto da tarefa (tamanho) · fluxo · passos · modelo")
+    for l in linhas:
+        print(f"  {codigos[l['exec_id']]:4s} {l['chamada']}  {l['chave'] or 'não lida':10s}  {l['modelo_tarefa']} ({len(l['tarefa'])})"
+              f"  {l['fluxo']}  {l['passos']}  {', '.join(l['modelos']) or 'sem modelo'}")
+    nao = [l for l in linhas if not l["chave"]]
+    print(f"\npergunta não lida: {len(nao)} | na 1ª chamada da execução: {sum(l['chamada'] == 1 for l in nao)}"
+          f" | em continuação (2ª em diante): {sum(l['chamada'] > 1 for l in nao)}")
+    print(f"  dessas, têm 'User request' no texto: {sum('User request' in l['tarefa'] for l in nao)}")
+    lidas = [l for l in linhas if l["chave"]]
+    if not lidas:
+        return
+    textos = {l["modelo_tarefa"]: ler_tarefa(l["tarefa"])[2].splitlines() for l in lidas}
+    vezes = Counter(l["modelo_tarefa"] for l in lidas)
+    comum = vezes.most_common(1)[0][0]
+    print(f"\nversões do texto da tarefa, só nas perguntas lidas: {len(vezes)} (a mais comum: {comum}, {vezes[comum]}x)")
+    for h, t in textos.items():
+        if h == comum:
+            continue
+        base, secoes, dif = textos[comum], Counter(), [0, 0]
+        for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, base, t, autojunk=False).get_opcodes():
+            if op != "equal":
+                dif[0] += i2 - i1
+                dif[1] += j2 - j1
+                titulo = next((x for x in reversed(base[:max(i1, 1)]) if x.startswith("#")), "começo do texto")
+                secoes[titulo.strip("# ")] += 1     # o título é do texto mais comum, nunca da pergunta
+        print(f"  {h} ({vezes[h]}x): {dif[0]} linhas a menos, {dif[1]} a mais | onde: {dict(secoes)}")
+
+
 def cmd_acesso(a, erro):
     if a.saida and a.saida.resolve().is_relative_to(REPO):
         erro("--saida deve ficar fora do repositório: o arquivo tem a pergunta do usuário")
@@ -365,9 +412,9 @@ def cmd_acesso(a, erro):
         a.saida.parent.mkdir(parents=True, exist_ok=True)
         with open(a.saida, "w", encoding="utf-8") as fh:
             for c, ls in grupos.items():
-                if sit[c] == "liberada":
-                    fh.write(json.dumps({"chave": c, "pergunta": ls[0]["pergunta"]}, ensure_ascii=False) + "\n")
-        print(f"liberadas gravadas em {a.saida} (tem a pergunta do usuário: não sai do ambiente)")
+                if sit[c] in ("liberada", "a conferir"):
+                    fh.write(json.dumps({"acesso": sit[c], "chave": c, "pergunta": ls[0]["pergunta"]}, ensure_ascii=False) + "\n")
+        print(f"liberadas e a conferir gravadas em {a.saida} (tem a pergunta do usuário: não sai do ambiente)")
 
 
 def sortear(grupos, n_validacao, minimo, semente):
@@ -408,30 +455,32 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="comando", required=True)
     e = sub.add_parser("extrair", help="perguntas e perfil do comportamento, de um ou mais traces completos")
-    e.add_argument("--trace", required=True, type=Path, nargs="+", help="arquivos ou pastas")
+    e.add_argument("--trace", type=Path, nargs="+", default=TRACES, help="arquivos ou pastas")
     e.add_argument("--papel", default="JoogleAnalytics", help="o nome do agente dentro do trace")
-    e.add_argument("--saida", required=True, type=Path, help="o JSONL, FORA do repositório")
+    e.add_argument("--saida", type=Path, default=PASTA / "producao.jsonl", help="o JSONL, FORA do repositório")
+    k = sub.add_parser("conferir", help="cada chamada extraída, sem texto do usuário")
+    k.add_argument("--producao", type=Path, default=PASTA / "producao.jsonl")
     c = sub.add_parser("comparar", help="produção x espelho, pergunta a pergunta")
-    c.add_argument("--producao", required=True, type=Path)
+    c.add_argument("--producao", type=Path, default=PASTA / "producao.jsonl")
     c.add_argument("--espelho", required=True, type=Path)
     f = sub.add_parser("acesso", help="separa as perguntas pelo acesso às tabelas")
-    f.add_argument("--producao", required=True, type=Path)
+    f.add_argument("--producao", type=Path, default=PASTA / "producao.jsonl")
     c.add_argument("--todas", action="store_true", help="lista também as perguntas que o espelho não rodou")
     s = sub.add_parser("sortear", help="as listas da validação e do experimento, sem pergunta em comum")
-    s.add_argument("--producao", required=True, type=Path)
+    s.add_argument("--producao", type=Path, default=PASTA / "producao.jsonl")
     s.add_argument("--pasta", required=True, type=Path, help="onde gravar as duas listas, FORA do repositório")
     s.add_argument("--validacao", type=int, default=20)
     s.add_argument("--minimo-experimento", type=int, default=66)
     s.add_argument("--semente", type=int, default=20261229)
-    for x, obrigatorio in ((c, False), (f, True), (s, True)):
-        x.add_argument("--dominios", nargs="+", required=obrigatorio, help="os domínios liberados do usuário do espelho")
+    for x in (c, f, s):
+        x.add_argument("--dominios", nargs="+", default=DOMINIOS_DO_ESPELHO, help="os domínios liberados do usuário do espelho")
         x.add_argument("--tabelas-liberadas", type=Path, help="as conferidas à mão: `banco` ou `banco.tabela` por linha")
-    f.add_argument("--saida", type=Path, help="as perguntas liberadas, FORA do repositório")
+    f.add_argument("--saida", type=Path, default=PASTA / "para_testar.jsonl", help="as liberadas e as a conferir, FORA do repositório")
     a = p.parse_args(argv)
     for fluxo in (sys.stdout, sys.stderr):
         if hasattr(fluxo, "reconfigure"):
             fluxo.reconfigure(encoding="utf-8", errors="replace")
-    {"extrair": cmd_extrair, "comparar": cmd_comparar, "acesso": cmd_acesso, "sortear": cmd_sortear}[a.comando](a, p.error)
+    {"extrair": cmd_extrair, "comparar": cmd_comparar, "acesso": cmd_acesso, "sortear": cmd_sortear, "conferir": cmd_conferir}[a.comando](a, p.error)
     return 0
 
 

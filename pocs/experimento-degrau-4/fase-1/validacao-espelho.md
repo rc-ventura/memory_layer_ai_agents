@@ -6,11 +6,11 @@
 
 **Por que antes do passo 2:** o experimento roda no espelho. Se ele não reproduz o de produção, o resultado não vale para a produção. E uma pergunta sobre uma base sem acesso é recusada: o agente não escreve o código em que o erro do `pandas` aparece.
 
-**Estado (29/12/2026):** script pronto e testado na base 1. Falta rodar no ambiente da base. As 9 entradas das bases 1 e 2 (contagem do Rafael) são o **ensaio**; a validação é feita com 20 perguntas da base completa, de ~586 execuções, pedida ao tutor.
+**Estado (29/12/2026):** ensaio em andamento. No ambiente da base, as bases 1 e 2 têm **11 execuções** do JoogleAnalytics (1 e 10), com 16 chamadas e 11 perguntas lidas: 3 liberadas, 5 sem acesso (tabela trabalhista), 1 a conferir (`tb_pco_bi_hist_decisao_adj`) e 2 indefinidas. O prompt de sistema é o mesmo nas 16 chamadas; o erro do `pandas` aparece em 6. Falta entender as 5 chamadas sem pergunta lida (hipótese: continuação da conversa) e as 11 versões do texto da tarefa: é o que o `conferir` mostra. A validação é feita com 20 perguntas da base completa, de ~586 execuções, pedida ao tutor.
 
 ## As etapas
 
-**Ensaio, com as bases 1 e 2:** `extrair`, `acesso`, rodar uma pergunta liberada no espelho, exportar o trace e escrever o adaptador do Langfuse. Já dá para conferir a configuração.
+**Ensaio, com as bases 1 e 2:** `extrair`, `conferir`, `acesso`, rodar uma pergunta de `para_testar.jsonl` (as liberadas e as a conferir) no espelho, exportar o trace e escrever o adaptador do Langfuse. Já dá para conferir a configuração.
 
 **Validação, quando a base completa chegar:**
 

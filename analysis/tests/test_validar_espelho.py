@@ -114,9 +114,10 @@ class TestDuasOticas(unittest.TestCase):
         self.assertFalse(ve.bate({**p, "tabelas": ["a.c"]}, [p]))
 
     def test_configuracao_usa_a_producao_mais_recente(self):
-        base = {"modelo_tarefa": "t", "prompt_sistema": "s", "declaradas": ["f"]}
+        base = {"chave": "c", "modelo_tarefa": "t", "prompt_sistema": "s", "declaradas": ["f"]}
         prod = [{**base, "inicio": "2026-08", "modelos": ["novo"]}, {**base, "inicio": "2026-03", "modelos": ["velho"]}]
         igual = lambda m, **k: [i[3] for i in ve.configuracao(prod, [{**base, "modelos": [m], **k}])[1]]
+        prod.append({**base, "chave": None, "inicio": "2026-09", "modelos": ["continuação"], "modelo_tarefa": "x"})
         self.assertEqual(igual("novo"), [True] * 4)
         self.assertEqual(igual("velho", declaradas=["f", "g"]), [False, True, True, False])
 
@@ -160,6 +161,24 @@ class TestComandos(unittest.TestCase):
             self.assertNotIn("segredo", tela.getvalue())
             self.assertIn("repetidas de outro arquivo: 1", tela.getvalue())
             self.assertEqual([l["pergunta"] for l in ve.ler_jsonl(d / "ok.jsonl")], ["segredo do cliente"])
+
+    def test_conferir_sem_texto_na_tela(self):
+        outra = t("segredo dois")
+        outra["task"] = outra["task"].replace("Regras", "### Título secreto\nRegras")
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            trace([t("segredo um"), acao(CONSULTA), {"__class__": "TaskStep", "task": "segredo solto"}, acao("x=1")],
+                  [outra, acao(CONSULTA)]).to_csv(d / "t.csv", index=False)
+            (d / "outro.csv").write_text("a,b\n1,2\n", encoding="utf-8")
+            tela = io.StringIO()
+            with redirect_stdout(tela):
+                ve.main(["extrair", "--trace", str(d), "--saida", str(d / "p.jsonl")])
+                ve.main(["conferir", "--producao", str(d / "p.jsonl")])
+        self.assertNotIn("segredo", tela.getvalue())
+        self.assertIn("outro.csv: pulado", tela.getvalue())
+        self.assertNotIn("secreto", tela.getvalue())
+        self.assertIn("pergunta não lida: 1 | na 1ª chamada da execução: 0 | em continuação (2ª em diante): 1", tela.getvalue())
+        self.assertIn("(1x): 0 linhas a menos, 1 a mais | onde: {'começo do texto': 1}", tela.getvalue())
 
     def test_recusa_gravar_no_repositorio(self):
         with self.assertRaises(SystemExit), redirect_stderr(io.StringIO()):
