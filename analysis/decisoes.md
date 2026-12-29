@@ -696,11 +696,26 @@ O que fazer agora **não** fica aqui: está no roadmap de cada análise (o schem
   em 13 de 18); (2) "Número inválido: deve conter n dígitos" (23 erros, 19 execuções, 1 mês): a primeira leitura apontou a
   ferramenta e a segunda o agente (20 de 23), e só uma leitura humana desses casos separa as duas. **Reabre se** um
   método passar na releitura às cegas e der um sinal que separe o subgrupo. → b3 #5.
+- **09/12, `U_tipo_retorno` na base 3: quem não converte é candidata a memória; a ferramenta que não devolve JSON é
+  `H_contrato_ferramenta`** (decisões do Rafael). **Os 1.401** (ContestacaoCivel, seis ferramentas que prometem texto JSON):
+  candidata a memória, com a dúvida entre memória e sinal de harness registrada; quem decide é o degrau 4. **Os 584** em que o
+  `json.loads` falha no retorno direto: quarta causa da `H_contrato_ferramenta`, e não uma unidade nova, porque o conserto é o
+  mesmo (o da ferramenta). O Ajuste ainda não foi feito → [dossiê](2026-10-trace-law-flow-third/propostas/U_tipo_retorno/dossie_base3.md); b3 #65 e #67.
 - **22/12, o degrau 4 é o experimento da fase 1, não o antes × depois** (decisão do Rafael): a eficácia e o custo líquido
   se medem com as mesmas entradas sorteadas rodadas sem memória, com placebo e com memória ao mesmo tempo. A reprodução só
   dos casos que falharam e o antes × depois enganam por regressão à média. A linha de base de 15/10 (`b3 #39`) fica como
   teto de economia e acompanhamento depois da adoção → [`17`](2026-09-trace-law-flow/docs/17-validacao-memorias.md#os-quatro-degraus),
   [racionais da base 3 §7](2026-10-trace-law-flow-third/docs/01-racionais.md#7--o-teto-de-economia-e-o-teste-de-compensação-da-memória),
   [fase 1](../pocs/experimento-degrau-4/02-fase-1-mitiga-erro.md).
+- **29/12, a sintaxe que o interpretador não implementa vira uma memória candidata separada** (decisão do Rafael): não entra
+  no texto das três memórias do sandbox já revisadas, que seguem como estão para a fase 1 → b3 #64.
+- **29/12, o texto da candidata de `U_tipo_retorno`** (aprovado pelo Rafael): nomeia as seis ferramentas, manda converter cada
+  retorno com `json.loads` a partir da variável e não copiar o texto impresso para o código. É o texto do degrau 1; o do
+  degrau 3 espera a leitura de casos → [dossiê](2026-10-trace-law-flow-third/propostas/U_tipo_retorno/dossie_base3.md) §2; b3 #65.
+- **29/12, os 156 `json.loads` sobre texto colado vão de `U_tipo_retorno` para `U_repr_colado`** (decisão do Rafael): 156 de 156
+  são cópia do que o agente já tinha visto; a causa é copiar em vez de usar a variável, e a lição já existe. O Ajuste vem na
+  próxima branch → [dossiê](2026-10-trace-law-flow-third/propostas/U_tipo_retorno/dossie_base3.md) §4; b3 #66.
+- **29/12, a próxima branch junta três frentes** (decisão do Rafael): o que faltou de `U_tipo_retorno`, a regra do sandbox e os
+  Ajustes que levam os erros à unidade da causa real → b3 #64 a #68.
 
 ---

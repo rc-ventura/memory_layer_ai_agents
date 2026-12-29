@@ -485,6 +485,36 @@ resultado é uma lista determinística dos nomes bloqueados, sem LLM na classifi
   "sintaxe que o interpretador não implementa" e os degraus só para ela, **(o balde "sintoma não reconhecido" fechou em
   13/11; `decisoes.md`)**; (3) a régua de `revisar` (20%, proposta,
   decisão do Rafael).
+  **Próxima branch (escopo decidido pelo Rafael em 29/12)**, aberta depois do merge da PR #45
+  (`2026-12-08-minerar-tipo-retorno`): três frentes, para fazer **uma rodada nova só** na base 3. Ordem proposta:
+  1. o que ficou de fora de `U_tipo_retorno` (#68), que ainda pode pedir Ajustes;
+  2. os Ajustes do pipeline, para os números mostrarem a causa real: os 156 (#66), os 584 (#67) e os que saírem do passo 1;
+  3. a regra do sandbox (este item);
+  4. a rodada nova, e com ela a mineração e a entrada no catálogo das candidatas do sandbox e de `U_tipo_retorno` (#65).
+
+  **A frente do sandbox.** A sintaxe vira uma memória **candidata separada**: não entra
+  no texto das três já revisadas (`U_sandbox.C`, `U_sandbox.C.JoogleAnalytics`, `U_sandbox.E`), que ficam como estão na
+  fase 1 do degrau 4 (o alvo sai dos `nomes` do catálogo). Nesta ordem:
+  - a emenda 10 ao `propostas/U_sandbox/racional.md`, antes do código: a parte nova, o texto e o destino (gate do Rafael);
+  - a regra em `especificas/mineracao_U_sandbox.py` e na auditoria, com testes. Hoje a suíte tem 2 testes que falham por
+    essa falta (`test_mineracao_candidata_base3.py`: `test_ponta_a_ponta_no_ensaio_da_base1` e
+    `test_divergencia_e_explicada`): no ensaio da base 1, 1 erro de 17 fica sem nome, a cobertura dá 94,1% (limiar 95%)
+    e a mineração para; o segundo só falha porque ela parou antes de gravar a auditoria. O limiar não muda;
+  - a mineração na base 3 com `--saida` numa **pasta nova** (a pasta padrão é a foto que fechou o catálogo) e a entrada no
+    catálogo, no degrau 1;
+  - os degraus 2 e 3 só para ela, se o Rafael decidir seguir depois do degrau 1; senão, fica monitorada. No degrau 2,
+    conferir antes se o `conferir_memorias.py` lê construções (`{**x}`, `:=`, `global`): hoje ele confere nomes.
+- [ ] **#65** **A candidata de `U_tipo_retorno`: converter o retorno das seis ferramentas (aberto em 29/12).** 1.401 erros, só no
+  ContestacaoCivel; destino candidata a memória (Rafael, 09/12) e texto aprovado (29/12). Falta: (1) o racional e a regra específica, e a
+  entrada no catálogo no degrau 1; (2) os degraus 2 e 3 → [dossiê](../propostas/U_tipo_retorno/dossie_base3.md) §2.
+- [ ] **#66** **Os 156 textos colados vão para `U_repr_colado` (aberto em 29/12).** 156 de 156 são cópia do que o agente já tinha
+  visto; destino aprovado pelo Rafael em 29/12. Falta o Ajuste (a regra no pipeline, com testes e auditoria) e a rodada nova → [dossiê](../propostas/U_tipo_retorno/dossie_base3.md) §4.
+- [ ] **#67** **A quarta causa da `H_contrato_ferramenta`: prometeu JSON e não devolveu (aberto em 29/12).** 584 erros; destino
+  decidido em 09/12. Falta o Ajuste: a regra precisa olhar o código, porque o `JSONDecodeError` não diz de onde veio o texto; o
+  alcance (as seis ou qualquer ferramenta) está em aberto; pede rodada nova. Falta também perguntar à equipe das ferramentas o que
+  elas devolvem quando falham, e rodar de novo a concentração por dia (`fechar_hipotese_json_tipo_retorno.py`, corrigido) → [dossiê](../propostas/U_tipo_retorno/dossie_base3.md) §3.
+- [ ] **#68** **O resto de `U_tipo_retorno` (aberto em 29/12).** Começar pelos 364 do RespostaBacen (ferramentas sem retorno
+  declarado) e pelos 200 que prometem dicionário e entregam texto; depois as outras fatias → [dossiê](../propostas/U_tipo_retorno/dossie_base3.md) §5.
 
 ## Fora de escopo / adiado
 
