@@ -696,11 +696,19 @@ O que fazer agora **não** fica aqui: está no roadmap de cada análise (o schem
   em 13 de 18); (2) "Número inválido: deve conter n dígitos" (23 erros, 19 execuções, 1 mês): a primeira leitura apontou a
   ferramenta e a segunda o agente (20 de 23), e só uma leitura humana desses casos separa as duas. **Reabre se** um
   método passar na releitura às cegas e der um sinal que separe o subgrupo. → b3 #5.
+- **09/12, `U_tipo_retorno` na base 3: quem não converte é candidata a memória; a ferramenta que não devolve JSON é
+  `H_contrato_ferramenta`** (decisões do Rafael). **Os 1.401** (ContestacaoCivel, seis ferramentas que prometem texto JSON):
+  candidata a memória, com a dúvida entre memória e sinal de harness registrada; quem decide é o degrau 4. **Os 584** em que o
+  `json.loads` falha no retorno direto: quarta causa da `H_contrato_ferramenta`, e não uma unidade nova, porque o conserto é o
+  mesmo (o da ferramenta). O Ajuste ainda não foi feito → [dossiê](2026-10-trace-law-flow-third/propostas/U_tipo_retorno/dossie_base3.md); b3 #65 e #67.
 - **22/12, o degrau 4 é o experimento da fase 1, não o antes × depois** (decisão do Rafael): a eficácia e o custo líquido
   se medem com as mesmas entradas sorteadas rodadas sem memória, com placebo e com memória ao mesmo tempo. A reprodução só
   dos casos que falharam e o antes × depois enganam por regressão à média. A linha de base de 15/10 (`b3 #39`) fica como
   teto de economia e acompanhamento depois da adoção → [`17`](2026-09-trace-law-flow/docs/17-validacao-memorias.md#os-quatro-degraus),
   [racionais da base 3 §7](2026-10-trace-law-flow-third/docs/01-racionais.md#7--o-teto-de-economia-e-o-teste-de-compensação-da-memória),
   [fase 1](../pocs/experimento-degrau-4/02-fase-1-mitiga-erro.md).
+- **29/12, a sintaxe que o interpretador não implementa vira uma memória candidata separada, na próxima branch** (decisão do
+  Rafael): não entra no texto das três memórias do sandbox já revisadas, que seguem como estão para a fase 1. A branch é só dela e
+  abre depois de fechar a de `U_tipo_retorno` → b3 #64.
 
 ---
