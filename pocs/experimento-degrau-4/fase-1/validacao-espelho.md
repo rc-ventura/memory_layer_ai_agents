@@ -89,5 +89,5 @@ Cuidado ao ler o trace: o Athena escreve "or requester is not authorized" també
 
 ## Em aberto
 
-- [ ] **O adaptador do Langfuse.** O trace do espelho vem do Langfuse (decidido em 29/12/2026), e o script lê o formato da produção (`txt_etap_memo`). O adaptador se escreve com o primeiro trace exportado na mão, para não adivinhar o formato.
+- [ ] **O adaptador do Langfuse.** O trace do espelho vem do Langfuse (decidido em 29/12/2026), e o script lê o formato da produção (`txt_etap_memo`). O trace inteiro é grande demais para sair do ambiente, então o [`resumir_trace.py`](../entradas/resumir_trace.py) mostra só o formato (nomes de campo, tipos e tamanhos) e se há nele o que as duas óticas precisam. O adaptador se escreve a partir desse resumo.
 - [ ] **Se estas execuções contam no teto de 1.000** do experimento. Proposta: não, porque são anteriores e sem memória, mas o tutor precisa saber.
