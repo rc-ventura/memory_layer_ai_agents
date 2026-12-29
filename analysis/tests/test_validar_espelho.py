@@ -82,8 +82,8 @@ class TestComparar(unittest.TestCase):
         linhas, sobra = ve.comparar(self.prod, self.esp, ["civel"], {"db_x"})
         l = linhas[0]
         self.assertEqual((l["n_espelho"], l["mesmo_fluxo"], l["mesmas_tabelas"], l["acesso"]), (2, 1, 1, "a conferir"))
-        self.assertEqual((l["mesmas_chamadas"], l["so_producao"], l["chamadas_espelho"]), (1, [], ["final_answer", "run_query"]))
-        self.assertEqual((l["mesma_tarefa"], l["mesmos_dominios"], sobra), (True, False, 0))
+        self.assertEqual((l["mesmas_chamadas"], l["iguais"], l["chamadas_espelho"]), (1, [True, False], ["final_answer", "run_query"]))
+        self.assertEqual((l["resultado"], l["mesmos_dominios"], sobra), ("não julgada (a conferir)", False, 0))
         self.assertEqual((linhas[1]["n_espelho"], linhas[1]["acesso"]), (0, "indefinida"))
 
     def test_situacao(self):
@@ -100,6 +100,43 @@ class TestComparar(unittest.TestCase):
         self.assertEqual((r["consultas"], r["consultas_vazias"]), (4, 3))
 
 
+class TestDuasOticas(unittest.TestCase):
+    def test_julgar(self):
+        S, N = True, False
+        for iguais, esperado in (([], "não rodou"), ([S], "passa"), ([N], "repetir mais 4"), ([N, S, S], "repetir mais 2"),
+                                 ([N, S, S, S, S], "passa"), ([N, S, N], "ler o trace"), ([N, S, S, S, N], "ler o trace")):
+            self.assertEqual(ve.julgar(iguais), esperado, iguais)
+
+    def test_enviar_grafico_nao_decide(self):
+        p = {"fluxo": "consultou", "tabelas": ["a.b"], "ferramentas": ["run_query", "send_html_to_user"]}
+        self.assertTrue(ve.bate({**p, "ferramentas": ["run_query"]}, [p]))
+        self.assertFalse(ve.bate({**p, "ferramentas": ["run_query", "get_schema"]}, [p]))
+        self.assertFalse(ve.bate({**p, "tabelas": ["a.c"]}, [p]))
+
+    def test_configuracao_usa_a_producao_mais_recente(self):
+        base = {"modelo_tarefa": "t", "prompt_sistema": "s", "declaradas": ["f"]}
+        prod = [{**base, "inicio": "2026-08", "modelos": ["novo"]}, {**base, "inicio": "2026-03", "modelos": ["velho"]}]
+        igual = lambda m, **k: [i[3] for i in ve.configuracao(prod, [{**base, "modelos": [m], **k}])[1]]
+        self.assertEqual(igual("novo"), [True] * 4)
+        self.assertEqual(igual("velho", declaradas=["f", "g"]), [False, True, True, False])
+
+
+class TestSortear(unittest.TestCase):
+    def test_quase_igual(self):
+        self.assertEqual(ve.quase_igual("Ações de 01/02/2025?"), ve.quase_igual("@Joogle acoes de 3/4/2026"))
+        self.assertNotEqual(ve.quase_igual("ações por mês"), ve.quase_igual("ações por ano"))
+
+    def test_listas_separadas_e_repetiveis(self):
+        letras = "abcdefghijkl"
+        g = {f"k{l}": [{"pergunta": f"pergunta {l}"}] for l in letras} | {"kz": [{"pergunta": "pergunta a 1"}],
+                                                                         "ky": [{"pergunta": "pergunta a 2"}]}
+        v, e, tiradas = ve.sortear(g, 4, 8, 1)
+        self.assertEqual((len(v), len(e), tiradas, set(v) & set(e)), (4, 9, 1, set()))
+        self.assertEqual(ve.sortear(dict(reversed(g.items())), 4, 8, 1), (v, e, tiradas))
+        self.assertEqual([len(x) for x in ve.sortear(g, 4, 11, 1)[:2]], [2, 11])
+        self.assertEqual(len(ve.sortear(g, 4, 66, 1)[0]), 0)
+
+
 class TestComandos(unittest.TestCase):
     def test_ponta_a_ponta_sem_texto_na_tela(self):
         with tempfile.TemporaryDirectory() as d:
@@ -113,6 +150,13 @@ class TestComandos(unittest.TestCase):
                          "--dominios", "civel", "--tabelas-liberadas", str(d / "lib.txt")])
                 ve.main(["acesso", "--producao", str(d / "p.jsonl"), "--dominios", "civel",
                          "--tabelas-liberadas", str(d / "lib.txt"), "--saida", str(d / "ok.jsonl")])
+                sorteio = ["sortear", "--producao", str(d / "p.jsonl"), "--dominios", "civel", "--tabelas-liberadas",
+                           str(d / "lib.txt"), "--pasta", str(d / "listas"), "--minimo-experimento", "0"]
+                ve.main(sorteio)
+            with self.assertRaises(SystemExit), redirect_stderr(io.StringIO()):
+                ve.main(sorteio)                                   # não sorteia por cima
+            self.assertEqual(len(ve.ler_jsonl(d / "listas" / "validacao.jsonl")), 1)
+            self.assertIn("resultado, por pergunta: {'passa': 1}", tela.getvalue())
             self.assertNotIn("segredo", tela.getvalue())
             self.assertIn("repetidas de outro arquivo: 1", tela.getvalue())
             self.assertEqual([l["pergunta"] for l in ve.ler_jsonl(d / "ok.jsonl")], ["segredo do cliente"])

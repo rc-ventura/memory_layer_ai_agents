@@ -6,17 +6,24 @@
 
 **Por que antes do passo 2:** o experimento roda no espelho. Se ele não reproduz o de produção, o resultado não vale para a produção. E uma pergunta sobre uma base sem acesso é recusada: o agente não escreve o código em que o erro do `pandas` aparece.
 
-**Estado (29/12/2026):** script pronto e testado na base 1. Falta rodar no ambiente da base. O Rafael contou 9 entradas do JoogleAnalytics nas bases 1 e 2 (a base 1 tem 1, conferida pelo script). As ~586 execuções com trace completo foram pedidas ao tutor.
+**Estado (29/12/2026):** script pronto e testado na base 1. Falta rodar no ambiente da base. As 9 entradas das bases 1 e 2 (contagem do Rafael) são o **ensaio**; a validação é feita com 20 perguntas da base completa, de ~586 execuções, pedida ao tutor.
 
 ## As etapas
 
+**Ensaio, com as bases 1 e 2:** `extrair`, `acesso`, rodar uma pergunta liberada no espelho, exportar o trace e escrever o adaptador do Langfuse. Já dá para conferir a configuração.
+
+**Validação, quando a base completa chegar:**
+
 | # | O que fazer | Sai com |
 |---|---|---|
-| 1 | `extrair` nas bases 1 e 2 | as perguntas, as tabelas usadas e o perfil da produção |
+| 1 | `extrair` na base completa | as perguntas, as tabelas usadas e o perfil da produção |
 | 2 | `acesso`, com os domínios do usuário do espelho: `civel`, `analytics`, `civelingestao`, `teste_dimensoes`, `cobranca` (informados em 29/12/2026) | cada pergunta como liberada, sem acesso, a conferir ou indefinida |
-| 3 | Rodar cada pergunta no espelho, em conversa nova, com o mesmo texto | um trace completo por execução, exportado do Langfuse para [`traces-espelho/`](../entradas/traces-espelho/README.md) |
-| 4 | `extrair` no trace do espelho, e `comparar` | produção e espelho lado a lado |
-| 5 | Quando as ~586 chegarem: `extrair` nelas e `acesso` | as perguntas liberadas, que alimentam a reserva do [passo 2](passo-2-entradas.md) |
+| 3 | `sortear`: tira as quase iguais e separa, por sorteio, 20 perguntas para a validação | `validacao.jsonl` e `experimento.jsonl`, sem pergunta em comum, com hash |
+| 4 | Rodar as 20 no espelho, uma vez cada, em conversa nova, com o mesmo texto | um trace por execução, exportado do Langfuse para [`traces-espelho/`](../entradas/traces-espelho/README.md) |
+| 5 | `extrair` nos traces do espelho e `comparar` | o resultado das duas óticas |
+| 6 | Se o espelho servir, `experimento.jsonl` segue para o [passo 2](passo-2-entradas.md) | a reserva do experimento |
+
+São precisas pelo menos **86 perguntas** liberadas e distintas (66 do experimento e 20 da validação). Se houver menos, quem encolhe é a validação. O `sortear` só junta perguntas que mudam em número, data, acento ou pontuação: troca de palavra ("por mês" × "mensal") precisa de leitura.
 
 Script: [`validar_espelho.py`](../entradas/validar_espelho.py) ([testes](../../../analysis/tests/test_validar_espelho.py)). Os arquivos gerados têm a pergunta do usuário: ficam fora do repositório e não saem do ambiente. Na tela saem só contagens, nomes e hashes.
 
@@ -33,6 +40,23 @@ Script: [`validar_espelho.py`](../entradas/validar_espelho.py) ([testes](../../.
 
 **O que não se compara: os valores e o número de linhas.** A base de produção é muito maior que a de dev, então o resultado da consulta será outro. O que tem de bater é o caminho: as ferramentas, as tabelas e a dificuldade. Quando a diferença vier de uma consulta vazia, ela é da base, e não do agente, mas conta contra o espelho como substituto naquela pergunta.
 
+## As duas óticas (decidido em 29/12/2026)
+
+**1. Configuração: é o mesmo agente?** Modelo, texto da tarefa, prompt de sistema e ferramentas disponíveis têm de ser **iguais**. A referência é a execução de produção mais recente da base, porque é na versão de hoje que a memória entraria. Uma execução do espelho basta, e por isso vem primeiro: diferença aqui se corrige antes de rodar o resto. O que for inevitável (o tamanho da base, os domínios) fica escrito na ficha.
+
+**2. Comportamento: ele age igual?** Uma execução bate quando o fluxo, as tabelas e as ferramentas de consulta (`select_databases`, `get_schema`, `run_query`) são os mesmos da produção. Enviar gráfico ou Excel, os passos e os erros só informam.
+
+- Bateu na primeira: **passa**.
+- Não bateu: repete até completar 5 execuções, contando a primeira, e passa com 4 iguais.
+- Com duas diferentes já não dá para chegar a 4: **ler o trace**. Não é reprovação, porque a execução de produção pode ter sido a atípica.
+
+| Configuração | Comportamento | Leitura |
+|---|---|---|
+| igual | parecido | o espelho serve para o experimento |
+| igual | diferente | investigar a base pequena, o acesso ou a variação normal do agente |
+| diferente | parecido | corrigir, ou declarar a diferença na ficha |
+| diferente | diferente | corrigir a configuração e rodar de novo |
+
 ## Há dois controles de acesso, e eles falham de jeitos diferentes
 
 1. **No prompt.** A tarefa traz a lista `Allowed domains` do usuário e manda o agente parar se a pergunta pedir um domínio fora dela. Quem decide é o modelo. No trace aparece como "não consultou" ou "só procurou a base".
@@ -48,14 +72,13 @@ Cuidado ao ler o trace: o Athena escreve "or requester is not authorized" també
 
 ## O que esta validação não prova
 
-- **São 9 perguntas, uma execução de produção em cada.** O agente varia de uma execução para outra. Isso revela uma diferença grosseira (o espelho não consulta, usa outra tabela, tem outro prompt), mas não prova que os dois são iguais. As ~586 dão a comparação de verdade.
+- **São 20 perguntas, quase todas com uma execução de cada lado.** Isso mostra diferença grosseira, mas não prova que os dois são iguais. Uma pergunta que bateu na primeira pode ter batido por sorte.
 - **Produção é de meses atrás.** Uma diferença pode vir do modelo ou do prompt que mudou, e não do espelho.
 - **Pergunta "indefinida"** é a que a produção não chegou a consultar: não se sabe de que tabela ela precisa. Fica fora das liberadas até ser lida.
 - **Filtrar pelo acesso muda a população.** O resultado do experimento passa a valer só para perguntas sobre as bases liberadas, e isso entra no [escopo da conclusão](passo-9-julgar.md#11-o-escopo-do-que-se-conclui).
 
 ## Em aberto
 
-- [ ] **O critério de "parecido", antes de olhar o resultado.** O objetivo (Rafael, 29/12/2026) é o espelho imitar a produção quase 100%: mesmas tabelas, mesmas ferramentas disponíveis e chamadas, dificuldade semelhante. Falta o número. Proposta (não decidida), em duas partes: o que é **configuração** (ferramentas, texto da tarefa, prompt de sistema, modelo) tem de ser igual, sem tolerância; o que é **comportamento** (fluxo, tabelas, ferramentas chamadas) tem de bater em pelo menos 4 de 5 repetições de cada pergunta liberada. O erro do `pandas` fica só informativo: com 9 perguntas a taxa não diz nada.
-- [ ] **Quantas vezes rodar cada pergunta no espelho.** Proposta: 5, o mesmo número de repetições do piloto (no máximo 45 execuções).
+- [ ] **Quantas das 20 precisam passar** para o espelho servir. Fixar antes de rodar.
 - [ ] **O adaptador do Langfuse.** O trace do espelho vem do Langfuse (decidido em 29/12/2026), e o script lê o formato da produção (`txt_etap_memo`). O adaptador se escreve com o primeiro trace exportado na mão, para não adivinhar o formato.
 - [ ] **Se estas execuções contam no teto de 1.000** do experimento. Proposta: não, porque são anteriores e sem memória, mas o tutor precisa saber.

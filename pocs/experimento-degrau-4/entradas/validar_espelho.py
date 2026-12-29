@@ -1,12 +1,13 @@
 """O agente espelho se comporta como o JoogleAnalytics de produção? E quais perguntas ele consegue rodar?
 
-Três comandos (o porquê está em ../fase-1/validacao-espelho.md):
+Quatro comandos (o porquê está em ../fase-1/validacao-espelho.md):
 
   extrair   lê um ou mais traces completos (coluna `txt_etap_memo`, CSV ou parquet) e grava um JSONL com uma linha por
             chamada do agente: a pergunta do usuário, os domínios liberados e o perfil do comportamento. Serve para a
             produção e para o espelho: o perfil dos dois sai da mesma regra.
-  comparar  junta produção e espelho pela pergunta e mostra, lado a lado, o que cada um fez.
+  comparar  avalia o espelho por duas óticas: a configuração (é o mesmo agente?) e o comportamento (age igual?).
   acesso    separa as perguntas pelas tabelas que a produção usou: liberada, sem acesso, a conferir ou indefinida.
+  sortear   das liberadas, tira as quase iguais e sorteia duas listas separadas: a da validação e a do experimento.
 
 O JSONL tem a pergunta do usuário: só grava fora do repositório e não sai do ambiente da base. Na tela saem só
 contagens, nomes de tabela, de ferramenta e de modelo, e o código da pergunta (hash). Nenhum modelo julga nada.
@@ -17,9 +18,11 @@ from collections import Counter, defaultdict
 import hashlib
 import json
 from pathlib import Path
+import random
 import re
 from statistics import median
 import sys
+import unicodedata
 
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / "analysis"))
@@ -36,6 +39,10 @@ NEGADO = re.compile(r"Access ?Denied|Insufficient (?:Lake Formation )?permission
                     r"acesso negado", re.I)
 VAZIO = re.compile(r"Empty DataFrame|RAW_RESULT: \[\]|(?m:^\s*\[\]\s*$)")
 AREAS = ("trabalhista", "civel", "cobranca", "criminal", "tributari", "seguros", "oficio", "consultivo")
+CONSULTA = {"select_databases", "get_schema", "run_query"}   # as que decidem; enviar gráfico ou Excel só informa
+REPETICOES, MINIMO = 5, 4   # quem diverge na primeira execução repete até 5 e passa com 4 iguais (29/12/2026)
+CONFIGURACAO = (("modelo", "modelos"), ("texto da tarefa", "modelo_tarefa"), ("prompt de sistema", "prompt_sistema"),
+                ("ferramentas disponíveis", "declaradas"))
 EXTENSOES = (".csv", ".csv.xz", ".csv.gz", ".parquet")
 ERRO_PANDAS = re.compile(r"variable `(?:pd|pandas)` is not defined")
 ERRO_JSON = re.compile(r"variable `json` is not defined")
@@ -54,6 +61,13 @@ def codigo_hash(t):
 def normalizar(p):
     """A pergunta sem a menção ao agente, sem caixa e sem espaço a mais: a chave que junta produção e espelho."""
     return re.sub(r"\s+", " ", re.sub(r"@[\w-]+", " ", p)).strip().lower()
+
+
+def quase_igual(p):
+    """A mesma pergunta mudando só número, data, acento ou pontuação cai na mesma chave. Não pega troca de palavra."""
+    s = unicodedata.normalize("NFKD", normalizar(p))
+    s = re.sub(r"\d+", "#", "".join(c for c in s if not unicodedata.combining(c)))
+    return re.sub(r"(?:# ?)+", "# ", re.sub(r"[^a-z#]+", " ", s)).strip()
 
 
 def ler_tarefa(tarefa):
@@ -208,21 +222,51 @@ def por_pergunta(linhas):
     return g
 
 
+def configuracao(producao, espelho):
+    """[(item, produção, espelho, igual)]. A referência é a execução mais recente da produção: a memória entraria nela."""
+    ref = max(producao, key=lambda l: str(l["inicio"]))
+    saida = []
+    for nome, campo in CONFIGURACAO:
+        dela = sorted({json.dumps(e[campo], ensure_ascii=False) for e in espelho})
+        saida.append((nome, json.dumps(ref[campo], ensure_ascii=False), dela, dela == [json.dumps(ref[campo], ensure_ascii=False)]))
+    return ref, saida
+
+
+def bate(e, ps):
+    """O espelho fez o que alguma execução da produção fez: o fluxo, as tabelas e as ferramentas de consulta."""
+    def caminho(l):
+        return l["fluxo"], tuple(l["tabelas"]), frozenset(l["ferramentas"]) & CONSULTA
+    return caminho(e) in {caminho(p) for p in ps}
+
+
+def julgar(iguais):
+    """`iguais`: um booleano por execução do espelho, na ordem em que rodaram."""
+    if not iguais:
+        return "não rodou"
+    if iguais[0]:
+        return "passa"
+    cinco = iguais[:REPETICOES]
+    if cinco.count(False) > REPETICOES - MINIMO:
+        return "ler o trace"
+    return "passa" if len(cinco) == REPETICOES else f"repetir mais {REPETICOES - len(cinco)}"
+
+
 def comparar(producao, espelho, dominios=None, liberadas=frozenset()):
-    """Uma linha por pergunta da produção. Não dá veredito: mostra em quantas execuções do espelho cada item bate."""
+    """Uma linha por pergunta da produção. Pergunta sem acesso liberado não é julgada."""
     P, E, saida = por_pergunta(producao), por_pergunta(espelho), []
     for chave, ps in P.items():
-        es = E.get(chave, [])
+        es = sorted(E.get(chave, []), key=lambda l: str(l["inicio"]))
         fluxos, tabelas = {p["fluxo"] for p in ps}, {tuple(p["tabelas"]) for p in ps}
         usadas = {t for p in ps for t in p["tabelas"]}
+        acesso = situacao(usadas, dominios, liberadas) if dominios else "não informado"
+        iguais = [bate(e, ps) for e in es]
         saida.append({
-            "pergunta": chave, "acesso": situacao(usadas, dominios, liberadas) if dominios else "não informado",
+            "pergunta": chave, "acesso": acesso, "iguais": iguais,
+            "resultado": julgar(iguais) if acesso in ("liberada", "não informado") else f"não julgada ({acesso})",
             "tabelas_producao": sorted(usadas), "tabelas_espelho": sorted({t for e in es for t in e["tabelas"]}),
             "chamadas_producao": sorted({f for p in ps for f in p["ferramentas"]}),
             "chamadas_espelho": sorted({f for e in es for f in e["ferramentas"]}),
             "mesmas_chamadas": sum(set(e["ferramentas"]) in [set(p["ferramentas"]) for p in ps] for e in es),
-            "so_producao": sorted({f for p in ps for f in p["declaradas"]} - {f for e in es for f in e["declaradas"]}) if es else None,
-            "so_espelho": sorted({f for e in es for f in e["declaradas"]} - {f for p in ps for f in p["declaradas"]}) if es else None,
             "vazias_espelho": sum(e["consultas_vazias"] > 0 for e in es),
             "consultas": (median(p["consultas"] for p in ps), median(e["consultas"] for e in es) if es else None),
             "n_producao": len(ps), "n_espelho": len(es),
@@ -233,9 +277,6 @@ def comparar(producao, espelho, dominios=None, liberadas=frozenset()):
             "passos": (median(p["passos"] for p in ps), median(e["passos"] for e in es) if es else None),
             "erros": (median(p["erros"] for p in ps), median(e["erros"] for e in es) if es else None),
             "erro_pandas": (sum(p["erro_pandas"] for p in ps), sum(e["erro_pandas"] for e in es)),
-            "mesmo_modelo": {m for p in ps for m in p["modelos"]} == {m for e in es for m in e["modelos"]} if es else None,
-            "mesma_tarefa": {p["modelo_tarefa"] for p in ps} == {e["modelo_tarefa"] for e in es} if es else None,
-            "mesmo_prompt": {p["prompt_sistema"] for p in ps} == {e["prompt_sistema"] for e in es} if es else None,
             "mesmos_dominios": {tuple(sorted(p["dominios"])) for p in ps} == {tuple(sorted(e["dominios"])) for e in es}
             if es else None})
     return saida, len(set(E) - set(P))
@@ -274,7 +315,17 @@ def cmd_extrair(a, erro):
 
 
 def cmd_comparar(a, erro):
-    linhas, sobra = comparar(ler_jsonl(a.producao), ler_jsonl(a.espelho), a.dominios, ler_liberadas(a.tabelas_liberadas))
+    producao, espelho = ler_jsonl(a.producao), ler_jsonl(a.espelho)
+    if not producao or not espelho:
+        erro("produção ou espelho sem nenhuma execução")
+    ref, itens = configuracao(producao, espelho)
+    print(f"1 · CONFIGURAÇÃO: é o mesmo agente? (referência: a execução de produção mais recente, {ref['inicio']})")
+    for nome, dele, dela, igual in itens:
+        print(f"  {nome}: {'igual' if igual else 'DIFERENTE'}" + ("" if igual else f"\n    produção: {dele}\n    espelho:  {dela}"))
+    print("  resultado:", "igual" if all(i[3] for i in itens) else "DIFERENTE: corrigir, ou declarar na ficha, antes do resto")
+    print("\n2 · COMPORTAMENTO: ele age igual?")
+    linhas, sobra = comparar(producao, espelho, a.dominios, ler_liberadas(a.tabelas_liberadas))
+    linhas = [l for l in linhas if l["n_espelho"] or a.todas]
     sn = {True: "sim", False: "NÃO", None: "-"}
     for l in linhas:
         n = l["n_espelho"]
@@ -287,13 +338,11 @@ def cmd_comparar(a, erro):
         print(f"  mesmas ferramentas chamadas em {l['mesmas_chamadas']} de {n}")
         if n and l["mesmas_chamadas"] < n:
             print(f"    produção: {l['chamadas_producao']}\n    espelho:  {l['chamadas_espelho']}")
-        if l["so_producao"] or l["so_espelho"]:
-            print(f"    disponíveis só na produção: {l['so_producao']} | só no espelho: {l['so_espelho']}")
         print(f"  mediana de passos {l['passos'][0]} x {l['passos'][1]} | de consultas {l['consultas'][0]} x {l['consultas'][1]} | de erros {l['erros'][0]} x {l['erros'][1]}"
               f" | com o erro do pandas {l['erro_pandas'][0]} de {l['n_producao']} x {l['erro_pandas'][1]} de {n}")
-        print(f"  mesmo modelo: {sn[l['mesmo_modelo']]} | mesmo texto da tarefa: {sn[l['mesma_tarefa']]}"
-              f" | mesmo prompt de sistema: {sn[l['mesmo_prompt']]} | mesmos domínios: {sn[l['mesmos_dominios']]}")
-    print(f"\nperguntas da produção: {len(linhas)} | sem execução no espelho: {sum(not l['n_espelho'] for l in linhas)}"
+        print(f"  mesmos domínios: {sn[l['mesmos_dominios']]} | comportamento: {l['resultado']}")
+    print(f"\nresultado, por pergunta: {dict(Counter(l['resultado'] for l in linhas))}")
+    print(f"perguntas da produção rodadas no espelho: {sum(l['n_espelho'] > 0 for l in linhas)}"
           f" | perguntas do espelho sem par na produção: {sobra}")
     for sit in sorted({l["acesso"] for l in linhas}):
         g = [l for l in linhas if l["acesso"] == sit and l["n_espelho"]]
@@ -321,6 +370,40 @@ def cmd_acesso(a, erro):
         print(f"liberadas gravadas em {a.saida} (tem a pergunta do usuário: não sai do ambiente)")
 
 
+def sortear(grupos, n_validacao, minimo, semente):
+    """(validação, experimento, quase iguais tiradas). Se faltar pergunta, quem encolhe é a validação."""
+    familias = defaultdict(list)
+    for c in sorted(grupos):
+        familias[quase_igual(grupos[c][0]["pergunta"])].append(c)
+    sorteio = random.Random(semente)
+    ordem = [sorteio.choice(familias[f]) for f in sorted(familias)]
+    sorteio.shuffle(ordem)
+    n = min(n_validacao, max(0, len(ordem) - minimo))
+    return ordem[:n], ordem[n:], len(grupos) - len(ordem)
+
+
+def cmd_sortear(a, erro):
+    if a.pasta.resolve().is_relative_to(REPO):
+        erro("--pasta deve ficar fora do repositório: as listas têm a pergunta do usuário")
+    destinos = [a.pasta / "validacao.jsonl", a.pasta / "experimento.jsonl"]
+    if any(d.exists() for d in destinos):
+        erro(f"já há listas sorteadas em {a.pasta}: não se sorteia de novo por cima")
+    liberadas, grupos = ler_liberadas(a.tabelas_liberadas), por_pergunta(ler_jsonl(a.producao))
+    livres = {c: ls for c, ls in grupos.items()
+              if situacao({t for l in ls for t in l["tabelas"]}, a.dominios, liberadas) == "liberada"}
+    *listas, tiradas = sortear(livres, a.validacao, a.minimo_experimento, a.semente)
+    print(f"perguntas distintas: {len(grupos)} | liberadas: {len(livres)} | quase iguais tiradas: {tiradas} | semente {a.semente}")
+    a.pasta.mkdir(parents=True, exist_ok=True)
+    for destino, chaves in zip(destinos, listas):
+        conteudo = "".join(json.dumps({"ordem": i, "chave": c, "pergunta": livres[c][0]["pergunta"]}, ensure_ascii=False) + "\n"
+                           for i, c in enumerate(chaves, start=1)).encode("utf-8")
+        destino.write_bytes(conteudo)
+        print(f"  {destino.name}: {len(chaves)} perguntas | sha256 {hashlib.sha256(conteudo).hexdigest()}")
+    if len(listas[0]) < a.validacao:
+        print(f"ATENÇÃO: não há {a.validacao + a.minimo_experimento} perguntas; a validação ficou com {len(listas[0])}"
+              f" para o experimento manter as suas (mínimo {a.minimo_experimento})")
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="comando", required=True)
@@ -333,7 +416,14 @@ def main(argv=None):
     c.add_argument("--espelho", required=True, type=Path)
     f = sub.add_parser("acesso", help="separa as perguntas pelo acesso às tabelas")
     f.add_argument("--producao", required=True, type=Path)
-    for x, obrigatorio in ((c, False), (f, True)):
+    c.add_argument("--todas", action="store_true", help="lista também as perguntas que o espelho não rodou")
+    s = sub.add_parser("sortear", help="as listas da validação e do experimento, sem pergunta em comum")
+    s.add_argument("--producao", required=True, type=Path)
+    s.add_argument("--pasta", required=True, type=Path, help="onde gravar as duas listas, FORA do repositório")
+    s.add_argument("--validacao", type=int, default=20)
+    s.add_argument("--minimo-experimento", type=int, default=66)
+    s.add_argument("--semente", type=int, default=20261229)
+    for x, obrigatorio in ((c, False), (f, True), (s, True)):
         x.add_argument("--dominios", nargs="+", required=obrigatorio, help="os domínios liberados do usuário do espelho")
         x.add_argument("--tabelas-liberadas", type=Path, help="as conferidas à mão: `banco` ou `banco.tabela` por linha")
     f.add_argument("--saida", type=Path, help="as perguntas liberadas, FORA do repositório")
@@ -341,7 +431,7 @@ def main(argv=None):
     for fluxo in (sys.stdout, sys.stderr):
         if hasattr(fluxo, "reconfigure"):
             fluxo.reconfigure(encoding="utf-8", errors="replace")
-    {"extrair": cmd_extrair, "comparar": cmd_comparar, "acesso": cmd_acesso}[a.comando](a, p.error)
+    {"extrair": cmd_extrair, "comparar": cmd_comparar, "acesso": cmd_acesso, "sortear": cmd_sortear}[a.comando](a, p.error)
     return 0
 
 
