@@ -1,13 +1,13 @@
 ---
 name: sintese-diario
-description: "Sumariza o diário de campo de pesquisa de Rafael Coelho Ventura (projeto [PROGRAMA-FOMENTO] Nº [ANONIMIZADO]). (Re)gera research-diary/summarization/<Mês>/sintese_AAAA-MM.md (pasta de mês em abreviação PT, ex.: summarization/Ago/sintese_2026-08.md) — um digest mensal com ATÉ 4 registros, um por semana, cada um a reflexão daquela semana (tirada das entradas episódicas do arquivo semanal research-diary/<Mês>/diario_campo_AAAA-MM-DD.md, ou do bloco de síntese embutido no arquivo legado research-diary/<Mês>/diario_campo_AAAA-MM.md) organizada num parágrafo curto + 'Decidido:' + 'Em aberto:'. NÃO escreve nada dentro dos arquivos semanais — eles são só episódicos. Cria a pasta research-diary/summarization/<Mês>/ se não existir. Use SEMPRE que a mensagem for '/sintese-diario', 'sumariza meu diário', 'sumariza o diário de campo', 'roda a sumarização do diário', 'gera o resumo mensal do diário', 'gera o digest mensal do diário', 'atualiza a síntese mensal do diário', ou pedido equivalente de consolidar o diário num resumo. Aceita um mês alvo opcional ('sumariza o diário de agosto', '/sintese-diario 2026-08'). NÃO use para registrar uma entrada nova nem para ver o status do diário — isso é a skill diario-campo — nem quando Rafael só menciona de passagem ter lido/testado algo sem pedir a sumarização."
+description: "Sumariza o diário de campo de pesquisa de Rafael Coelho Ventura (projeto [PROGRAMA-FOMENTO] Nº [ANONIMIZADO]). (Re)gera research-diary/summarization/<Mês>/sintese_AAAA-MM.md (pasta de mês em abreviação PT, ex.: summarization/Ago/sintese_2026-08.md) — um digest mensal com 4 ou 5 registros (um por semana do mês, pela regra da quarta-feira), cada um a reflexão daquela semana (tirada das entradas episódicas do arquivo semanal research-diary/<Mês>/diario_campo_AAAA-MM-DD.md, ou do bloco de síntese embutido no arquivo legado research-diary/<Mês>/diario_campo_AAAA-MM.md) organizada num parágrafo curto + 'Decidido:' + 'Em aberto:'. NÃO escreve nada dentro dos arquivos semanais — eles são só episódicos. Cria a pasta research-diary/summarization/<Mês>/ se não existir. Use SEMPRE que a mensagem for '/sintese-diario', 'sumariza meu diário', 'sumariza o diário de campo', 'roda a sumarização do diário', 'gera o resumo mensal do diário', 'gera o digest mensal do diário', 'atualiza a síntese mensal do diário', ou pedido equivalente de consolidar o diário num resumo. Aceita um mês alvo opcional ('sumariza o diário de agosto', '/sintese-diario 2026-08'). NÃO use para registrar uma entrada nova nem para ver o status do diário — isso é a skill diario-campo — nem quando Rafael só menciona de passagem ter lido/testado algo sem pedir a sumarização."
 ---
 
 # Síntese do Diário de Campo — digest mensal (camada semântica)
 
 ## O que esta skill faz (e o que não faz)
 
-Esta skill (re)gera **um arquivo por mês**: `research-diary/summarization/<Mês>/sintese_AAAA-MM.md` (pasta de mês em abreviação PT de 3 letras, title case — `Jan Fev Mar Abr Mai Jun Jul Ago Set Out Nov Dez`; ex.: `research-diary/summarization/Ago/sintese_2026-08.md`), um digest com **até 4 registros — um por semana**. Cada registro é a reflexão daquela semana, tirada das entradas episódicas da semana e só **organizada** aqui (a interpretação já foi feita nas próprias entradas). É a camada semântica do diário: curta, para releitura rápida semana a semana.
+Esta skill (re)gera **um arquivo por mês**: `research-diary/summarization/<Mês>/sintese_AAAA-MM.md` (pasta de mês em abreviação PT de 3 letras, title case — `Jan Fev Mar Abr Mai Jun Jul Ago Set Out Nov Dez`; ex.: `research-diary/summarization/Ago/sintese_2026-08.md`), um digest com **4 ou 5 registros — um por semana do mês**. Cada registro é a reflexão daquela semana, tirada das entradas episódicas da semana e só **organizada** aqui (a interpretação já foi feita nas próprias entradas). É a camada semântica do diário: curta, para releitura rápida semana a semana.
 
 **Esta skill NÃO escreve nada dentro dos arquivos semanais** `research-diary/<Mês>/diario_campo_AAAA-MM-DD.md` — eles são só episódicos. A síntese de cada semana vive só no digest mensal.
 
@@ -44,7 +44,7 @@ Use as ferramentas de arquivo (Glob / Read / Write / Edit) — não faça isso p
   - `diario_campo_AAAA-MM-DD.md` cuja semana pertence ao mês alvo pela regra da quarta-feira → a reflexão da semana vem das entradas episódicas desse arquivo;
   - o arquivo legado `research-diary/<Mês>/diario_campo_AAAA-MM.md` do mês, se existir → a reflexão de cada semana vem do bloco `## Síntese da Semana — DD/MM a DD/MM/AAAA` já embutido nele (a data inicial do intervalo é a segunda daquela semana). O arquivo legado **nunca é reescrito** — só lido.
 - Semanas sem nenhum registro episódico não entram no digest.
-- Num mês normal sobram **no máximo 4 semanas**. Se um mês tiver 5 semanas com registro, mantenha as 4 com mais conteúdo e sinalize no relatório final que uma ficou de fora (ou pergunte a Rafael qual unir).
+- Pela regra da quarta-feira, um mês tem tantas semanas quantas quartas-feiras: **4 ou 5**. Toda semana do mês com registro entra no digest, um registro por semana; nenhuma fica de fora.
 
 ### 3. Montar cada registro semanal
 
@@ -92,7 +92,7 @@ Arquivo `research-diary/summarization/<Mês>/sintese_AAAA-MM.md`:
 
 Projeto: Mecanismo de atualização de memória para agentes de IA generativa aplicado a fluxos jurídicos ([PROGRAMA-FOMENTO], Nº [ANONIMIZADO])
 
-*Leitura rápida do mês, semana a semana. Até 4 registros — a reflexão de cada semana, tirada dos arquivos episódicos em `../../<Mês>/diario_campo_*.md` e apenas organizada aqui. Regenerável. Não duplica o log episódico.*
+*Leitura rápida do mês, semana a semana. Um registro por semana do mês (4 ou 5) — a reflexão de cada semana, tirada dos arquivos episódicos em `../../<Mês>/diario_campo_*.md` e apenas organizada aqui. Regenerável. Não duplica o log episódico.*
 
 - **Última regeneração:** {DD/MM/AAAA}
 
@@ -124,7 +124,7 @@ Projeto: Mecanismo de atualização de memória para agentes de IA generativa ap
 
 - **Semana ainda em curso:** a semana fecha na **sexta-feira** (5 dias úteis). Se hoje cai de segunda a quinta da semana mais recente e Rafael não pediu explicitamente, avise que o registro daquela semana será **parcial** e confirme antes de gravar. Da sexta-feira em diante (inclusive sábado/domingo) a semana está fechada — registro normal.
 - **Mês sem nenhum registro:** não crie `sintese_AAAA-MM.md` vazio — avise Rafael.
-- **Mês com 5 semanas com registro:** mantenha as 4 com mais conteúdo, sinalize no relatório (ou pergunte qual unir).
+- **Mês com 5 semanas (5 quartas-feiras):** o digest tem 5 registros; não se corta nem se une semana.
 - **Cabeçalho de semana ausente/errado no arquivo semanal:** derive o intervalo da segunda do nome do arquivo + 4 dias (segunda a sexta) e sinalize a divergência no relatório final.
 - **Entrada de sábado/domingo:** conta para a semana que fechou na sexta anterior.
 - **Semana que cruza a virada de mês:** pertence ao mês da **quarta-feira** dela (maioria dos dias úteis). O arquivo pode estar numa pasta de mês cujo nome não bate com o `AAAA-MM` do nome do arquivo — ex.: `research-diary/Set/diario_campo_2026-08-31.md` conta para setembro, entra em `summarization/Set/sintese_2026-09.md`, e o `Glob` recursivo é o que garante que ele seja encontrado.

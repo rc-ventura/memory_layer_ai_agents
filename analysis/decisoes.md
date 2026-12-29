@@ -79,7 +79,8 @@ O que fazer agora **não** fica aqui: está no roadmap de cada análise (o schem
   Sem exceção no gráfico de tokens por unidade; a cor desses gráficos é a **família** do erro, com legenda; o destino e o tipo da
   memória (factual · ambiente × experiencial · estratégia, Hu et al. 2025) ficam no gráfico de unidades por destino (#38), que
   entra na parte 1 (#40, gráfico 12).
-- **15/10, a linha de base da economia da memória é congelada num registro versionado:** o "antes" do teste de compensação
+- **15/10, a linha de base da economia da memória é congelada num registro versionado** *(o papel de "antes" do teste foi
+  revisto em 22/12: a linha de base fica como teto e acompanhamento, não como prova; ver 22/12 abaixo)*: o "antes" do teste de compensação
   (teto de economia por papel e unidade, passos por papel, hashes da fonte, das contagens e da rodada; só números, nenhum
   identificador) fica num arquivo em [`registros/`](registros/README.md), no estilo do `monitoramento.json`, e não só na pasta
   de resultados (fora do git, e que pode ser refeita com outro código) → [racionais da base 3 §7](2026-10-trace-law-flow-third/docs/01-racionais.md#7--o-teto-de-economia-e-o-teste-de-compensação-da-memória),
@@ -695,5 +696,11 @@ O que fazer agora **não** fica aqui: está no roadmap de cada análise (o schem
   em 13 de 18); (2) "Número inválido: deve conter n dígitos" (23 erros, 19 execuções, 1 mês): a primeira leitura apontou a
   ferramenta e a segunda o agente (20 de 23), e só uma leitura humana desses casos separa as duas. **Reabre se** um
   método passar na releitura às cegas e der um sinal que separe o subgrupo. → b3 #5.
+- **22/12, o degrau 4 é o experimento da fase 1, não o antes × depois** (decisão do Rafael): a eficácia e o custo líquido
+  se medem com as mesmas entradas sorteadas rodadas sem memória, com placebo e com memória ao mesmo tempo. A reprodução só
+  dos casos que falharam e o antes × depois enganam por regressão à média. A linha de base de 15/10 (`b3 #39`) fica como
+  teto de economia e acompanhamento depois da adoção → [`17`](2026-09-trace-law-flow/docs/17-validacao-memorias.md#os-quatro-degraus),
+  [racionais da base 3 §7](2026-10-trace-law-flow-third/docs/01-racionais.md#7--o-teto-de-economia-e-o-teste-de-compensação-da-memória),
+  [fase 1](../pocs/experimento-degrau-4/02-fase-1-mitiga-erro.md).
 
 ---

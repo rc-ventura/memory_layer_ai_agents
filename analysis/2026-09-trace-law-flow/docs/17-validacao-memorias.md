@@ -32,9 +32,19 @@ flowchart LR
 | **1 · candidata** | o erro existe, assim e com essa frequência? | determinístico | a mineração (`16`): regras sobre a mensagem e a linha que falhou, auditoria independente, encontro medida a medida | o arquivo final e a entrada no catálogo (`registros/memorias.json`) |
 | **2 · conferida** | a lição é coerente com o ambiente e com o prompt? | determinístico | as cinco checagens abaixo, por script, sem ler caso | cada memória com as checagens passando, ou a correção decidida |
 | **3 · revisada** | a causa é mesmo a que a regra supõe? | investigação com agentes + o pesquisador | leitura de uma amostra por regra fixa: um leitor, um segundo leitor às cegas, concordância medida (skill `mineracao-investigacao`); o gate do pesquisador aprova o texto e o destino | a lição e o destino aprovados, com as palavras do pesquisador |
-| **4 · validada** | injetada, ela reduz o erro sem criar outro? | experimento, com medida determinística | primeiro em reprodução (os casos que falharam, de novo, com a memória); depois o teste de compensação, antes × depois, por taxa e por papel (`b3 #39`) | a eficácia medida; **só aqui a candidata vira memória validada** |
+| **4 · validada** | injetada, ela reduz o erro sem criar outro? | experimento, com medida determinística | o experimento da [fase 1](../../../pocs/experimento-degrau-4/02-fase-1-mitiga-erro.md): entradas sorteadas, as mesmas rodadas sem memória, com um placebo e com a memória, ao mesmo tempo; a eficácia e o custo líquido medidos contra o braço sem memória ([desenho](../../../pocs/experimento-degrau-4/fase-1/visao-geral.md)) | a eficácia e o custo líquido medidos; **só aqui a candidata vira memória validada** |
 
 **Até o degrau 4, a memória é hipótese com evidência.** O que se pode afirmar em cada degrau é só a pergunta dele.
+
+**Por que o degrau 4 não é antes × depois** (decisão do Rafael, 22/12/2026). Até então esta linha dizia "primeiro em
+reprodução (os casos que falharam, de novo, com a memória); depois o teste de compensação, antes × depois". As duas
+comparações enganam pelo mesmo motivo, a **regressão à média**. Um período escolhido porque o erro estava alto tende a
+vir seguido de um período mais baixo, com ou sem memória: no JoogleAnalytics, o erro do `pandas` foi de 57% em junho a
+13% em agosto sem memória nenhuma ([volumetria](../../../pocs/experimento-degrau-4/04-relatorio-volumetria.md)). Um
+caso que falhou uma vez muitas vezes passa quando roda de novo, por sorte. Sem um braço sem memória rodando as mesmas
+entradas ao mesmo tempo, essa queda seria creditada à memória. A linha de base congelada do `b3 #39` continua, com
+outro papel: o teto de economia, a taxa e o custo de cada papel, e o **acompanhamento depois da adoção** (notar quando
+o modelo ou o prompt mudam). Ela não é a prova de que a memória funciona.
 
 ## Degrau 2 · as cinco checagens
 
@@ -131,4 +141,5 @@ O sandbox (`U_sandbox`, base 3): 14 candidatas no degrau 1 (19/10), 16 entradas 
 ambiente. As 3 que vão para o agente (C, C.JoogleAnalytics e E) chegaram ao degrau 3 em 09/11: a causa se confirmou em
 30 de 30, 30 de 30 e 27 de 30 casos lidos, e o pesquisador aprovou o texto de cada uma. As outras 13 seguem monitoradas.
 O caminho está no [dossiê](../../2026-10-trace-law-flow-third/propostas/U_sandbox/dossie_base3.md), §2f a §2h, e no
-roadmap da base 3, `b3 #50`. O degrau 4 é o `b3 #39`.
+roadmap da base 3, `b3 #50`. O degrau 4 é o experimento da [fase 1](../../../pocs/experimento-degrau-4/02-fase-1-mitiga-erro.md),
+com a C.JoogleAnalytics e a C juntas; o `b3 #39` guarda a linha de base e o acompanhamento depois da adoção.

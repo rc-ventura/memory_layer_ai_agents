@@ -138,6 +138,14 @@ base − tokens em erro depois; (2) o **custo da injeção** = tokens injetados 
 **taxa e por papel**, nunca por total: o gráfico mensal de custo mostrou que a mistura de papéis muda o custo por execução
 sem mudar a eficiência de nenhum deles ([roadmap](04-roadmap.md) #36, gráfico 6; #37).
 
+**Atualização 22/12/2026 (decisão do Rafael): este antes × depois é acompanhamento, não prova.** Comparar o período
+anterior com o posterior à injeção credita à memória qualquer queda que viria de qualquer jeito, a **regressão à média**:
+no JoogleAnalytics, o erro do `pandas` caiu de 57% em junho para 13% em agosto sem memória nenhuma. A prova de que a
+memória reduz o erro e compensa passa a ser o experimento da [fase 1](../../../pocs/experimento-degrau-4/02-fase-1-mitiga-erro.md),
+que roda as mesmas entradas sorteadas sem memória, com placebo e com memória ao mesmo tempo. O teto de economia e o
+orçamento de injeção acima continuam valendo, e a linha de base congelada serve para acompanhar a memória depois de
+adotada, por exemplo para notar quando o modelo ou o prompt mudam.
+
 ## 8 · Pré-destino e destino (29/10/2026)
 
 **O problema.** Os gráficos de volume (`destinos`, `unidades_destino_tipo` e a genealogia pelo destino) mostram, para cada
