@@ -6,7 +6,15 @@
 
 **Por que antes do passo 2:** o experimento roda no espelho. Se ele não reproduz o de produção, o resultado não vale para a produção. E uma pergunta sobre uma base sem acesso é recusada: o agente não escreve o código em que o erro do `pandas` aparece.
 
-**Estado (29/12/2026):** ensaio em andamento. No ambiente da base, as bases 1 e 2 têm **11 execuções** do JoogleAnalytics (1 e 10), com 16 chamadas e 11 perguntas lidas: 3 liberadas, 5 sem acesso (tabela trabalhista), 1 a conferir (`tb_pco_bi_hist_decisao_adj`) e 2 indefinidas. O prompt de sistema é o mesmo nas 16 chamadas; o erro do `pandas` aparece em 6. Falta entender as 5 chamadas sem pergunta lida (hipótese: continuação da conversa) e as 11 versões do texto da tarefa: é o que o `conferir` mostra. A validação é feita com 20 perguntas da base completa, de ~586 execuções, pedida ao tutor.
+**Estado (29/12/2026):** ensaio em andamento; falta rodar uma pergunta no espelho e trazer o trace. A validação é feita com 20 perguntas da base completa, de ~586 execuções, pedida ao tutor.
+
+**O que o ensaio mostrou** (`extrair`, `conferir` e `acesso` no ambiente da base, bases 1 e 2):
+
+- **11 execuções** do JoogleAnalytics (1 e 10), com 16 chamadas e **10 perguntas**: 3 liberadas, 5 sem acesso (tabela trabalhista), 1 a conferir (`tb_pco_bi_hist_decisao_adj`) e 1 indefinida. A 11ª execução só tem a menção ao agente, sem pergunta.
+- **As 5 chamadas sem pergunta lida são continuações** da mesma execução (da 2ª chamada em diante, em 2 execuções). Dependem do que veio antes, então não servem de entrada sozinhas: usa-se só a primeira pergunta.
+- **O prompt de sistema é um só** nas 16 chamadas, e o modelo é o `gpt-4.1-2025-04-14` nas 11 em que ele está registrado.
+- **O texto da tarefa mudou ao longo do tempo:** 6 versões em 11 execuções. As diferenças vão de 1 linha a 43 (26 a menos e 17 a mais), nas regras de acesso, no fluxo de trabalho, nas dicas e nas regras de ouro. O espelho só pode ser igual a uma delas: a mais recente.
+- O erro do `pandas` aparece em 6 das 16 chamadas, e o do `json`, em 3.
 
 ## As etapas
 

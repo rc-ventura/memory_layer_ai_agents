@@ -49,6 +49,10 @@ class TestPerfil(unittest.TestCase):
     def test_tarefa_em_outro_formato(self):
         self.assertEqual(ve.ler_tarefa("texto livre")[:2], (None, []))
 
+    def test_so_a_mencao_ao_agente_nao_e_pergunta(self):
+        self.assertIsNone(ve.perfil(tarefa("@JoogleAnalytics "), [])["chave"])
+        self.assertIsNotNone(ve.perfil(tarefa("@JoogleAnalytics quantos?"), [])["chave"])
+
     def test_tabelas_so_do_sql(self):
         self.assertEqual(ve.ler_codigo(CONSULTA, {"run_query"}), (["run_query"], {"db_x.tb_1", "db_y.tb_2"}))
         quebrado = CONSULTA + "\nif:"

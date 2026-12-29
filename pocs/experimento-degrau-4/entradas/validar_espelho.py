@@ -138,7 +138,7 @@ def perfil(tarefa, acoes):
         tokens += int((s.get("token_usage") or {}).get("total_tokens") or 0)
     fluxo = ("consultou" if "run_query" in chamadas else
              "só procurou a base" if {"select_databases", "get_schema"} & set(chamadas) else "não consultou")
-    return {"pergunta": pergunta, "chave": codigo_hash(normalizar(pergunta)) if pergunta else None,
+    return {"pergunta": pergunta, "chave": codigo_hash(normalizar(pergunta)) if normalizar(pergunta or "") else None,   # só a menção ao agente não é pergunta
             "dominios": dominios, "modelo_tarefa": codigo_hash(modelo_tarefa), "tarefa": tarefa, "prompt_sistema": codigo_hash(sistema),
             "modelos": sorted(modelos), "fluxo": fluxo, "declaradas": declaradas, "ferramentas": chamadas, "tabelas": sorted(tabelas),
             "passos": len(acoes), "tokens": tokens, "erros": len(erros),
