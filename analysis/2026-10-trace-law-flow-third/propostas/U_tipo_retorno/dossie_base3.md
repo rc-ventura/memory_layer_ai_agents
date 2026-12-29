@@ -61,8 +61,13 @@ lido na base 1 não diz para converter. Na base 2, 12 de 223 execuções erraram
 fez diferença (0 de 20 contra 12 de 203, p = 0,61). O que decide é o degrau 4. Consertos de harness a sugerir junto: dizer no
 prompt que as seis devolvem texto, ou devolver um dicionário.
 
-**Texto proposto, ainda não aprovado:** "Estas ferramentas devolvem texto JSON. Converta **cada** retorno com `json.loads`, **a
-partir da variável**, antes de acessar as chaves; não copie o texto impresso para o código."
+**Texto da candidata, aprovado pelo Rafael em 29/12:** "Estas ferramentas devolvem texto JSON:
+`get_peticao_inicial_from_pasta`, `ingestao_peticao_inicial`, `plano_mestre_contestacao`, `busca_hibrida`,
+`geracao_seccional_contestacao`, `auditoria_coerencia`. Converta cada retorno com `json.loads`, a partir da variável, antes de
+acessar as chaves. Não copie o texto impresso para o código."
+
+É o texto do degrau 1. A aprovação do degrau 3 vem depois da leitura de casos. O texto não resolve o problema 2: quando a
+ferramenta não devolve JSON, converter também falha.
 
 ## 3 · Problema 2 — a ferramenta não devolve JSON (harness)
 
@@ -96,7 +101,8 @@ Na cascata, 150 das 161 falhas sem ligação com as seis são deste tipo.
 **Limite:** as mensagens de erro anteriores entram na comparação, e a mensagem traz a linha que falhou. Quando o agente cola pela
 segunda vez, a cópia pode ser do próprio texto dele; isso não muda o gesto, mas os 156 não são 156 cópias independentes.
 
-**Destino:** pela regra, é o gesto da `U_repr_colado`. Mover os 156 é um Ajuste, **ainda não aprovado** (#66).
+**Destino (aprovado pelo Rafael em 29/12):** `U_repr_colado`, candidata a memória, sem unidade nem memória nova. Até o Ajuste e a
+rodada nova (#66), o pipeline ainda conta os 156 em `U_tipo_retorno`.
 
 ## 5 · O que ficou de fora
 

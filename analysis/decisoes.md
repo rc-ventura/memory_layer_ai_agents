@@ -707,8 +707,15 @@ O que fazer agora **não** fica aqui: está no roadmap de cada análise (o schem
   teto de economia e acompanhamento depois da adoção → [`17`](2026-09-trace-law-flow/docs/17-validacao-memorias.md#os-quatro-degraus),
   [racionais da base 3 §7](2026-10-trace-law-flow-third/docs/01-racionais.md#7--o-teto-de-economia-e-o-teste-de-compensação-da-memória),
   [fase 1](../pocs/experimento-degrau-4/02-fase-1-mitiga-erro.md).
-- **29/12, a sintaxe que o interpretador não implementa vira uma memória candidata separada, na próxima branch** (decisão do
-  Rafael): não entra no texto das três memórias do sandbox já revisadas, que seguem como estão para a fase 1. A branch é só dela e
-  abre depois de fechar a de `U_tipo_retorno` → b3 #64.
+- **29/12, a sintaxe que o interpretador não implementa vira uma memória candidata separada** (decisão do Rafael): não entra
+  no texto das três memórias do sandbox já revisadas, que seguem como estão para a fase 1 → b3 #64.
+- **29/12, o texto da candidata de `U_tipo_retorno`** (aprovado pelo Rafael): nomeia as seis ferramentas, manda converter cada
+  retorno com `json.loads` a partir da variável e não copiar o texto impresso para o código. É o texto do degrau 1; o do
+  degrau 3 espera a leitura de casos → [dossiê](2026-10-trace-law-flow-third/propostas/U_tipo_retorno/dossie_base3.md) §2; b3 #65.
+- **29/12, os 156 `json.loads` sobre texto colado vão de `U_tipo_retorno` para `U_repr_colado`** (decisão do Rafael): 156 de 156
+  são cópia do que o agente já tinha visto; a causa é copiar em vez de usar a variável, e a lição já existe. O Ajuste vem na
+  próxima branch → [dossiê](2026-10-trace-law-flow-third/propostas/U_tipo_retorno/dossie_base3.md) §4; b3 #66.
+- **29/12, a próxima branch junta três frentes** (decisão do Rafael): o que faltou de `U_tipo_retorno`, a regra do sandbox e os
+  Ajustes que levam os erros à unidade da causa real → b3 #64 a #68.
 
 ---
