@@ -16,7 +16,7 @@ O que falta decidir para o [checklist](checklist.md) poder ser executado. Cada i
 ### Passo 1 — Ficha
 
 - [ ] **O agente espelho é o alvo do experimento?** Se for, no que difere da produção (prompt, modelo, ferramentas, dados). Contexto: [onde roda](passo-1-ficha.md#onde-roda-e-no-que-difere-da-produção)
-- [ ] **O espelho se comporta como o de produção?** Rodar nele 20 perguntas sorteadas da base completa (as 9 das bases 1 e 2 são o ensaio) e avaliar a configuração e o comportamento; falta dizer quantas das 20 precisam passar. Contexto: [validação do espelho](validacao-espelho.md#em-aberto)
+- [ ] **O espelho se comporta como o de produção?** Rodar nele 20 perguntas sorteadas da base completa (as 9 das bases 1 e 2 são o ensaio) e avaliar a configuração e o comportamento; serve com pelo menos 18 das 20 passando (decidido em 29/12/2026). Falta rodar. Contexto: [validação do espelho](validacao-espelho.md#em-aberto)
 
 ### Passo 2 — Entradas
 

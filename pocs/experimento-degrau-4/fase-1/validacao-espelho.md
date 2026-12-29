@@ -50,6 +50,8 @@ Script: [`validar_espelho.py`](../entradas/validar_espelho.py) ([testes](../../.
 - Não bateu: repete até completar 5 execuções, contando a primeira, e passa com 4 iguais.
 - Com duas diferentes já não dá para chegar a 4: **ler o trace**. Não é reprovação, porque a execução de produção pode ter sido a atípica.
 
+**Quando o espelho serve (decidido em 29/12/2026, antes de rodar):** configuração igual, ou com a diferença declarada na ficha, e pelo menos **18 das 20** perguntas passando no comportamento. O trace das que não passarem é lido. Se a validação ficar com menos de 20 perguntas, o número é refeito antes de rodar.
+
 | Configuração | Comportamento | Leitura |
 |---|---|---|
 | igual | parecido | o espelho serve para o experimento |
@@ -79,6 +81,5 @@ Cuidado ao ler o trace: o Athena escreve "or requester is not authorized" també
 
 ## Em aberto
 
-- [ ] **Quantas das 20 precisam passar** para o espelho servir. Fixar antes de rodar.
 - [ ] **O adaptador do Langfuse.** O trace do espelho vem do Langfuse (decidido em 29/12/2026), e o script lê o formato da produção (`txt_etap_memo`). O adaptador se escreve com o primeiro trace exportado na mão, para não adivinhar o formato.
 - [ ] **Se estas execuções contam no teto de 1.000** do experimento. Proposta: não, porque são anteriores e sem memória, mas o tutor precisa saber.
