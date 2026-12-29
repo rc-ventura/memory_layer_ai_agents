@@ -96,7 +96,7 @@ Projeto: Mecanismo de atualização de memória para agentes de IA generativa ap
 
 ## Camada semântica — não é tarefa desta skill
 
-O arquivo semanal é só episódico. A reflexão destilada de cada semana (um registro curto: parágrafo + `**Decidido:**` + `**Em aberto:**`) vive no digest mensal `research-diary/summarization/<Mês>/sintese_AAAA-MM.md` (ex.: `research-diary/summarization/Ago/sintese_2026-08.md`), com até 4 registros por mês — um por semana. Quem gera e regenera esse digest é a skill **`sintese-diario`**. Se Rafael pedir "gera a síntese da semana" / "sumariza o diário", acione `sintese-diario`, não escreva síntese no arquivo semanal.
+O arquivo semanal é só episódico. A reflexão destilada de cada semana (um registro curto: parágrafo + `**Decidido:**` + `**Em aberto:**`) vive no digest mensal `research-diary/summarization/<Mês>/sintese_AAAA-MM.md` (ex.: `research-diary/summarization/Ago/sintese_2026-08.md`), com um registro por semana do mês (4 ou 5, pela regra da quarta-feira). Quem gera e regenera esse digest é a skill **`sintese-diario`**. Se Rafael pedir "gera a síntese da semana" / "sumariza o diário", acione `sintese-diario`, não escreva síntese no arquivo semanal.
 
 Uma entrada de sábado ou domingo pertence à semana que fechou na sexta anterior — não abre semana nova. A qual mês uma semana pertence segue a **regra da quarta-feira** (ver "Onde o diário vive").
 
