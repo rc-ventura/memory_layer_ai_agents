@@ -54,6 +54,7 @@
 | ☐ | Preencher a [ficha](#a-ficha) do JoogleAnalytics, com as duas memórias juntas e o erro do `pandas` como principal | [como preencher](passo-1-ficha.md#15-como-preencher-a-ficha-do-par), [as duas memórias](passo-1-ficha.md#memória-texto-literal) | [catálogo de memórias](../../../analysis/registros/memorias.json) |
 | ☐ | Conferir a memória (`degrau` 3, erro daquele agente) e o teste de viabilidade (`e_min` < 100%) | [teste de viabilidade](passo-1-ficha.md#eficácia-mínima-e_min-o-teste-de-viabilidade) | [metodologia](metodologia.md#o-teste-de-viabilidade-a-triagem-dos-pares) |
 | ☐ | ⚠️ Decidir onde roda: o agente de produção ou o espelho (e, se for o espelho, no que difere) | [onde roda](passo-1-ficha.md#onde-roda-e-no-que-difere-da-produção) | [roadmap](roadmap.md#passo-1--ficha) |
+| ☐ | ⚠️ Conferir se o espelho se comporta como o de produção (perguntas das bases 1 e 2) | [validação do espelho](validacao-espelho.md) | [script](../entradas/validar_espelho.py) |
 
 **Pronto quando:** a ficha está preenchida, o resultado do teste anotado, e outra pessoa, lendo a ficha, sabe dizer se uma execução teve o erro.
 
@@ -65,6 +66,7 @@
 | ☐ | O que fazer | Entender | Mais detalhe |
 |---|---|---|---|
 | ☐ | Entender por que o sorteado é o padrão e quando o gatilho entra | [os dois conjuntos](passo-2-entradas.md#os-dois-conjuntos) | [conta](../contas/miller_eq9.py) |
+| ☐ | ⚠️ Separar as perguntas que usam só bases de consulta com acesso liberado | [acesso](validacao-espelho.md#há-dois-controles-de-acesso-e-eles-falham-de-jeitos-diferentes) | [script](../entradas/validar_espelho.py) |
 | ☐ | ⚠️ Montar a reserva de entradas sorteadas, em ordem sorteada e congelada (as 20 primeiras vão para o piloto) | [como montar na prática](passo-2-entradas.md#como-montar-na-prática-) | [roadmap](roadmap.md#passo-2--entradas) |
 | ☐ | Conferir o estoque: a reserva tem pelo menos ~66 entradas distintas (o máximo que o teto de 1.000 execuções usa)? | [quantas entradas](passo-2-entradas.md#quantas-entradas) | |
 | ☐ | Cuidar da higiene (sem quase iguais, mesmas entradas em todos os braços) e ver se as entradas vêm em famílias (erro-padrão agrupado) | [regras de higiene](passo-2-entradas.md#regras-de-higiene) | [Miller §2.2](metodologia.md#a-estatística-pelo-miller) |

@@ -16,10 +16,12 @@ O que falta decidir para o [checklist](checklist.md) poder ser executado. Cada i
 ### Passo 1 — Ficha
 
 - [ ] **O agente espelho é o alvo do experimento?** Se for, no que difere da produção (prompt, modelo, ferramentas, dados). Contexto: [onde roda](passo-1-ficha.md#onde-roda-e-no-que-difere-da-produção)
+- [ ] **O espelho se comporta como o de produção?** Rodar nele as perguntas das bases 1 e 2 (9, pela contagem do Rafael) e comparar; faltam o critério de "parecido" e o número de repetições. Contexto: [validação do espelho](validacao-espelho.md#em-aberto)
 
 ### Passo 2 — Entradas
 
 - [ ] **Como montar a reserva na prática:** recuperar as entradas antigas do JoogleAnalytics no banco de traces, detectar quase iguais e definir o que é uma "família" de entradas (se houver famílias, o erro-padrão é agrupado: Miller, §2.2). Contexto: [passo 2](passo-2-entradas.md#como-montar-na-prática-), [plano](../02-fase-1-mitiga-erro.md#L350)
+- [ ] **Filtrar as perguntas pelo acesso às bases de consulta**, quando chegarem as ~586 execuções com trace completo pedidas ao tutor. Conferir se sobram pelo menos ~66 distintas. Contexto: [validação do espelho](validacao-espelho.md)
 
 ### Passo 3 — Classificador
 
