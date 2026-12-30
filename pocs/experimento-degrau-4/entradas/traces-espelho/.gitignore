@@ -1,0 +1,4 @@
+# Traces do espelho: têm a pergunta do usuário e o resultado das consultas. Nunca versionar.
+*
+!.gitignore
+!README.md
