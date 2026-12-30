@@ -46,7 +46,34 @@ Script: [`validar_espelho.py`](../entradas/validar_espelho.py) ([testes](../../.
 | **consulta vazia** no espelho | a base de dev é pequena: um filtro pode não achar nada e mudar o caminho do agente |
 | modelo, texto da tarefa, prompt de sistema, domínios liberados | **explicam** uma diferença: se algum deles mudou, não é o mesmo agente sendo comparado |
 
-**O que não se compara: os valores e o número de linhas.** A base de produção é muito maior que a de dev, então o resultado da consulta será outro. O que tem de bater é o caminho: as ferramentas, as tabelas e a dificuldade. Quando a diferença vier de uma consulta vazia, ela é da base, e não do agente, mas conta contra o espelho como substituto naquela pergunta.
+**O que não se compara: os valores e o número de linhas da resposta.** A base de produção é muito maior que a de dev, então o resultado da consulta será outro. O que tem de bater é o caminho: as ferramentas, as tabelas e a dificuldade. Quando a diferença vier de uma consulta vazia, ela é da base, e não do agente, mas conta contra o espelho como substituto naquela pergunta.
+
+## As bases de dev e de produção
+
+**1. A tabela existe no espelho?** Ter o domínio liberado não garante que a tabela exista em dev. No fim da tela, o `comparar` lista as tabelas que a produção usou, com quantas perguntas dependem de cada uma:
+
+| Na tela | O que quer dizer | O que fazer |
+|---|---|---|
+| pedir a cópia | o espelho respondeu que não encontrou a tabela | pedir a cópia da produção para dev |
+| conferir se existe | a pergunta rodou no espelho, mas sem usar a tabela | ver no trace, ou com o tutor, se ela existe |
+| ainda não testada | nenhum trace do espelho mostra a tabela | rodar uma pergunta que dependa dela |
+| existe | respondeu a um `get_schema` ou a uma consulta | nada |
+| fora dos seus domínios | tabela trabalhista, por exemplo | depende de acesso; não entra na validação |
+
+A pergunta cuja tabela não existe no espelho fica fora do placar: o agente não tinha como agir igual.
+
+**Candidatas à cópia (preliminar, 30/12/2026, das 11 execuções das bases 1 e 2):**
+
+| Tabela | O que se viu no espelho | Domínio | Perguntas que dependem dela | Falta |
+|---|---|---|---|---|
+| `tb_pco_bi_hist_decisao_adj` | o `get_schema` respondeu "Base não encontrada, verifique o nome" | a conferir (o nome não diz) | 1 | confirmar o domínio |
+| `base_resultado_civel_diaria_warmer` | a pergunta rodou, mas o agente usou `processo_juridico_civel`, com consulta vazia | cível | 1 | confirmar que não existe em dev: é provável, não conferido |
+
+A lista deve crescer com a base completa: o pedido de cópia sai de uma vez, depois dela.
+
+**2. Ela tem os mesmos registros?** Uma base menor pode mudar a dificuldade: menos dado sujo e resultado menor facilitam; filtro que não acha nada atrapalha. O trace não responde, porque só guarda o pedaço do resultado que o agente mostrou. A conferência é um `SELECT COUNT(*)` na mesma tabela, em dev e na produção, e, se der diferente, as colunas, o período e os campos vazios. A comparação com e sem memória continua justa, porque os dois lados rodam na mesma base; o que muda é a frequência do erro e o quanto o resultado vale para a produção.
+
+**Se for preciso copiar da produção para dev:** com autorização de quem responde pela base (são dados reais de processos), só as tabelas que as perguntas usam, e sem atualizar a cópia durante o experimento.
 
 ## As duas óticas (decidido em 29/12/2026)
 
@@ -89,6 +116,8 @@ Cuidado ao ler o trace: o Athena escreve "or requester is not authorized" també
 
 ## Em aberto
 
+- [ ] **Contar os registros** de `processo_juridico_civel` em dev e na produção, e decidir se a cópia é necessária.
+- [ ] **Confirmar com o tutor as duas [candidatas à cópia](#as-bases-de-dev-e-de-produção)**: se existem em dev e, se não, quem autoriza a cópia.
 - [ ] **Conferir o adaptador do Langfuse no trace real.** O [`ler_langfuse.py`](../entradas/ler_langfuse.py) foi escrito a partir do formato mostrado pelo [`resumir_trace.py`](../entradas/resumir_trace.py), sem ver o conteúdo. Ele remonta cada passo pelo que aparece no histórico entre uma chamada ao modelo e a seguinte. A tela diz quantas mensagens não conseguiu ler: tem de ser zero.
 - [ ] **A versão do modelo no espelho.** O trace do espelho registra `gpt-4.1`; a produção registra `gpt-4.1-2025-04-14`. O nome é o mesmo, mas o trace não mostra para que versão o nome aponta: confirmar com quem mantém o serviço, ou declarar na ficha.
 - [ ] **Se estas execuções contam no teto de 1.000** do experimento. Proposta: não, porque são anteriores e sem memória, mas o tutor precisa saber.

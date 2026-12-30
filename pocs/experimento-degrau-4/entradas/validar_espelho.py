@@ -6,6 +6,7 @@ Cinco comandos (o porquê está em ../fase-1/validacao-espelho.md):
             chamada do agente: a pergunta do usuário, os domínios liberados e o perfil do comportamento. Serve para a
             produção e para o espelho: o perfil dos dois sai da mesma regra.
   comparar  avalia o espelho por duas óticas: a configuração (é o mesmo agente?) e o comportamento (age igual?).
+            No fim, lista as tabelas que a produção usou e o que falta no espelho.
   conferir  mostra cada chamada extraída, para saber se a pergunta e o texto da tarefa foram lidos certo.
   acesso    separa as perguntas pelas tabelas que a produção usou: liberada, sem acesso, a conferir ou indefinida.
   sortear   das liberadas, tira as quase iguais e sorteia duas listas separadas: a da validação e a do experimento.
@@ -45,6 +46,7 @@ FALHA_CONSULTA = re.compile(r"Query falhou|Error calling tool 'run_query'")
 NEGADO = re.compile(r"Access ?Denied|Insufficient (?:Lake Formation )?permission|not authorized to perform|"
                     r"acesso negado", re.I)
 VAZIO = re.compile(r"Empty DataFrame|RAW_RESULT: \[\]|(?m:^\s*\[\]\s*$)")
+NAO_ACHOU = re.compile(r"base n\S{1,3}o encontrada|TABLE_NOT_FOUND|SCHEMA_NOT_FOUND", re.I)
 AREAS = ("trabalhista", "civel", "cobranca", "criminal", "tributari", "seguros", "oficio", "consultivo")
 CONSULTA = {"select_databases", "get_schema", "run_query"}   # as que decidem; enviar gráfico ou Excel só informa
 REPETICOES, MINIMO = 5, 4   # quem diverge na primeira execução repete até 5 e passa com 4 iguais (29/12/2026)
@@ -112,6 +114,17 @@ def ler_codigo(code, ferramentas):
     return chamadas, tabelas
 
 
+def pedidas_ao_schema(code):
+    """As bases pedidas ao get_schema, quando o nome está escrito na chamada."""
+    try:
+        nos = ast.walk(ast.parse(code))
+    except (SyntaxError, ValueError):
+        return set()
+    return {v.value.strip().lower() for n in nos
+            if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "get_schema"
+            for v in [*n.args, *(k.value for k in n.keywords)] if isinstance(v, ast.Constant) and isinstance(v.value, str)}
+
+
 def perfil(tarefa, acoes):
     """O comportamento de uma chamada do agente, por regra."""
     pergunta, dominios, modelo_tarefa = ler_tarefa(tarefa)
@@ -119,7 +132,7 @@ def perfil(tarefa, acoes):
     sistema = texto(msgs[0].get("content")) if msgs and isinstance(msgs[0], dict) else ""
     declaradas = sorted(set(FERRAMENTA.findall(sistema)))
     ferramentas = set(declaradas) | {"select_databases", "get_schema", "run_query", "final_answer"}
-    chamadas, tabelas, modelos, erros = [], set(), set(), []
+    chamadas, tabelas, modelos, erros, nao_achou, achou = [], set(), set(), [], set(), set()
     falhas = negadas = vazias = tokens = 0
     for s in acoes:
         c, t = ler_codigo(str(s.get("code_action") or ""), ferramentas)
@@ -129,6 +142,12 @@ def perfil(tarefa, acoes):
         if msg:
             erros.append(msg)
         saida = str(s.get("observations") or "") + "\n" + msg
+        # um passo que pede várias bases e recebe a mensagem não diz qual faltou: a que responder em outro passo sai da lista
+        citadas = t | pedidas_ao_schema(str(s.get("code_action") or ""))
+        if NAO_ACHOU.search(saida):
+            nao_achou |= citadas
+        elif not msg and not FALHA_CONSULTA.search(saida):
+            achou |= citadas
         falhas += bool(FALHA_CONSULTA.search(saida))
         negadas += bool(NEGADO.search(saida))
         vazias += "run_query" in c and bool(VAZIO.search(saida))
@@ -141,6 +160,7 @@ def perfil(tarefa, acoes):
     return {"pergunta": pergunta, "chave": codigo_hash(normalizar(pergunta)) if normalizar(pergunta or "") else None,   # só a menção ao agente não é pergunta
             "dominios": dominios, "modelo_tarefa": codigo_hash(modelo_tarefa), "tarefa": tarefa, "prompt_sistema": codigo_hash(sistema), "sistema": sistema,
             "modelos": sorted(modelos), "fluxo": fluxo, "declaradas": declaradas, "ferramentas": chamadas, "tabelas": sorted(tabelas),
+            "nao_encontradas": sorted(nao_achou - achou), "encontradas": sorted(achou),
             "passos": len(acoes), "tokens": tokens, "erros": len(erros),
             "erro_pandas": any(ERRO_PANDAS.search(e) for e in erros),
             "erro_json": any(ERRO_JSON.search(e) for e in erros),
@@ -318,6 +338,46 @@ def comparar(producao, espelho, dominios=None, liberadas=frozenset()):
     return saida, sorted(set(E) - set(P))
 
 
+def bases(producao, espelho, dominios, liberadas=frozenset()):
+    """[(tabela, acesso, situação no espelho, perguntas que dependem dela)], das tabelas que a produção usou."""
+    P, E = por_pergunta(producao), por_pergunta(espelho)
+    def nomes(linhas, campo):
+        return {n for l in linhas for n in sem_banco(l.get(campo, []))}
+    achou, nao_achou = nomes(espelho, "encontradas"), nomes(espelho, "nao_encontradas")
+    usos = defaultdict(set)
+    for chave, ps in P.items():
+        for t in {t for p in ps for t in p["tabelas"]}:
+            usos[t].add(chave)
+    saida = []
+    for t, chaves in usos.items():
+        nome = sem_banco([t])[0]
+        if nome in achou:
+            sit = "existe"
+        elif nome in nao_achou:
+            sit = "não encontrada"
+        elif any(c in E and nome not in nomes(E[c], "tabelas") for c in chaves):
+            sit = "não usada"
+        else:
+            sit = "não testada"
+        saida.append((t, situacao({t}, dominios, liberadas), sit, len(chaves)))
+    return sorted(saida, key=lambda b: (-b[3], b[0]))
+
+
+def mostrar_bases(linhas):
+    print("\n3 · BASES: o que falta no espelho? (as tabelas que a produção usou)")
+    grupos = (("PEDIR A CÓPIA: o espelho respondeu que não encontrou", lambda a, s: a != "sem acesso" and s == "não encontrada"),
+              ("CONFERIR SE EXISTE: a pergunta rodou no espelho, mas sem usar esta tabela", lambda a, s: a != "sem acesso" and s == "não usada"),
+              ("AINDA NÃO TESTADA no espelho", lambda a, s: a != "sem acesso" and s == "não testada"),
+              ("EXISTE no espelho", lambda a, s: a != "sem acesso" and s == "existe"),
+              ("FORA DOS SEUS DOMÍNIOS: depende de acesso", lambda a, s: a == "sem acesso"))
+    for titulo, cabe in grupos:
+        g = [b for b in linhas if cabe(b[1], b[2])]
+        if g:
+            print(f"  {titulo}")
+        for t, acesso, _, n in g:
+            print(f"    {t} | {n} pergunta{'s' if n > 1 else ''}" + (" | domínio a conferir" if acesso == "a conferir" else ""))
+
+
 def cmd_extrair(a, erro):
     if a.saida.resolve().is_relative_to(REPO):
         erro("--saida deve ficar fora do repositório: o arquivo tem a pergunta do usuário")
@@ -411,6 +471,7 @@ def cmd_comparar(a, erro):
         print(f"  acesso {sit}: {len(g)} perguntas, {n} execuções do espelho | mesmo fluxo "
               f"{sum(l['mesmo_fluxo'] for l in g)} | mesmas tabelas {sum(l['mesmas_tabelas'] for l in g)}"
               f" | mesmas ferramentas {sum(l['mesmas_chamadas'] for l in g)}")
+    mostrar_bases(bases(producao, espelho, a.dominios, ler_liberadas(a.tabelas_liberadas)))
 
 
 def cmd_conferir(a, erro):

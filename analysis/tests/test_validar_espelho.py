@@ -185,6 +185,28 @@ class TestComandos(unittest.TestCase):
         self.assertIn("o nome completo não é o mesmo", tela)
         self.assertIn(f"a mais parecida da produção é a {ve.codigo_hash('segredo um')} (86% do texto igual)", tela)
 
+    def test_bases_que_faltam_no_espelho(self):
+        def sql(tab):
+            return f'r = run_query(query="SELECT 1 FROM {tab}")'
+        nomes = {"a": "p.x_civel", "b": "p.y_civel", "c": "p.w_civel", "d": "p.tb_z", "e": "p.k_trabalhista"}
+        prod = [{"exec_id": q, "chamada": 1, "inicio": "1", **ve.perfil(tarefa(q), [acao(sql(tab))])} for q, tab in nomes.items()]
+        esp = [("a", [acao('get_schema("dev.x_civel")', "{'c': 'd'}"), acao(sql("dev.x_civel"), "1")]),
+               ("b", [acao(sql("dev.x_civel"), "1")]),
+               ("d", [acao('get_schema(database_name="p.tb_z")', "Base não encontrada, verifique o nome")])]
+        esp = [{"exec_id": q, "chamada": 1, "inicio": "2", **ve.perfil(tarefa(q), acoes)} for q, acoes in esp]
+        self.assertEqual({t: (a, s) for t, a, s, _ in ve.bases(prod, esp, ["civel"])},
+                         {"p.x_civel": ("liberada", "existe"), "p.y_civel": ("liberada", "não usada"),
+                          "p.w_civel": ("liberada", "não testada"), "p.tb_z": ("a conferir", "não encontrada"),
+                          "p.k_trabalhista": ("sem acesso", "não testada")})
+        antigo = [{k: v for k, v in l.items() if k not in ("encontradas", "nao_encontradas")} for l in prod]
+        self.assertEqual(len(ve.bases(antigo, esp, ["civel"])), 5)   # o producao.jsonl já extraído continua valendo
+
+    def test_base_que_responde_depois_nao_falta(self):
+        r = ve.perfil(tarefa("x"), [acao('get_schema("d.a"); get_schema("d.b")', "Base não encontrada"),
+                                    acao('get_schema("d.a")', "{'c': 'd'}"),
+                                    acao('run_query("SELECT 1 FROM d.c")', "Query falhou: TABLE_NOT_FOUND")])
+        self.assertEqual((r["nao_encontradas"], r["encontradas"]), (["d.b", "d.c"], ["d.a"]))
+
     def test_conferir_sem_texto_na_tela(self):
         outra = t("segredo dois")
         outra["task"] = outra["task"].replace("Regras", "### Título secreto\nRegras")
