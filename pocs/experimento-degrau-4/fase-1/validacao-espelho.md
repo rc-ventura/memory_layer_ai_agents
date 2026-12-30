@@ -18,7 +18,7 @@
 
 ## As etapas
 
-**Ensaio, com as bases 1 e 2:** `extrair`, `conferir`, `acesso`, rodar uma pergunta de `para_testar.jsonl` (as liberadas e as a conferir) no espelho, exportar o trace e escrever o adaptador do Langfuse. Já dá para conferir a configuração.
+**Ensaio, com as bases 1 e 2:** `extrair`, `conferir`, `acesso`, rodar uma pergunta de `para_testar.jsonl` (as liberadas e as a conferir) no espelho, exportar o trace e rodar o `ler_langfuse.py`. Já dá para conferir a configuração.
 
 **Validação, quando a base completa chegar:**
 
@@ -28,7 +28,7 @@
 | 2 | `acesso`, com os domínios do usuário do espelho: `civel`, `analytics`, `civelingestao`, `teste_dimensoes`, `cobranca` (informados em 29/12/2026) | cada pergunta como liberada, sem acesso, a conferir ou indefinida |
 | 3 | `sortear`: tira as quase iguais e separa, por sorteio, 20 perguntas para a validação | `validacao.jsonl` e `experimento.jsonl`, sem pergunta em comum, com hash |
 | 4 | Rodar as 20 no espelho, uma vez cada, em conversa nova, com o mesmo texto | um trace por execução, exportado do Langfuse para [`traces-espelho/`](../entradas/traces-espelho/README.md) |
-| 5 | `extrair` nos traces do espelho e `comparar` | o resultado das duas óticas |
+| 5 | [`ler_langfuse.py`](../entradas/ler_langfuse.py): lê os traces do espelho e chama o `comparar` | o resultado das duas óticas |
 | 6 | Se o espelho servir, `experimento.jsonl` segue para o [passo 2](passo-2-entradas.md) | a reserva do experimento |
 
 São precisas pelo menos **86 perguntas** liberadas e distintas (66 do experimento e 20 da validação). Se houver menos, quem encolhe é a validação. O `sortear` só junta perguntas que mudam em número, data, acento ou pontuação: troca de palavra ("por mês" × "mensal") precisa de leitura.
@@ -89,5 +89,6 @@ Cuidado ao ler o trace: o Athena escreve "or requester is not authorized" també
 
 ## Em aberto
 
-- [ ] **O adaptador do Langfuse.** O trace do espelho vem do Langfuse (decidido em 29/12/2026), e o script lê o formato da produção (`txt_etap_memo`). O trace inteiro é grande demais para sair do ambiente, então o [`resumir_trace.py`](../entradas/resumir_trace.py) mostra só o formato (nomes de campo, tipos e tamanhos) e se há nele o que as duas óticas precisam. O adaptador se escreve a partir desse resumo.
+- [ ] **Conferir o adaptador do Langfuse no trace real.** O [`ler_langfuse.py`](../entradas/ler_langfuse.py) foi escrito a partir do formato mostrado pelo [`resumir_trace.py`](../entradas/resumir_trace.py), sem ver o conteúdo. Ele remonta cada passo pelo que aparece no histórico entre uma chamada ao modelo e a seguinte. A tela diz quantas mensagens não conseguiu ler: tem de ser zero.
+- [ ] **A versão do modelo no espelho.** O trace do espelho registra `gpt-4.1`; a produção registra `gpt-4.1-2025-04-14`. O nome é o mesmo, mas o trace não mostra para que versão o nome aponta: confirmar com quem mantém o serviço, ou declarar na ficha.
 - [ ] **Se estas execuções contam no teto de 1.000** do experimento. Proposta: não, porque são anteriores e sem memória, mas o tutor precisa saber.

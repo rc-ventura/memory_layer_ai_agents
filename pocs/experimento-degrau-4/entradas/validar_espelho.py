@@ -139,7 +139,7 @@ def perfil(tarefa, acoes):
     fluxo = ("consultou" if "run_query" in chamadas else
              "só procurou a base" if {"select_databases", "get_schema"} & set(chamadas) else "não consultou")
     return {"pergunta": pergunta, "chave": codigo_hash(normalizar(pergunta)) if normalizar(pergunta or "") else None,   # só a menção ao agente não é pergunta
-            "dominios": dominios, "modelo_tarefa": codigo_hash(modelo_tarefa), "tarefa": tarefa, "prompt_sistema": codigo_hash(sistema),
+            "dominios": dominios, "modelo_tarefa": codigo_hash(modelo_tarefa), "tarefa": tarefa, "prompt_sistema": codigo_hash(sistema), "sistema": sistema,
             "modelos": sorted(modelos), "fluxo": fluxo, "declaradas": declaradas, "ferramentas": chamadas, "tabelas": sorted(tabelas),
             "passos": len(acoes), "tokens": tokens, "erros": len(erros),
             "erro_pandas": any(ERRO_PANDAS.search(e) for e in erros),
@@ -229,8 +229,26 @@ def por_pergunta(linhas):
     return g
 
 
+def diferenca(base, t):
+    """Quantas linhas mudam de um texto para o outro, e em que seção. O título é sempre do texto-base."""
+    base, t, secoes, dif = base.splitlines(), t.splitlines(), Counter(), [0, 0]
+    for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, base, t, autojunk=False).get_opcodes():
+        if op != "equal":
+            dif[0] += i2 - i1
+            dif[1] += j2 - j1
+            titulo = next((x for x in reversed(base[:max(i1, 1)]) if x.startswith("#")), "começo do texto")
+            secoes[titulo.strip("# ")] += 1
+    return f"{dif[0]} linhas a menos, {dif[1]} a mais | onde: {dict(secoes)}"
+
+
+def mesmo_nome(dele, dela):
+    """`modelo-2025-04-14` e `modelo`: o mesmo nome, mas um dos lados não registrou a versão."""
+    sem = lambda ms: {re.sub(r"-\d{4}-\d{2}-\d{2}$", "", m) for m in ms}
+    return bool(dele and dela) and sem(dele) == sem(dela) and set(dela) == sem(dela)
+
+
 def configuracao(producao, espelho):
-    """[(item, produção, espelho, igual)]. A referência é a execução mais recente da produção: a memória entraria nela."""
+    """[(item, produção, espelho, igual)]; igual é None quando o trace do espelho não basta para dizer. A referência é a execução mais recente da produção: a memória entraria nela."""
     # continuação de conversa não traz o texto-padrão da tarefa: só entra se não houver outra
     producao = [l for l in producao if l["chave"]] or producao
     espelho = [l for l in espelho if l["chave"]] or espelho
@@ -238,7 +256,10 @@ def configuracao(producao, espelho):
     saida = []
     for nome, campo in CONFIGURACAO:
         dela = sorted({json.dumps(e[campo], ensure_ascii=False) for e in espelho})
-        saida.append((nome, json.dumps(ref[campo], ensure_ascii=False), dela, dela == [json.dumps(ref[campo], ensure_ascii=False)]))
+        igual = dela == [json.dumps(ref[campo], ensure_ascii=False)]
+        if not igual and campo == "modelos" and all(mesmo_nome(ref[campo], e[campo]) for e in espelho):
+            igual = None
+        saida.append((nome, json.dumps(ref[campo], ensure_ascii=False), dela, igual))
     return ref, saida
 
 
@@ -335,8 +356,21 @@ def cmd_comparar(a, erro):
     ref, itens = configuracao(producao, espelho)
     print(f"1 · CONFIGURAÇÃO: é o mesmo agente? (referência: a execução de produção mais recente, {ref['inicio']})")
     for nome, dele, dela, igual in itens:
-        print(f"  {nome}: {'igual' if igual else 'DIFERENTE'}" + ("" if igual else f"\n    produção: {dele}\n    espelho:  {dela}"))
-    print("  resultado:", "igual" if all(i[3] for i in itens) else "DIFERENTE: corrigir, ou declarar na ficha, antes do resto")
+        rotulo = {True: "igual", None: "MESMO NOME, versão não registrada no espelho", False: "DIFERENTE"}[igual]
+        print(f"  {nome}: {rotulo}" + ("" if igual else f"\n    produção: {dele}\n    espelho:  {dela}"))
+        if igual is False and nome in ("texto da tarefa", "prompt de sistema"):
+            campo, ler = ("tarefa", lambda t: ler_tarefa(t)[2]) if nome == "texto da tarefa" else ("sistema", str)
+            if not ref.get(campo):
+                print("    onde muda: não dá para dizer; rode o `extrair` de novo com esta versão do script")
+                continue
+            for t in sorted({ler(e[campo]) for e in espelho if e["chave"]}):
+                print(f"    {codigo_hash(t)}: {diferenca(ler(ref[campo]), t)}")
+            codigo = "modelo_tarefa" if campo == "tarefa" else "prompt_sistema"
+            iguais = sorted(str(p["inicio"]) for p in producao if p["chave"] and p[codigo] in {e[codigo] for e in espelho})
+            print("    igual a outra versão da produção:", f"sim, a de {iguais[-1]}" if iguais else "não, a nenhuma")
+    duvida = [i[0] for i in itens if i[3] is None]
+    print("  resultado:", "DIFERENTE: corrigir, ou declarar na ficha, antes do resto" if any(i[3] is False for i in itens) else
+          f"igual no que o trace mostra; falta confirmar: {', '.join(duvida)}" if duvida else "igual")
     print("\n2 · COMPORTAMENTO: ele age igual?")
     linhas, sobra = comparar(producao, espelho, a.dominios, ler_liberadas(a.tabelas_liberadas))
     linhas = [l for l in linhas if l["n_espelho"] or a.todas]
@@ -382,21 +416,14 @@ def cmd_conferir(a, erro):
     lidas = [l for l in linhas if l["chave"]]
     if not lidas:
         return
-    textos = {l["modelo_tarefa"]: ler_tarefa(l["tarefa"])[2].splitlines() for l in lidas}
+    textos = {l["modelo_tarefa"]: ler_tarefa(l["tarefa"])[2] for l in lidas}
     vezes = Counter(l["modelo_tarefa"] for l in lidas)
     comum = vezes.most_common(1)[0][0]
     print(f"\nversões do texto da tarefa, só nas perguntas lidas: {len(vezes)} (a mais comum: {comum}, {vezes[comum]}x)")
     for h, t in textos.items():
         if h == comum:
             continue
-        base, secoes, dif = textos[comum], Counter(), [0, 0]
-        for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, base, t, autojunk=False).get_opcodes():
-            if op != "equal":
-                dif[0] += i2 - i1
-                dif[1] += j2 - j1
-                titulo = next((x for x in reversed(base[:max(i1, 1)]) if x.startswith("#")), "começo do texto")
-                secoes[titulo.strip("# ")] += 1     # o título é do texto mais comum, nunca da pergunta
-        print(f"  {h} ({vezes[h]}x): {dif[0]} linhas a menos, {dif[1]} a mais | onde: {dict(secoes)}")
+        print(f"  {h} ({vezes[h]}x): {diferenca(textos[comum], t)}")
 
 
 def cmd_acesso(a, erro):
