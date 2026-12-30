@@ -48,6 +48,24 @@ class TestMonte(unittest.TestCase):
         self.assertIsNone(self.monte("x = a + 1", "due to: TypeError: can only concatenate str"))
 
 
+class TestBase2(unittest.TestCase):
+    def test_todos_os_grupos(self):
+        c = "r = get_peticao_inicial_from_pasta(pasta='1')\n"
+        passos = [(c + "x = r['a']", indexado("x = r['a']", '{"a": 1}'), ""),
+                  ("r = '{x}'\nd = json.loads(r)", do_json("d = json.loads(r)"), ""),
+                  ("print(f())", "", "Error calling tool 'f': Assunto não previsto, apenas ['a']"),
+                  ("print(f())", "", "Input validation error: None is not of type 'string'"),
+                  ("print(f())", "", "Error calling tool 'f': deve passar versao"),
+                  ("print(f())", "", "Error calling tool 'f': nada"),
+                  (c + "d = json.loads(r)", do_json("d = json.loads(r)"), ""),
+                  ("x = 1", "", "ok")]
+        prompts = {}
+        montes = sl.casos_base2([("e1", "R", "2026-03", "PROMPT", "tarefa", passos)], prompts, motivo)
+        self.assertEqual({m: len(c) for m, c in montes.items()},
+                         {"base2_1": 1, "base2_2": 1, "base2_3": 1, "base2_4": 2, "base2_5": 1, "base2_6": 1})
+        self.assertEqual(prompts, {"PROMPT": "prompt_001.txt"})
+
+
 class TestConta(unittest.TestCase):
     def test_veredito(self):
         def v(certo, errado, nao_ve, total=999):

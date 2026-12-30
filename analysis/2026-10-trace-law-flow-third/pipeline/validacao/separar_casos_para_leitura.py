@@ -56,8 +56,11 @@ MONTES = {
     "monte_5": ("falha ou recusa da ferramenta", ("ferramenta_falhou", "sem_dado"), 206),
     "monte_6": ("json.loads no retorno direto", ("ferramenta_falhou", "sem_dado"), 583),
     "base2_1": ("JSON sem converter", ("agente",), None),
+    "base2_2": ("texto colado", ("agente",), None),
     "base2_3": ("código de assunto", ("instrucao",), 23),
-    "base2_4": ("argumento errado", ("agente",), 35),
+    "base2_4": ("argumento errado", ("agente",), None),   # 35 da validação, mais os motivos de argumento
+    "base2_5": ("falha ou recusa da ferramenta", ("ferramenta",), None),
+    "base2_6": ("json.loads no retorno direto", ("ferramenta",), None),
 }
 
 
@@ -141,21 +144,21 @@ def separar_base3(a):
     gravar(montes, a.pasta)
 
 
-def casos_base2(sequencias, prompts):
-    """Recusas (código de assunto e argumento) e JSON aberto sem converter. `prompts` recebe {texto: nome do arquivo}."""
+def casos_base2(sequencias, prompts, motivo_da_falha):
+    """Os mesmos seis grupos. Aqui a frase de erro conta mesmo quando só foi impressa, sem quebrar o código (são poucos
+    casos). `prompts` recebe {texto: nome do arquivo}."""
     montes = {m: [] for m in MONTES if m.startswith("base2")}
     for exec_id, papel, _, prompt, usuario, passos in sequencias:
         codigos = [""]
         for i, (codigo, msg, obs) in enumerate(passos):
             codigos.append(ev.texto(codigo))
             f, texto = eh.falha(msg, obs), ev.texto(msg)
-            m = None
-            if f:
-                m = {eh.ASSUNTO: "base2_3", eh.VALIDACAO: "base2_4"}.get(f[1])
-            elif cv.valor(texto) is not None and cv.fatia(
-                    texto, vh.origens_do_acesso(codigos[-2:-1], codigos[-1], texto), cv.valor(texto)) == cv.F_SEIS:
-                m = "base2_1"
+            m = monte(codigos[-2], codigos[-1], texto, motivo_da_falha)
+            if m is None and f:
+                m = {eh.ASSUNTO: "monte_3", eh.VALIDACAO: "monte_4"}.get(f[1]) or (
+                    "monte_4" if motivo_da_falha(f[2]) in ("argumento_do_agente", "json_invalido") else "monte_5")
             if m:
+                m = m.replace("monte", "base2")
                 arquivo = prompts.setdefault(prompt, f"prompt_{len(prompts) + 1:03d}.txt")
                 montes[m].append((exec_id, f"{papel}:{i}", [
                     ("prompt de sistema: leia o arquivo", f"prompts/{arquivo}", 100), ("tarefa e pedido do usuário", usuario, 5000),
@@ -169,7 +172,7 @@ def separar_base2(a):
                     str(ANALYSIS)]
     import base_pipeline as bp
     prompts = {}
-    montes = casos_base2(eh.ler(bp), prompts)
+    montes = casos_base2(eh.ler(bp), prompts, bp.motivo_da_falha)
     gravar(montes, a.pasta)
     (a.pasta / "prompts").mkdir(exist_ok=True)
     for texto, arquivo in prompts.items():

@@ -49,7 +49,7 @@ depois, ao abrir a recusa, a causa é o argumento.
 
 O passo seguinte ajuda: às vezes a causa só aparece ali. O que o agente **acha** que aconteceu não é prova.
 
-## Montes `base2_1`, `base2_3` e `base2_4`: quem levou o agente ao erro?
+## Montes `base2_1` a `base2_6`: quem levou o agente ao erro?
 
 Cada caso cita um arquivo da pasta `leitura_tipo_retorno/prompts/`: é o prompt de sistema daquele agente. **Leia a descrição da
 ferramenta que falhou nesse arquivo** e o texto da tarefa no próprio caso.
@@ -58,7 +58,7 @@ ferramenta que falhou nesse arquivo** e o texto da tarefa no próprio caso.
 |---|---|
 | `instrucao` | Há um trecho do prompt, da tarefa ou do pedido do usuário que leva a esse erro: manda fazer assim, se contradiz, ou exige um valor sem dizer quais são aceitos |
 | `agente` | A informação certa estava no prompt, na tarefa ou no que o agente já tinha visto, e ele fez diferente |
-| `ferramenta` | O agente fez o que o prompt descreve, e a ferramenta não cumpriu o que promete |
+| `ferramenta` | O agente fez o que o prompt descreve, e a ferramenta falhou, não tinha o dado ou não entregou o que promete |
 | `outro` | Você entendeu a causa, e ela não é nenhuma das acima |
 | `nao_da_para_ver` | O caso não permite decidir |
 
