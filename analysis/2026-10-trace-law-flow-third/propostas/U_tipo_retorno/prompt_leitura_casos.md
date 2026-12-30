@@ -1,15 +1,15 @@
 # Prompt: ler os casos um a um
 
-> Descartável: apagar depois do resultado. Uso: abra uma conversa nova por monte e escreva
-> "Siga este arquivo para o monte_1" (ou outro monte). Não diga ao agente o que se espera.
+> Descartável: apagar depois do resultado. Uso: abra uma conversa por base e escreva "Siga este arquivo para a base3" (ou
+> para a base2). Não diga ao agente o que se espera.
 
-Você vai ler casos de erro de agentes de IA e dizer **o que aconteceu em cada um**. A pessoa que pediu informa o monte.
+Você vai ler casos de erro de agentes de IA e dizer **o que aconteceu em cada um**. A pessoa que pediu informa a base.
 
 ## Regras
 
 - **Leia cada caso inteiro e decida você mesmo.** Não classifique com script, regex ou busca de palavras.
 - **Não procure a resposta esperada.** Não abra os scripts de `pipeline/validacao/`, os dossiês, o roadmap, as decisões nem
-  as respostas de outros lotes ou de outro leitor. Os casos de um monte podem não ser todos iguais.
+  o `indice.csv`, nem as respostas de outros lotes ou de outro leitor. Os casos estão misturados.
 - **Na dúvida, responda `nao_da_para_ver`.** Não chute: essa resposta é útil.
 - **Leia todos os casos.** Ter nome, CPF ou texto de cliente não é motivo para pular. Só não repita esse conteúdo.
 - **Nada de texto do caso sai:** nem na conversa, nem no arquivo de resposta. Só o número do caso e a categoria.
@@ -17,21 +17,24 @@ Você vai ler casos de erro de agentes de IA e dizer **o que aconteceu em cada u
 
 ## O que fazer
 
-1. Os casos estão em `analysis/2026-10-trace-law-flow-third/pipeline/resultados/leitura_tipo_retorno/<monte>/`, em
+1. Os casos estão em `analysis/2026-10-trace-law-flow-third/pipeline/resultados/leitura_tipo_retorno/<base>/`, em
    `lote_001.txt`, `lote_002.txt` e assim por diante, com até 20 casos cada.
-2. Pegue o primeiro lote sem o `.csv` de mesmo número. Leia o lote inteiro, em partes se for preciso.
-3. Grave `lote_NNN.csv` na mesma pasta, com uma linha por caso:
+2. Faça os **10 primeiros lotes** sem o `.csv` de mesmo número, ou quantos a pessoa pedir. **Se puder usar subagentes, dê um
+   lote a cada um**, com a cópia das regras e da tabela da base; rode no máximo 3 ao mesmo tempo. Sem subagentes, faça um
+   lote por vez.
+3. Para cada lote, leia todos os casos, em partes se for preciso, e grave `lote_NNN.csv` na mesma pasta, uma linha por caso:
 
    ```
    caso,resposta
-   <monte>-0001,<categoria>
+   <base>-0001,<categoria>
    ```
-4. Siga para o próximo lote. Faça **3 lotes** por conversa, ou quantos a pessoa pedir.
+4. Se a conversa ficar longa demais, pare no fim de um lote e avise: a próxima conversa continua do lote seguinte.
 5. No fim, diga só quantos casos leu, quais lotes gravou e quantas vezes usou cada categoria.
 
-**Se pedirem "segundo leitor":** leia só o `lote_001.txt`, sem abrir o `lote_001.csv`, e grave `lote_001_leitor2.csv`.
+**Se pedirem "segundo leitor":** leia só o `lote_001.txt` e o `lote_002.txt`, sem abrir os `.csv`, e grave
+`lote_001_leitor2.csv` e `lote_002_leitor2.csv`.
 
-## Montes `monte_1` a `monte_6`: o que aconteceu?
+## `base3`: o que aconteceu?
 
 Escolha **uma** categoria, pela causa e não pelo erro final. Exemplo: se a ferramenta recusou um argumento e o código quebrou
 depois, ao abrir a recusa, a causa é o argumento.
@@ -49,7 +52,7 @@ depois, ao abrir a recusa, a causa é o argumento.
 
 O passo seguinte ajuda: às vezes a causa só aparece ali. O que o agente **acha** que aconteceu não é prova.
 
-## Montes `base2_1` a `base2_6`: quem levou o agente ao erro?
+## `base2`: quem levou o agente ao erro?
 
 Cada caso cita um arquivo da pasta `leitura_tipo_retorno/prompts/`: é o prompt de sistema daquele agente. **Leia a descrição da
 ferramenta que falhou nesse arquivo** e o texto da tarefa no próprio caso.
@@ -62,5 +65,5 @@ ferramenta que falhou nesse arquivo** e o texto da tarefa no próprio caso.
 | `outro` | Você entendeu a causa, e ela não é nenhuma das acima |
 | `nao_da_para_ver` | O caso não permite decidir |
 
-Só responda `instrucao` se você conseguir apontar o trecho. Nestes montes, o `.csv` leva uma terceira coluna, `onde`, com o nome
+Só responda `instrucao` se você conseguir apontar o trecho. Nesta base, o `.csv` leva uma terceira coluna, `onde`, com o nome
 da ferramenta ou da seção do prompt em que está o trecho (sem copiar o texto).

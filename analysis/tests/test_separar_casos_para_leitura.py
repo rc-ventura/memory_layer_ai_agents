@@ -74,26 +74,31 @@ class TestConta(unittest.TestCase):
         self.assertEqual(v(20, 0, 20), "SEM RESPOSTA")
         self.assertEqual((v(20, 3, 0), v(20, 3, 0, 23), v(9, 0, 0, 9)), ("POUCOS CASOS", "CONFIRMADO", "POUCOS CASOS"))
 
+    def test_mistura_os_grupos(self):
+        ordem = [g for g, _ in sl.misturar({"a": [(i, 0, []) for i in range(3)], "b": [(9, 0, [])]})]
+        self.assertEqual(ordem, ["a", "b", "a", "a"])
+        self.assertEqual(sl.misturar({"a": []}), [])
+
     def test_gravar_e_contar(self):
         with tempfile.TemporaryDirectory() as t, contextlib.redirect_stdout(io.StringIO()) as saida:
-            pasta = Path(t)
-            casos = {"monte_3": [(f"e{i}", str(i), [("mensagem de erro", "segredo", 50)]) for i in range(45)]}
-            sl.gravar(casos, pasta)
-            d = pasta / "monte_3"
+            d = Path(t) / "base3"
+            casos = {m: [(f"e{i}", str(i), [("mensagem de erro", "segredo", 50)]) for i in range(n)]
+                     for m, n in (("monte_3", 45), ("monte_2", 5))}
+            sl.gravar(casos, d)
             self.assertEqual(len(list(d.glob("lote_*.txt"))), 3)
-            linhas = [f"monte_3-{i:04d},codigo_recusado" for i in range(1, 21)]
+            self.assertNotIn("monte", (d / "lote_001.txt").read_text(encoding="utf-8"))
+            linhas = [f"base3-{i:04d},codigo_recusado" for i in range(1, 21)]
             (d / "lote_001.csv").write_text("caso,resposta\n" + "\n".join(linhas), encoding="utf-8")
-            (d / "lote_002.csv").write_text("\n".join(f"monte_3-{i:04d},codigo_recusado" for i in range(21, 40))
-                                            + "\nmonte_3-0040,inventada\nmonte_3-9999,outro", encoding="utf-8")
-            (d / "lote_001_leitor2.csv").write_text("\n".join(linhas[:10]) + "\nmonte_3-0011,outro", encoding="utf-8")
-            sl.contar(pasta)
+            (d / "lote_002.csv").write_text("\n".join(f"base3-{i:04d},codigo_recusado" for i in range(21, 40))
+                                            + "\nbase3-0040,inventada\nbase3-9999,outro", encoding="utf-8")
+            (d / "lote_001_leitor2.csv").write_text("\n".join(linhas[:10]) + "\nbase3-0011,outro", encoding="utf-8")
+            sl.contar(Path(t))
             with self.assertRaises(SystemExit):
-                sl.gravar(casos, pasta)
+                sl.gravar(casos, d)
         texto = saida.getvalue()
-        self.assertIn("código de assunto: CONFIRMADO", texto)
-        self.assertIn("lidos 39 de 45", texto)
-        self.assertIn("respostas inválidas: 2", texto)
-        self.assertIn("dois leitores: 10 de 11 iguais", texto)
+        for trecho in ("código de assunto: CONFIRMADO", "lidos 34 de 45", "texto colado: POUCOS CASOS", "lidos 39 de 50",
+                       "respostas inválidas: 2", "dois leitores: 10 de 11 iguais"):
+            self.assertIn(trecho, texto)
         self.assertNotIn("segredo", texto)
 
     def test_corta_guarda_o_fim(self):

@@ -3,15 +3,15 @@
 Os destinos decididos (memória, sinal de harness, unidade de harness) vieram de regras. Aqui eles viram hipótese: agentes
 leem caso a caso, sem saber a resposta esperada, e o script compara. O LLM lê; quem conta é o script.
 
-- `separar`: grava os casos da base 3 em montes, em lotes de 20 e em ordem sorteada (semente fixa). Como a ordem é
-  sorteada, os primeiros lotes já são uma amostra: dá para parar antes do fim. Com `--base2`, grava os casos da base 2,
-  que tem o prompt, para a outra pergunta: quem levou o agente ao erro?
-- `contar`: lê as respostas e dá o veredito por monte.
+- `separar`: grava os casos da base 3 em lotes de 20, com os seis grupos misturados (um caso de cada, em rodízio) e em
+  ordem sorteada dentro do grupo (semente fixa). Os primeiros lotes já são uma amostra de cada grupo: dá para parar
+  antes do fim. Com `--base2`, grava os casos da base 2, que tem o prompt, para a outra pergunta: quem levou ao erro?
+- `contar`: lê as respostas e dá o veredito por grupo. O grupo de cada caso só está no `indice.csv`.
 
 Limites fixados em 30/12/2026, antes de qualquer leitura: 80% ou mais das respostas iguais à esperada → CONFIRMADO; menos
 de 50% → DERRUBADO; entre os dois, REVER. Quem respondeu "não dá para ver" entra dos dois jeitos: se mudar a faixa, SEM
-RESPOSTA. Menos de 30 casos lidos → POUCOS CASOS (menos de 10, se o monte foi lido inteiro). Dois leitores no primeiro lote: menos de 80% de acordo → a pergunta está
-mal definida, e o veredito do monte não vale.
+RESPOSTA. Menos de 30 casos lidos → POUCOS CASOS (menos de 10, se o grupo foi lido inteiro).
+Dois leitores nos dois primeiros lotes: menos de 80% de acordo → a pergunta está mal definida, e os vereditos daquela base não valem.
 
 Os casos têm texto do trace: são gravados só em `pipeline/resultados/`, que o git ignora, e não saem do ambiente. A saída
 de `contar` só tem contagens. Uso, da raiz:
@@ -96,23 +96,31 @@ def bloco(nome, partes):
     return f"===== CASO {nome}\n" + "\n".join(f"--- {t}\n{corta(x, n) or '(vazio)'}" for t, x, n in partes) + "\n"
 
 
-def gravar(casos, pasta):
-    """casos: {monte: [(exec_id, passo, partes)]}. Ordem sorteada, lotes de LOTE e um índice por monte."""
+def misturar(casos):
+    """[(grupo, caso)]: cada grupo em ordem sorteada, e um caso de cada grupo por vez."""
+    filas = {}
     for nome, lista in casos.items():
-        lista = sorted(lista, key=lambda c: (str(c[0]), str(c[1])))
-        random.Random(SEMENTE).shuffle(lista)
-        d = pasta / nome
-        if list(d.glob("lote_*.csv")):
-            raise SystemExit(f"{nome}: já tem respostas gravadas; não regravo os casos por cima")
-        d.mkdir(parents=True, exist_ok=True)
-        for i in range(0, len(lista), LOTE):
-            texto = "\n".join(bloco(f"{nome}-{i + j + 1:04d}", c[2]) for j, c in enumerate(lista[i:i + LOTE]))
-            (d / f"lote_{i // LOTE + 1:03d}.txt").write_text(texto, encoding="utf-8")
-        with open(d / "indice.csv", "w", newline="", encoding="utf-8") as f:
-            csv.writer(f).writerows([("caso", "exec_id", "passo"),
-                                     *((f"{nome}-{j + 1:04d}", c[0], c[1]) for j, c in enumerate(lista))])
+        filas[nome] = sorted(lista, key=lambda c: (str(c[0]), str(c[1])))
+        random.Random(SEMENTE).shuffle(filas[nome])
+    return [(nome, fila[i]) for i in range(max(map(len, filas.values()), default=0))
+            for nome, fila in filas.items() if i < len(fila)]
+
+
+def gravar(casos, d):
+    """casos: {grupo: [(exec_id, passo, partes)]}; d: a pasta da base. Lotes de LOTE e um índice com o grupo."""
+    if list(d.glob("lote_*.csv")):
+        raise SystemExit(f"{d.name}: já tem respostas gravadas; não regravo os casos por cima")
+    d.mkdir(parents=True, exist_ok=True)
+    lista = [(f"{d.name}-{i:04d}", nome, c) for i, (nome, c) in enumerate(misturar(casos), 1)]
+    for i in range(0, len(lista), LOTE):
+        (d / f"lote_{i // LOTE + 1:03d}.txt").write_text("\n".join(bloco(n, c[2]) for n, _, c in lista[i:i + LOTE]),
+                                                        encoding="utf-8")
+    with open(d / "indice.csv", "w", newline="", encoding="utf-8") as f:
+        csv.writer(f).writerows([("caso", "grupo", "exec_id", "passo"), *((n, g, c[0], c[1]) for n, g, c in lista)])
+    for nome, grupo in casos.items():
         previsto = MONTES[nome][2]
-        print(f"{nome}: {len(lista)} casos, {-(-len(lista) // LOTE)} lotes" + (f" (contagem de 30/12: {previsto})" if previsto else ""))
+        print(f"{nome} · {MONTES[nome][0]}: {len(grupo)} casos" + (f" (contagem de 30/12: {previsto})" if previsto else ""))
+    print(f"{d.name}: {len(lista)} casos misturados, {-(-len(lista) // LOTE)} lotes")
 
 
 def separar_base3(a):
@@ -141,7 +149,7 @@ def separar_base3(a):
                 ("mensagem de erro", msg, 2500), ("raciocínio do passo seguinte", depois.get("thought"), 1000),
                 ("código do passo seguinte", depois.get("code"), 1500), ("erro do passo seguinte", depois.get("err_msg"), 1200)]))
     print("erros da unidade:", len(t), "| nos montes:", sum(map(len, montes.values())))
-    gravar(montes, a.pasta)
+    gravar(montes, a.pasta / "base3")
 
 
 def casos_base2(sequencias, prompts, motivo_da_falha):
@@ -173,7 +181,7 @@ def separar_base2(a):
     import base_pipeline as bp
     prompts = {}
     montes = casos_base2(eh.ler(bp), prompts, bp.motivo_da_falha)
-    gravar(montes, a.pasta)
+    gravar(montes, a.pasta / "base2")
     (a.pasta / "prompts").mkdir(exist_ok=True)
     for texto, arquivo in prompts.items():
         (a.pasta / "prompts" / arquivo).write_text(texto or "(a base não traz o prompt deste caso)", encoding="utf-8")
@@ -207,30 +215,35 @@ def veredito(respostas, esperadas, total):
 
 def contar(pasta):
     print("LEITURA DOS CASOS · versão 1")
-    for nome, (que, esperadas, _) in MONTES.items():
-        d = pasta / nome
+    for base, validas in (("base3", O_QUE_HOUVE), ("base2", QUEM_LEVOU)):
+        d = pasta / base
         if not (d / "indice.csv").exists():
             continue
-        validas = QUEM_LEVOU if nome.startswith("base2") else O_QUE_HOUVE
         with open(d / "indice.csv", newline="", encoding="utf-8") as f:
-            casos = {linha["caso"] for linha in csv.DictReader(f)}
+            grupo = {linha["caso"]: linha["grupo"] for linha in csv.DictReader(f)}
         um, ruins, dois = {}, 0, {}
         for arquivo in sorted(d.glob("lote_*.csv")):
             lidas, r = ler_respostas(arquivo, validas)
-            ruins += r + len(set(lidas) - casos)
-            (dois if arquivo.stem.endswith("_leitor2") else um).update({c: x for c, x in lidas.items() if c in casos})
-        contagem = {v: sum(x == v for x in um.values()) for v in validas}
-        certo = sum(contagem[v] for v in esperadas)
-        print(f"\n{nome} · {que}: {veredito(list(um.values()), esperadas, len(casos))}")
-        print(f"   lidos {len(um)} de {len(casos)} | como o esperado: {certo}" + (f" ({certo / len(um):.0%})" if um else "")
-              + f" | respostas inválidas: {ruins}")
-        if um:
-            print("   " + " | ".join(f"{v} {n}" for v, n in contagem.items() if n))
+            ruins += r + len(set(lidas) - set(grupo))
+            (dois if arquivo.stem.endswith("_leitor2") else um).update({c: x for c, x in lidas.items() if c in grupo})
+        print(f"\n{base.upper()} · lidos {len(um)} de {len(grupo)} | respostas inválidas: {ruins}")
         comuns = set(um) & set(dois)
         if comuns:
             iguais = sum(um[c] == dois[c] for c in comuns)
-            aviso = "" if iguais / len(comuns) >= 0.80 else " → ABAIXO DE 80%: o veredito deste monte não vale"
-            print(f"   dois leitores: {iguais} de {len(comuns)} iguais{aviso}")
+            aviso = "" if iguais / len(comuns) >= 0.80 else " → ABAIXO DE 80%: os vereditos desta base não valem"
+            print(f"dois leitores: {iguais} de {len(comuns)} iguais{aviso}")
+        for nome, (que, esperadas, _) in MONTES.items():
+            total = sum(g == nome for g in grupo.values())
+            if not total:
+                continue
+            respostas = [x for c, x in um.items() if grupo[c] == nome]
+            contagem = {v: respostas.count(v) for v in validas}
+            certo = sum(contagem[v] for v in esperadas)
+            print(f"{nome} · {que}: {veredito(respostas, esperadas, total)}")
+            print(f"   lidos {len(respostas)} de {total} | como o esperado: {certo}"
+                  + (f" ({certo / len(respostas):.0%})" if respostas else ""))
+            if respostas:
+                print("   " + " | ".join(f"{v} {n}" for v, n in contagem.items() if n))
 
 
 def main(argv=None):
