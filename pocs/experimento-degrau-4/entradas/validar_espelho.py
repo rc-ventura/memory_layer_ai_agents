@@ -263,10 +263,15 @@ def configuracao(producao, espelho):
     return ref, saida
 
 
+def sem_banco(tabelas):
+    """Só o nome da tabela: o banco muda de um ambiente para o outro e não é escolha do agente."""
+    return tuple(sorted({t.rsplit(".", 1)[-1] for t in tabelas}))
+
+
 def bate(e, ps):
     """O espelho fez o que alguma execução da produção fez: o fluxo, as tabelas e as ferramentas de consulta."""
     def caminho(l):
-        return l["fluxo"], tuple(l["tabelas"]), frozenset(l["ferramentas"]) & CONSULTA
+        return l["fluxo"], sem_banco(l["tabelas"]), frozenset(l["ferramentas"]) & CONSULTA
     return caminho(e) in {caminho(p) for p in ps}
 
 
@@ -287,7 +292,7 @@ def comparar(producao, espelho, dominios=None, liberadas=frozenset()):
     P, E, saida = por_pergunta(producao), por_pergunta(espelho), []
     for chave, ps in P.items():
         es = sorted(E.get(chave, []), key=lambda l: str(l["inicio"]))
-        fluxos, tabelas = {p["fluxo"] for p in ps}, {tuple(p["tabelas"]) for p in ps}
+        fluxos, tabelas = {p["fluxo"] for p in ps}, {sem_banco(p["tabelas"]) for p in ps}
         usadas = {t for p in ps for t in p["tabelas"]}
         acesso = situacao(usadas, dominios, liberadas) if dominios else "não informado"
         iguais = [bate(e, ps) for e in es]
@@ -303,14 +308,14 @@ def comparar(producao, espelho, dominios=None, liberadas=frozenset()):
             "n_producao": len(ps), "n_espelho": len(es),
             "fluxo_producao": sorted(fluxos), "fluxo_espelho": dict(Counter(e["fluxo"] for e in es)),
             "mesmo_fluxo": sum(e["fluxo"] in fluxos for e in es),
-            "mesmas_tabelas": sum(tuple(e["tabelas"]) in tabelas for e in es),
+            "mesmas_tabelas": sum(sem_banco(e["tabelas"]) in tabelas for e in es),
             "acesso_negado_espelho": sum(e["acesso_negado"] > 0 for e in es),
             "passos": (median(p["passos"] for p in ps), median(e["passos"] for e in es) if es else None),
             "erros": (median(p["erros"] for p in ps), median(e["erros"] for e in es) if es else None),
             "erro_pandas": (sum(p["erro_pandas"] for p in ps), sum(e["erro_pandas"] for e in es)),
             "mesmos_dominios": {tuple(sorted(p["dominios"])) for p in ps} == {tuple(sorted(e["dominios"])) for e in es}
             if es else None})
-    return saida, len(set(E) - set(P))
+    return saida, sorted(set(E) - set(P))
 
 
 def cmd_extrair(a, erro):
@@ -381,7 +386,9 @@ def cmd_comparar(a, erro):
         print(f"  fluxo: produção {l['fluxo_producao']} | espelho {l['fluxo_espelho']} | igual em {l['mesmo_fluxo']} de {n}")
         print(f"  tabelas iguais em {l['mesmas_tabelas']} de {n} | acesso negado no espelho em {l['acesso_negado_espelho']} de {n}"
               f" | consulta vazia no espelho em {l['vazias_espelho']} de {n}")
-        if n and l["mesmas_tabelas"] < n:
+        if n and (l["mesmas_tabelas"] < n or l["tabelas_producao"] != l["tabelas_espelho"]):
+            if l["mesmas_tabelas"] == n:
+                print("    o nome completo não é o mesmo (o banco conta só como informação):")
             print(f"    produção: {l['tabelas_producao']}\n    espelho:  {l['tabelas_espelho']}")
         print(f"  mesmas ferramentas chamadas em {l['mesmas_chamadas']} de {n}")
         if n and l["mesmas_chamadas"] < n:
@@ -391,7 +398,13 @@ def cmd_comparar(a, erro):
         print(f"  mesmos domínios: {sn[l['mesmos_dominios']]} | comportamento: {l['resultado']}")
     print(f"\nresultado, por pergunta: {dict(Counter(l['resultado'] for l in linhas))}")
     print(f"perguntas da produção rodadas no espelho: {sum(l['n_espelho'] > 0 for l in linhas)}"
-          f" | perguntas do espelho sem par na produção: {sobra}")
+          f" | perguntas do espelho sem par na produção: {len(sobra)}")
+    P, E = por_pergunta(producao), por_pergunta(espelho)
+    for c in sobra:
+        igual, perto = max((difflib.SequenceMatcher(None, normalizar(E[c][0]["pergunta"]), normalizar(ps[0]["pergunta"]),
+                                                    autojunk=False).ratio(), k) for k, ps in P.items()) if P else (0, "-")
+        print(f"  {c}: a mais parecida da produção é a {perto} ({igual:.0%} do texto igual)"
+              f" | tabelas no espelho: {sorted({t for l in E[c] for t in l['tabelas']})}")
     for sit in sorted({l["acesso"] for l in linhas}):
         g = [l for l in linhas if l["acesso"] == sit and l["n_espelho"]]
         n = sum(l["n_espelho"] for l in g)

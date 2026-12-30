@@ -87,7 +87,7 @@ class TestComparar(unittest.TestCase):
         l = linhas[0]
         self.assertEqual((l["n_espelho"], l["mesmo_fluxo"], l["mesmas_tabelas"], l["acesso"]), (2, 1, 1, "a conferir"))
         self.assertEqual((l["mesmas_chamadas"], l["iguais"], l["chamadas_espelho"]), (1, [True, False], ["final_answer", "run_query"]))
-        self.assertEqual((l["resultado"], l["mesmos_dominios"], sobra), ("não julgada (a conferir)", False, 0))
+        self.assertEqual((l["resultado"], l["mesmos_dominios"], sobra), ("não julgada (a conferir)", False, []))
         self.assertEqual((linhas[1]["n_espelho"], linhas[1]["acesso"]), (0, "indefinida"))
 
     def test_situacao(self):
@@ -116,6 +116,7 @@ class TestDuasOticas(unittest.TestCase):
         self.assertTrue(ve.bate({**p, "ferramentas": ["run_query"]}, [p]))
         self.assertFalse(ve.bate({**p, "ferramentas": ["run_query", "get_schema"]}, [p]))
         self.assertFalse(ve.bate({**p, "tabelas": ["a.c"]}, [p]))
+        self.assertTrue(ve.bate({**p, "tabelas": ["outro_banco.b"]}, [p]))      # o banco muda com o ambiente
 
     def test_configuracao_usa_a_producao_mais_recente(self):
         base = {"chave": "c", "modelo_tarefa": "t", "prompt_sistema": "s", "declaradas": ["f"]}
@@ -165,6 +166,24 @@ class TestComandos(unittest.TestCase):
             self.assertNotIn("segredo", tela.getvalue())
             self.assertIn("repetidas de outro arquivo: 1", tela.getvalue())
             self.assertEqual([l["pergunta"] for l in ve.ler_jsonl(d / "ok.jsonl")], ["segredo do cliente"])
+
+    def test_banco_diferente_e_pergunta_sem_par(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            dev = CONSULTA.replace("db_x", "dev").replace("db_y", "dev")
+            for nome, passos in (("p", [[t("segredo um"), acao(CONSULTA)]]),
+                                 ("e", [[t("segredo um"), acao(dev)], [t("segredo uns"), acao(dev)]])):
+                linhas = ve.chamadas_do_papel(trace(*passos), "JoogleAnalytics")[0]
+                (d / nome).write_text("".join(json.dumps(l) + "\n" for l in linhas), encoding="utf-8")
+            (d / "lib").write_text("db_x\ndb_y\n", encoding="utf-8")
+            tela = io.StringIO()
+            with redirect_stdout(tela):
+                ve.main(["comparar", "--producao", str(d / "p"), "--espelho", str(d / "e"), "--tabelas-liberadas", str(d / "lib")])
+        tela = tela.getvalue()
+        self.assertNotIn("segredo", tela)
+        self.assertIn("resultado, por pergunta: {'passa': 1}", tela)
+        self.assertIn("o nome completo não é o mesmo", tela)
+        self.assertIn(f"a mais parecida da produção é a {ve.codigo_hash('segredo um')} (86% do texto igual)", tela)
 
     def test_conferir_sem_texto_na_tela(self):
         outra = t("segredo dois")

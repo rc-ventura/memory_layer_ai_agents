@@ -40,7 +40,7 @@ Script: [`validar_espelho.py`](../entradas/validar_espelho.py) ([testes](../../.
 | Medida | Para quê |
 |---|---|
 | **fluxo**: consultou, só procurou a base, ou não consultou | é o mínimo: sem consulta não há o comportamento que queremos observar |
-| **tabelas** citadas no SQL | o espelho foi buscar o dado no mesmo lugar? |
+| **tabelas** citadas no SQL, pelo nome e sem o banco | o espelho foi buscar o dado no mesmo lugar? O banco muda de um ambiente para o outro e não é escolha do agente (decidido em 30/12/2026); quando ele difere, a tela mostra o nome completo |
 | **ferramentas disponíveis** (as declaradas no prompt) e **ferramentas chamadas** | o espelho tem as mesmas ferramentas, e usa as mesmas? |
 | passos, consultas, erros e o erro do `pandas` | o nível de dificuldade é parecido? |
 | **consulta vazia** no espelho | a base de dev é pequena: um filtro pode não achar nada e mudar o caminho do agente |
