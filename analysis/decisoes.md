@@ -723,5 +723,7 @@ O que fazer agora **não** fica aqui: está no roadmap de cada análise (o schem
   09/12. Os outros 156 são o texto colado, decidido em 29/12. Os 2.215 restantes não foram investigados. O critério: sinal de harness exige mostrar o trecho do prompt que induz o erro.
   **Custo aceito:** na base 2, o grupo dos 206 ficou em 76%, abaixo do limite de 80%, e o dos 583 teve só 12 casos; no JSON
   sem converter, a parte de cada causa não foi medida → [dossiê](2026-10-trace-law-flow-third/propostas/U_tipo_retorno/dossie_base3.md) §7; b3 #65 a #70.
+- **31/12, o texto da candidata do argumento errado** (aprovado pelo Rafael): passar o tipo que a descrição da ferramenta declara, e `None`
+  só quando ela permitir, porque há prompt que manda passar `None` → [dossiê](2026-10-trace-law-flow-third/propostas/U_tipo_retorno/dossie_base3.md) §8; b3 #70.
 
 ---

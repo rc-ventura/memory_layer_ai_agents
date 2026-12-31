@@ -516,11 +516,13 @@ resultado é uma lista determinística dos nomes bloqueados, sem LLM na classifi
   conhecido ou qualquer uma) está em aberto; pede rodada nova. Falta também perguntar à equipe das ferramentas o que elas devolvem quando
   falham, e rodar de novo a concentração por dia (`fechar_hipotese_json_tipo_retorno.py`, corrigido) → [dossiê](../propostas/U_tipo_retorno/dossie_base3.md) §3 e §7.
 - [ ] **#68** **O resto de `U_tipo_retorno` (aberto em 29/12): 2.215 erros sem investigação.** 451 de texto em conta, 339 que parecem
-  lista e 1.425 outros, na maioria `json.loads` → [dossiê](../propostas/U_tipo_retorno/dossie_base3.md) §7.
+  lista e 1.425 outros, na maioria `json.loads`. Script pronto e ensaiado na base 1 (31/12), com os limites fixados antes:
+  `investigar_resto_tipo_retorno.py` compara cada erro com o contrato da ferramenta. Falta rodar no ambiente da base → [dossiê](../propostas/U_tipo_retorno/dossie_base3.md) §7 e §9.
 - [ ] **#69** **O código de assunto do RespostaBacen: 427 erros são sinal de harness (aberto em 31/12).** Destino do Rafael, 31/12. O destino
   é dado por unidade, então eles precisam de uma própria para sair da conta: falta o nome e o Ajuste → [dossiê](../propostas/U_tipo_retorno/dossie_base3.md) §7.
 - [ ] **#70** **A candidata do argumento errado: 399 erros (aberto em 31/12).** Candidata a memória (Rafael, 31/12); a lição é outra, "passe o
-  argumento no tipo que a ferramenta declara". Falta o texto, e decidir se fica em `U_tipo_retorno` ou ganha unidade própria → [dossiê](../propostas/U_tipo_retorno/dossie_base3.md) §7.
+  argumento no tipo que a ferramenta declara". Texto aprovado (31/12). Falta contar as trocas de tipo na base 3 (parte C do script do #68), e decidir se
+  fica em `U_tipo_retorno` ou ganha unidade própria → [dossiê](../propostas/U_tipo_retorno/dossie_base3.md) §7 e §8.
 
 ## Fora de escopo / adiado
 

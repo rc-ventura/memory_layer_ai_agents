@@ -161,7 +161,7 @@ erro é mais do agente; harness (`H_`) quando o contrato da ferramenta está err
 | 1. JSON sem converter (§2) | 1.370 | **candidata a memória, com sinal de harness junto** |
 | 2. Texto colado no código (§4) | 156 | `U_repr_colado` |
 | 3. Código de assunto (§6) | 427 | sinal de harness |
-| 4. Argumento errado (§6) | 399 | **candidata a memória**; texto por escrever |
+| 4. Argumento errado (§6) | 399 | **candidata a memória**; texto no §8 |
 | 5. A ferramenta não entregou (§6) | 206 | `H_contrato_ferramenta` |
 | 6. JSON que não abre (§3) | 583 | `H_contrato_ferramenta` |
 | Não investigados | 2.215 | sem destino: 451 texto em conta, 339 parecem lista, 1.425 outros |
@@ -206,3 +206,31 @@ os códigos aceitos.
 
 **Limites:** a base 3 não tem o prompt, então a causa lá é inferida das bases 1 e 2. Os grupos 5 e 6 foram decididos com a leitura
 abaixo do limite ou sem resposta, e isso fica registrado.
+
+## 8 · O texto da candidata do argumento errado (aprovado pelo Rafael em 31/12)
+
+"Antes de chamar uma ferramenta, confira na descrição dela o tipo de cada argumento e passe exatamente esse tipo. Só passe `None` se
+a descrição daquele argumento permitir. Não passe um texto onde ela pede um objeto. Se o valor veio de outra ferramenta, confira se
+não está vazio e passe só o campo pedido, não o retorno inteiro."
+
+**De onde vem:** das 13 recusas da base 1 em que o erro foi do agente: `None` onde se pedia texto, lista ou objeto (5), texto no lugar
+de objeto (5), o retorno inteiro de outra ferramenta (2) e lista no lugar de texto (1).
+
+**Por que não diz "não passe `None`":** no RespostaBacen, a descrição de `get_reclamacao_text` manda passar `None` nos argumentos que
+não forem usados. Nos 5 casos, a descrição do argumento não mandava; em pelo menos um, o `None` veio do retorno de outra ferramenta.
+
+**Limite:** é o texto do degrau 1. Falta contar na base 3 se as mesmas trocas dominam os 399 (#70).
+
+## 9 · Os 2.215 sem destino: o que se vai medir (ainda não rodou na base 3)
+
+`investigar_resto_tipo_retorno.py` pergunta, erro a erro, se a ferramenta entregou o que o contrato promete. O contrato é lido nos
+prompts das bases 1 e 2. Limite, fixado antes: 70% por grupo; os casos sem como saber não podem mudar a resposta.
+
+**O ensaio na base 1 (37 erros sem destino; descrição, não teste):** ferramenta 20, agente 7, sem como saber 10.
+
+- `calculo_correcoes_monetarias` e `calculo_correcoes_moratorias` prometem dicionário e entregam JSON em texto: 11 erros.
+- `get_available_documents` promete lista e entrega texto: o agente o percorre letra por letra em 5; em outros 3, percorre o
+  primeiro item do retorno, cujo tipo o contrato não diz.
+- O gerente abre como dicionário a resposta de outro agente, declarada como texto: 7 erros, do agente.
+
+**Limite:** o script não diz se o prompt induziu o erro. Isso pede ler os trechos do prompt depois.
