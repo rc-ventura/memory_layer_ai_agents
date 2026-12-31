@@ -488,7 +488,7 @@ resultado é uma lista determinística dos nomes bloqueados, sem LLM na classifi
   **Próxima branch (escopo decidido pelo Rafael em 29/12)**, aberta depois do merge da PR #45
   (`2026-12-08-minerar-tipo-retorno`): três frentes, para fazer **uma rodada nova só** na base 3. Ordem proposta:
   1. o que ficou de fora de `U_tipo_retorno` (#68), que ainda pode pedir Ajustes;
-  2. os Ajustes do pipeline, para os números mostrarem a causa real: os 156 (#66), os 584 (#67) e os que saírem do passo 1;
+  2. os Ajustes do pipeline, para os números mostrarem a causa real: os 156 (#66), os 789 da `H_contrato_ferramenta` (#67), os 427 (#69) e os que saírem do passo 1;
   3. a regra do sandbox (este item);
   4. a rodada nova, e com ela a mineração e a entrada no catálogo das candidatas do sandbox e de `U_tipo_retorno` (#65).
 
@@ -504,17 +504,23 @@ resultado é uma lista determinística dos nomes bloqueados, sem LLM na classifi
     catálogo, no degrau 1;
   - os degraus 2 e 3 só para ela, se o Rafael decidir seguir depois do degrau 1; senão, fica monitorada. No degrau 2,
     conferir antes se o `conferir_memorias.py` lê construções (`{**x}`, `:=`, `global`): hoje ele confere nomes.
-- [ ] **#65** **A candidata de `U_tipo_retorno`: converter o retorno das seis ferramentas (aberto em 29/12).** 1.401 erros, só no
-  ContestacaoCivel; destino candidata a memória (Rafael, 09/12) e texto aprovado (29/12). Falta: (1) o racional e a regra específica, e a
-  entrada no catálogo no degrau 1; (2) os degraus 2 e 3 → [dossiê](../propostas/U_tipo_retorno/dossie_base3.md) §2.
+- [ ] **#65** **A candidata de `U_tipo_retorno`: converter o retorno das seis ferramentas (aberto em 29/12).** 1.370 erros (os
+  1.401 menos 31 frases de erro), só no ContestacaoCivel; destino candidata a memória, com sinal de harness junto (Rafael, 31/12), e texto
+  aprovado (29/12). Falta: (1) o racional e a regra específica, e a
+  entrada no catálogo no degrau 1; (2) os degraus 2 e 3 → [dossiê](../propostas/U_tipo_retorno/dossie_base3.md) §2 e §7.
 - [ ] **#66** **Os 156 textos colados vão para `U_repr_colado` (aberto em 29/12).** 156 de 156 são cópia do que o agente já tinha
   visto; destino aprovado pelo Rafael em 29/12. Falta o Ajuste (a regra no pipeline, com testes e auditoria) e a rodada nova → [dossiê](../propostas/U_tipo_retorno/dossie_base3.md) §4.
-- [ ] **#67** **A quarta causa da `H_contrato_ferramenta`: prometeu JSON e não devolveu (aberto em 29/12).** 584 erros; destino
-  decidido em 09/12. Falta o Ajuste: a regra precisa olhar o código, porque o `JSONDecodeError` não diz de onde veio o texto; o
-  alcance (as seis ou qualquer ferramenta) está em aberto; pede rodada nova. Falta também perguntar à equipe das ferramentas o que
-  elas devolvem quando falham, e rodar de novo a concentração por dia (`fechar_hipotese_json_tipo_retorno.py`, corrigido) → [dossiê](../propostas/U_tipo_retorno/dossie_base3.md) §3.
-- [ ] **#68** **O resto de `U_tipo_retorno` (aberto em 29/12).** Começar pelos 364 do RespostaBacen (ferramentas sem retorno
-  declarado) e pelos 200 que prometem dicionário e entregam texto; depois as outras fatias → [dossiê](../propostas/U_tipo_retorno/dossie_base3.md) §5.
+- [ ] **#67** **A ferramenta não cumpriu o contrato: 789 erros vão para `H_contrato_ferramenta` (aberto em 29/12).** São 583
+  `json.loads` que falham no retorno direto e 206 em que a ferramenta devolveu uma frase no lugar do resultado (Rafael, 31/12). Falta o
+  Ajuste: a regra precisa olhar o código, porque o `JSONDecodeError` não diz de onde veio o texto; o alcance (só ferramentas de contrato
+  conhecido ou qualquer uma) está em aberto; pede rodada nova. Falta também perguntar à equipe das ferramentas o que elas devolvem quando
+  falham, e rodar de novo a concentração por dia (`fechar_hipotese_json_tipo_retorno.py`, corrigido) → [dossiê](../propostas/U_tipo_retorno/dossie_base3.md) §3 e §7.
+- [ ] **#68** **O resto de `U_tipo_retorno` (aberto em 29/12): 2.215 erros sem investigação.** 451 de texto em conta, 339 que parecem
+  lista e 1.425 outros, na maioria `json.loads` → [dossiê](../propostas/U_tipo_retorno/dossie_base3.md) §7.
+- [ ] **#69** **O código de assunto do RespostaBacen: 427 erros são sinal de harness (aberto em 31/12).** Destino do Rafael, 31/12. O destino
+  é dado por unidade, então eles precisam de uma própria para sair da conta: falta o nome e o Ajuste → [dossiê](../propostas/U_tipo_retorno/dossie_base3.md) §7.
+- [ ] **#70** **A candidata do argumento errado: 399 erros (aberto em 31/12).** Candidata a memória (Rafael, 31/12); a lição é outra, "passe o
+  argumento no tipo que a ferramenta declara". Falta o texto, e decidir se fica em `U_tipo_retorno` ou ganha unidade própria → [dossiê](../propostas/U_tipo_retorno/dossie_base3.md) §7.
 
 ## Fora de escopo / adiado
 
